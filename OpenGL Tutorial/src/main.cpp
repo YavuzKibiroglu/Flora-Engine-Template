@@ -14,20 +14,10 @@
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
 
-std::string loadShaderSrc(const char* fileName);
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
 
-
-/*
-const char* fragmentShaderSourceYellow = "#version 330 core\n"
-"out vec4 FragColor;\n"
-"void main()\n"
-"{\n"
-"   FragColor = vec4(1.0f, 1.0f, 0.0f, 1.0f);\n"
-"}\n\0";
-*/
 
 
 int main()
@@ -68,78 +58,12 @@ int main()
 		return -1;
 	}
 
-	/*
-	//vertex shader
-	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	std::string vertexShaderSource = loadShaderSrc("Assets/Vertex_Core.glsl");
-	const GLchar* vertShaderPtr = vertexShaderSource.c_str();
-	glShaderSource(vertexShader, 1, &vertShaderPtr, NULL);
-	glCompileShader(vertexShader);
-	
-	//Check for shader compile errors
-	int success;
-	char infoLog[512];
-	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-	if (!success)
-	{
-		glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
-	}
-
-	//fragment shader
-	unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	std::string fragmentShaderSource = loadShaderSrc("Assets/Fragment_Core.glsl");
-	const GLchar* fragShaderPtr = fragmentShaderSource.c_str();
-	glShaderSource(fragmentShader, 1, &fragShaderPtr, NULL);
-	glCompileShader(fragmentShader);
-
-	//Check for shader compile errors
-	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-	if (!success)
-	{
-		glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
-	}
-	*/
 
 	Shader ourShader("Assets/Vertex_Core.glsl", "Assets/Fragment_Core.glsl");
 
 	Shader yellowShader("Assets/Vertex_Core.glsl", "Assets/Fragment_Core_Yellow.glsl");
 
 
-	//Link Shaders
-	/*
-	unsigned int shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram, vertexShader);
-	glAttachShader(shaderProgram,fragmentShader);
-	glLinkProgram(shaderProgram);
-	
-
-	//Check For Linking Errors
-	glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-	if (!success) {
-		glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::PROGRAM::LINKING_FAILED\n" << infoLog << std::endl;
-	}
-	*/
-
-	/*
-	//Yellow Shader
-	unsigned int yellowFragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	unsigned int yellowShaderProgram = glCreateProgram();
-
-	glShaderSource(yellowFragmentShader, 1, &fragmentShaderSourceYellow, NULL);
-	glCompileShader(yellowFragmentShader);
-
-	glAttachShader(yellowShaderProgram, yellowFragmentShader);
-	glAttachShader(yellowShaderProgram, vertexShader);
-	glLinkProgram(yellowShaderProgram);
-	
-	//Deleting Shaders
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
-	glDeleteShader(yellowShaderProgram);
-	*/
 		
 	float vertices[] = {
 		
@@ -212,6 +136,9 @@ int main()
 
 	//glPolygonMode(GL_FRONT, GL_LINE);
 
+
+	glm::mat4 trans = glm::mat4(1.0f);
+
 	while (!glfwWindowShouldClose(window))
 	{
 		//Process Input
@@ -222,11 +149,13 @@ int main()
 		//Render New Color
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
+
+		trans = glm::rotate(trans, glm::radians( 0.01f), glm::vec3(0.0f, 0.0f, 1.0f));
 		
 
 		ourShader.use();
 
-		ourShader.setFloat("horizontalOffset", 0.5f);
+		ourShader.SetMat4("transform", trans);
 
 		//Change blue color over time
 		/*
@@ -241,7 +170,7 @@ int main()
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 
 		yellowShader.use();
-		yellowShader.setFloat("horizontalOffset", -0.5f);
+		yellowShader.SetMat4("transform", trans);
 
 		glBindVertexArray(VAOs[1]);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
@@ -278,26 +207,3 @@ void processInput(GLFWwindow* window)
 	}
 }
 
-std::string loadShaderSrc(const char* fileName)
-{
-	std::ifstream file;
-	std::stringstream buf;
-
-	std::string ret = "";
-
-	file.open(fileName);
-
-	if (file.is_open())
-	{
-		buf << file.rdbuf();
-		ret = buf.str();
-	}
-	else
-	{
-		std::cout << "Could not open" << fileName << std::endl;
-	}
-
-	file.close();
-
-	return ret;
-}
