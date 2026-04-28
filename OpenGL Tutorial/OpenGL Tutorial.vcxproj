@@ -144,27 +144,6 @@
     <None Include="Assets\Vertex_Core.glsl" />
     <None Include="glfw3.dll" />
     <None Include="Assets\Fragment_Core_Yellow.glsl" />
-    <None Include="x64\Debug\OpenGL Tutorial.exe.recipe" />
-    <None Include="x64\Debug\OpenGL Tutorial.ilk" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\CL.command.1.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\Cl.items.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\CL.read.1.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\CL.write.1.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\link.command.1.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\link.read.1.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\link.secondary.1.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\link.write.1.tlog" />
-    <None Include="x64\Debug\OpenGL Tutorial.tlog\OpenGL Tutorial.lastbuildstate" />
-    <None Include="x64\Debug\vc143.idb" />
-    <None Include="x64\Debug\vc143.pdb" />
-  </ItemGroup>
-  <ItemGroup>
-    <Object Include="x64\Debug\glad.obj" />
-    <Object Include="x64\Debug\main.obj" />
-    <Object Include="x64\Debug\stb.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="x64\Debug\OpenGL Tutorial.log" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h" />

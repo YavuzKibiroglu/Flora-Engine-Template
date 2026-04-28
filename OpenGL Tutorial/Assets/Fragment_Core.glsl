@@ -12,6 +12,7 @@ uniform sampler2D texture2;
 
 void main(){
 
-	FragColor = mix(texture(texture1,TexCoord),texture(texture2,vec2(1.0 - TexCoord.x,TexCoord.y)),visiblty) * vec4(color,1.0);
+	//FragColor = mix(texture(texture1,TexCoord),texture(texture2,vec2(1.0 - TexCoord.x,TexCoord.y)),visiblty) * vec4(color,1.0);
+	FragColor = texture(texture1,TexCoord);
 
 }
