@@ -19,15 +19,26 @@
 #include "io/Keyboard.h"
 #include "io/Mouse.h"
 #include "io/Joystick.h"
+#include "io/Camera.h"
 
 
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
-void processInput(GLFWwindow* window);
+void processInput(GLFWwindow* window,double dt);
 
 
 unsigned int SCR_WIDTH = 800;
 unsigned int SCR_HEIGHT = 600;
+
+Camera cameras[2]{
+	Camera(glm::vec3(0.0f,0.0f,3.0f)),
+	Camera(glm::vec3(3.0f,0.0f,6.0f))
+};
+int activeCam = 0;
+
+float deltaTime = 0.0f;
+float lastFrame = 0.0f;
+
 float x, y, z;
 
 
@@ -235,6 +246,8 @@ int main()
 	glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
 	glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
 
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
 	glEnable(GL_DEPTH_TEST);
 
 	ourShader.use();
@@ -253,8 +266,13 @@ int main()
 
 	while (!glfwWindowShouldClose(window))
 	{
+		double currentTime = glfwGetTime();
+		deltaTime = currentTime - lastFrame;
+		lastFrame = currentTime;
+
+
 		//Process Input
-		processInput(window);
+		processInput(window,deltaTime);
 
 		ourShader.setFloat("visiblty", mixValue);
 
@@ -276,8 +294,8 @@ int main()
 		glm::mat4 projection = glm::mat4(1.0f);
 
 		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(-55.0f), glm::vec3(0.5f));
-		view = glm::translate(view, glm::vec3(-x, -y, -z));
-		projection = glm::perspective(glm::radians(90.0f), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+		view = cameras[activeCam].getViewMatrix();
+		projection = glm::perspective(glm::radians(cameras[activeCam].zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
 
 		//shader
 		ourShader.use();
@@ -318,7 +336,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 	SCR_HEIGHT = height;
 }
 
-void processInput(GLFWwindow* window)
+void processInput(GLFWwindow* window,double dt)
 {
 	if (Keyboard::key(GLFW_KEY_ESCAPE))
 	{
@@ -338,31 +356,48 @@ void processInput(GLFWwindow* window)
 			mixValue = 0.0f;
 	}
 
-	if (Keyboard::key(GLFW_KEY_W))
+	if (Keyboard::keyWentDown(GLFW_KEY_TAB))
 	{
-		transform = glm::translate(transform, glm::vec3(0.0f, 0.0001f, 0.0f));
-		y += 0.0001f;
-	}
-	if (Keyboard::key(GLFW_KEY_S))
-	{
-		transform = glm::translate(transform, glm::vec3(0.0f, -0.0001f, 0.0f));
-		y -= 0.0001f;
-	}
-	if (Keyboard::key(GLFW_KEY_A))
-	{
-		transform = glm::translate(transform, glm::vec3(-0.0001f, 0.0f, 0.0f));
-		x -= 0.0001f;
-	}
-	if (Keyboard::key(GLFW_KEY_D))
-	{
-		transform = glm::translate(transform, glm::vec3(0.0001f, 0.0f, 0.0f));
-		x += 0.0001f;
+		activeCam = activeCam == 0 ? 1 : 0;
 	}
 
-	z -= Mouse::getScrollDY();
+	if (Keyboard::key(GLFW_KEY_W)) {
+		cameras[activeCam].updateCameraPos(CameraDirection::FORWARD, dt);
+	}
 
-	mainJ.update();
+	if (Keyboard::key(GLFW_KEY_S)) {
+		cameras[activeCam].updateCameraPos(CameraDirection::BACKWARD, dt);
+	}
 
+	if (Keyboard::key(GLFW_KEY_A)) {
+		cameras[activeCam].updateCameraPos(CameraDirection::LEFT, dt);
+	}
+
+	if (Keyboard::key(GLFW_KEY_D)) {
+		cameras[activeCam].updateCameraPos(CameraDirection::RIGHT, dt);
+	}
+
+	if (Keyboard::key(GLFW_KEY_SPACE)) {
+		cameras[activeCam].updateCameraPos(CameraDirection::UP, dt);
+	}
+
+	if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
+		cameras[activeCam].updateCameraPos(CameraDirection::DOWN, dt);
+	}
+
+	double dx = Mouse::getDX();
+	double dy = Mouse::getDY();
+
+	if (dx != 0 || dy != 0)
+	{
+		cameras[activeCam].updateCameraDirection(dx, dy);
+	}
+
+	double scrollDy = Mouse::getScrollDY();
+	if (scrollDy != 0)
+	{
+		cameras[activeCam].updateCameraZoom(scrollDy);
+	}
 
 }
 
