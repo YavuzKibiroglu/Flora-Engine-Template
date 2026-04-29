@@ -1,9 +1,13 @@
 #include <iostream>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+
+
 #include<glm/glm.hpp>
 #include<glm/gtc/matrix_transform.hpp>
 #include<glm/gtc/type_ptr.hpp>
+
+
 #include<Shader/Shader.h>
 #include<stb/stb_image.h>
 
@@ -11,6 +15,12 @@
 #include<sstream>
 #include<streambuf>
 #include<string>
+
+#include "io/Keyboard.h"
+#include "io/Mouse.h"
+#include "io/Joystick.h"
+
+
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
@@ -20,6 +30,12 @@ const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
 
 float mixValue = 0.2f;
+
+
+
+glm::mat4 transform = glm::mat4(1.0f);
+Joystick mainJ(0);
+
 
 int main()
 {
@@ -204,9 +220,27 @@ int main()
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
 
+	//INPUT SECTION
+	glfwSetKeyCallback(window, Keyboard::keyCallBack);
+
+	glfwSetCursorPosCallback(window, Mouse::cursorPosCallback);
+	glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
+	glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
+
+
 	ourShader.use();
 	ourShader.setInt("texture1", 0);
 	ourShader.setInt("texture2", 1);
+
+
+	mainJ.update();
+	if (mainJ.isPresent()) {
+		std::cout << mainJ.getName() << "is present." << std::endl;
+	}
+	else
+	{
+		std::cout << "Not Present." << std::endl;
+	}
 
 
 	while (!glfwWindowShouldClose(window))
@@ -215,6 +249,7 @@ int main()
 		processInput(window);
 
 		ourShader.setFloat("visiblty", mixValue);
+		ourShader.SetMat4("transform", transform);
 
 		//Render New Color
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -261,22 +296,43 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 
 void processInput(GLFWwindow* window)
 {
-	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+	if (Keyboard::key(GLFW_KEY_ESCAPE))
 	{
 		glfwSetWindowShouldClose(window, true);
 	}
 
-	if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
+	if (Keyboard::key(GLFW_KEY_UP))
 	{
 		mixValue += 0.001f;
 		if (mixValue >= 1.0f)
 			mixValue = 1.0f;
 	}
-	if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
+	if (Keyboard::key(GLFW_KEY_DOWN))
 	{
 		mixValue -= 0.001f;
 		if (mixValue <= 0.0f)
 			mixValue = 0.0f;
 	}
+
+	if (Keyboard::key(GLFW_KEY_W))
+	{
+		transform = glm::translate(transform, glm::vec3(0.0f, 0.0001f, 0.0f));
+	}
+	if (Keyboard::key(GLFW_KEY_S))
+	{
+		transform = glm::translate(transform, glm::vec3(0.0f, -0.0001f, 0.0f));
+	}
+	if (Keyboard::key(GLFW_KEY_A))
+	{
+		transform = glm::translate(transform, glm::vec3(-0.0001f, 0.0f, 0.0f));
+	}
+	if (Keyboard::key(GLFW_KEY_D))
+	{
+		transform = glm::translate(transform, glm::vec3(0.0001f, 0.0f, 0.0f));
+	}
+
+	mainJ.update();
+
+
 }
 
