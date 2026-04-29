@@ -26,12 +26,13 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
 
 
-const unsigned int SCR_WIDTH = 800;
-const unsigned int SCR_HEIGHT = 600;
+unsigned int SCR_WIDTH = 800;
+unsigned int SCR_HEIGHT = 600;
+float x, y, z;
+
+
 
 float mixValue = 0.2f;
-
-
 
 glm::mat4 transform = glm::mat4(1.0f);
 Joystick mainJ(0);
@@ -81,44 +82,60 @@ int main()
 	Shader yellowShader("Assets/Vertex_Core.glsl", "Assets/Fragment_Core_Yellow.glsl");
 
 
-		
+
 	float vertices[] = {
-		
-		// positions          // colors           // texture coords
-			 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // top right
-			 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // bottom right
-			-0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // bottom left
-			-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // top left 
-		
 
+	//Position            TexCoords
+	-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
+
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+
+	-0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	-0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	-0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+
+	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f, 0.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f
 	};
 
-	float triangle_1[] = {
-		//Positions			//Colors
-		-0.5f,0.5f,0.0f,   1.0f,0.0f,0.0f,
-		-0.5f,0.0f,0.0f,	0.0f,1.0f,0.0f,
-		0.0f,0.0f,0.0f,		0.0f,0.0f,1.0f
-	};
-
-	float triangle_2[] = {
-
-		0.0f,0.5f,0.0f,
-		0.0f,0.0f,0.0f,
-		0.5f,0.0f,0.0f
-	};
 	
-	unsigned int indices[] = {
-		0,1,3,
-		1,2,3
-	};
-
 #pragma region buffers
 
-	unsigned int VAOs[2], VBOs[2],EBO;
+	unsigned int VAOs[2], VBOs[2];
 	
 	glGenVertexArrays(2,VAOs);
 	glGenBuffers(2, VBOs);
-	glGenBuffers(1, &EBO);
 
 
 
@@ -126,23 +143,14 @@ int main()
 	glBindBuffer(GL_ARRAY_BUFFER, VBOs[0]);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+	//Position
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+	//Texture coordinate
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
 	glEnableVertexAttribArray(1);
 
-	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-	glEnableVertexAttribArray(2);
-
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-	glBindVertexArray(VAOs[1]);
-	glBindBuffer(GL_ARRAY_BUFFER, VBOs[1]);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(triangle_2), triangle_2, GL_STATIC_DRAW);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
 
 
 
@@ -227,20 +235,20 @@ int main()
 	glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
 	glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
 
+	glEnable(GL_DEPTH_TEST);
 
 	ourShader.use();
 	ourShader.setInt("texture1", 0);
 	ourShader.setInt("texture2", 1);
 
 
+
 	mainJ.update();
-	if (mainJ.isPresent()) {
-		std::cout << mainJ.getName() << "is present." << std::endl;
-	}
-	else
-	{
-		std::cout << "Not Present." << std::endl;
-	}
+
+
+	x = 0.0f;
+	y = 0.0f;
+	z = 3.0f;
 
 
 	while (!glfwWindowShouldClose(window))
@@ -249,11 +257,10 @@ int main()
 		processInput(window);
 
 		ourShader.setFloat("visiblty", mixValue);
-		ourShader.SetMat4("transform", transform);
 
 		//Render New Color
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		
 		glActiveTexture(GL_TEXTURE0);
@@ -263,11 +270,27 @@ int main()
 		glBindTexture(GL_TEXTURE_2D, texture[1]);
 
 
+		//Create transformation for screen
+		glm::mat4 model = glm::mat4(1.0f);
+		glm::mat4 view = glm::mat4(1.0f);
+		glm::mat4 projection = glm::mat4(1.0f);
+
+		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(-55.0f), glm::vec3(0.5f));
+		view = glm::translate(view, glm::vec3(-x, -y, -z));
+		projection = glm::perspective(glm::radians(90.0f), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+
+		//shader
+		ourShader.use();
+
+		ourShader.SetMat4("model", model);
+		ourShader.SetMat4("view", view);
+		ourShader.SetMat4("projection", projection);
+		ourShader.setFloat("visiblty", mixValue);
 
 
 		//draw triangle
 		glBindVertexArray(VAOs[0]);
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
 
 
 		//glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
@@ -281,7 +304,6 @@ int main()
 
 	glDeleteVertexArrays(2, VAOs);
 	glDeleteBuffers(2, VBOs);
-	glDeleteBuffers(1, &EBO);
 	//glDeleteProgram(shaderProgram);
 
 	glfwTerminate();
@@ -292,6 +314,8 @@ int main()
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
 	glViewport(0, 0, width, height);
+	SCR_WIDTH = width;
+	SCR_HEIGHT = height;
 }
 
 void processInput(GLFWwindow* window)
@@ -317,19 +341,25 @@ void processInput(GLFWwindow* window)
 	if (Keyboard::key(GLFW_KEY_W))
 	{
 		transform = glm::translate(transform, glm::vec3(0.0f, 0.0001f, 0.0f));
+		y += 0.0001f;
 	}
 	if (Keyboard::key(GLFW_KEY_S))
 	{
 		transform = glm::translate(transform, glm::vec3(0.0f, -0.0001f, 0.0f));
+		y -= 0.0001f;
 	}
 	if (Keyboard::key(GLFW_KEY_A))
 	{
 		transform = glm::translate(transform, glm::vec3(-0.0001f, 0.0f, 0.0f));
+		x -= 0.0001f;
 	}
 	if (Keyboard::key(GLFW_KEY_D))
 	{
 		transform = glm::translate(transform, glm::vec3(0.0001f, 0.0f, 0.0f));
+		x += 0.0001f;
 	}
+
+	z -= Mouse::getScrollDY();
 
 	mainJ.update();
 
