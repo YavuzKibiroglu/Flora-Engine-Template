@@ -8,7 +8,6 @@
 #include<glm/gtc/type_ptr.hpp>
 
 
-#include<Shader/Shader.h>
 #include<stb/stb_image.h>
 
 #include<fstream>
@@ -20,15 +19,21 @@
 #include "io/Mouse.h"
 #include "io/Joystick.h"
 #include "io/Camera.h"
+#include "io/Screen.h"
+
+#include "graphics/Shader.h"
+#include "graphics/Texture.h"
 
 
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
-void processInput(GLFWwindow* window,double dt);
+void processInput(double dt);
 
 
 unsigned int SCR_WIDTH = 800;
 unsigned int SCR_HEIGHT = 600;
+
+Screen screen;
 
 Camera cameras[2]{
 	Camera(glm::vec3(0.0f,0.0f,3.0f)),
@@ -39,7 +44,6 @@ int activeCam = 0;
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
-float x, y, z;
 
 
 
@@ -67,18 +71,14 @@ int main()
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-	GLFWwindow* window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "Yavuz Selim Kibiroglu", NULL, NULL);
-
-
-	//Window Couldnt Created
-	if (window == NULL)
+	if (!screen.init())
 	{
 		std::cout << "Not Working Try Again :)" << std::endl;
 		glfwTerminate();
 		return -1;
 	}
 
-	glfwMakeContextCurrent(window);
+	
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
@@ -88,10 +88,10 @@ int main()
 	}
 
 
-	Shader ourShader("Assets/Vertex_Core.glsl", "Assets/Fragment_Core.glsl");
 
-	Shader yellowShader("Assets/Vertex_Core.glsl", "Assets/Fragment_Core_Yellow.glsl");
 
+	screen.setParameters();
+	glEnable(GL_DEPTH_TEST);
 
 
 	float vertices[] = {
@@ -169,124 +169,43 @@ int main()
 
 #pragma region textures
 
+	Texture texture1("resources/textures/container.jpg", "texture1");
+	texture1.load(true);
 
-	unsigned int texture[2];
-	glGenTextures(2,texture);
-
-	glBindTexture(GL_TEXTURE_2D, texture[0]);
-
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-
-
-
-	int width, height, nrChannels;
-	unsigned char* data = stbi_load("resources/textures/container.jpg", &width, &height, &nrChannels, 0);
-
-	if (data)
-	{
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	}
-	else
-	{
-		std::cout << "Failed To Load Texture" << std::endl;
-	}
-
-
-	stbi_set_flip_vertically_on_load(true);
-
-	glBindTexture(GL_TEXTURE_2D, texture[1]);
-
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-	data = stbi_load("resources/textures/awesomeface.png", &width, &height, &nrChannels, 0);
-
-	if (data)
-	{
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	}
-	else
-	{
-		std::cout << "Failed To Load Texture" << std::endl;
-	}
-
-
-	stbi_image_free(data);
-
-
+	Texture texture2("resources/textures/awesomeface.png", "texture2");
+	texture2.load(true);
 
 
 #pragma endregion
 
-	//glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-	//glBindVertexArray(0);
-
-
-
-
-	glViewport(0,0 ,SCR_WIDTH, SCR_HEIGHT);
-
-	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
-
-
-	//INPUT SECTION
-	glfwSetKeyCallback(window, Keyboard::keyCallBack);
-
-	glfwSetCursorPosCallback(window, Mouse::cursorPosCallback);
-	glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
-	glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
-
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
-	glEnable(GL_DEPTH_TEST);
+	Shader ourShader("Assets/object.vs", "Assets/object.fs");
 
 	ourShader.use();
-	ourShader.setInt("texture1", 0);
-	ourShader.setInt("texture2", 1);
-
-
+	ourShader.setInt("texture1", texture1.id);
+	ourShader.setInt("texture2", texture2.id);
 
 	mainJ.update();
 
 
-	x = 0.0f;
-	y = 0.0f;
-	z = 3.0f;
-
-
-	while (!glfwWindowShouldClose(window))
+	while (!screen.shouldClose())
 	{
 		double currentTime = glfwGetTime();
 		deltaTime = currentTime - lastFrame;
 		lastFrame = currentTime;
 
 
+
 		//Process Input
-		processInput(window,deltaTime);
+		processInput(deltaTime);
 
 		ourShader.setFloat("visiblty", mixValue);
 
 		//Render New Color
-		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		screen.update();
 
-		
-		glActiveTexture(GL_TEXTURE0);
-		glBindTexture(GL_TEXTURE_2D, texture[0]);
 
-		glActiveTexture(GL_TEXTURE1);
-		glBindTexture(GL_TEXTURE_2D, texture[1]);
-
+		texture1.bind();
+		texture2.bind();
 
 		//Create transformation for screen
 		glm::mat4 model = glm::mat4(1.0f);
@@ -295,7 +214,7 @@ int main()
 
 		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(-55.0f), glm::vec3(0.5f));
 		view = cameras[activeCam].getViewMatrix();
-		projection = glm::perspective(glm::radians(cameras[activeCam].zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+		projection = glm::perspective(glm::radians(cameras[activeCam].getZoom()), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
 
 		//shader
 		ourShader.use();
@@ -310,14 +229,10 @@ int main()
 		glBindVertexArray(VAOs[0]);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 
-
-		//glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-
-
+		texture2.bind();
 
 		//Send New Frame To Window
-		glfwSwapBuffers(window);
-		glfwPollEvents();
+		screen.newFrame();
 	}
 
 	glDeleteVertexArrays(2, VAOs);
@@ -336,11 +251,11 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 	SCR_HEIGHT = height;
 }
 
-void processInput(GLFWwindow* window,double dt)
+void processInput(double dt)
 {
 	if (Keyboard::key(GLFW_KEY_ESCAPE))
 	{
-		glfwSetWindowShouldClose(window, true);
+		screen.SetShouldClose(true);
 	}
 
 	if (Keyboard::key(GLFW_KEY_UP))
