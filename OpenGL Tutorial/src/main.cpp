@@ -22,7 +22,9 @@
 
 #include "graphics/Shader.hpp"
 #include "graphics/Texture.h"
+
 #include "graphics/models/Cube.hpp"
+#include "graphics/models/Lamb.hpp"
 
 
 
@@ -95,9 +97,13 @@ int main()
 #pragma endregion
 
 	Shader ourShader("Assets/object.vs", "Assets/object.fs");
+	Shader lampShader("Assets/object.vs", "Assets/lamp.fs");
 
-	Cube cube(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.75f));
+	Cube cube(Material::emerald,glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.75f));
 	cube.init();
+
+	Lamp lamp(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(-1.0f, -0.5f, -0.5f), glm::vec3(0.25f));
+	lamp.init();
 
 
 	mainJ.update();
@@ -118,7 +124,12 @@ int main()
 		screen.update();
 
 		ourShader.use();
-		ourShader.setFloat("visiblty", mixValue);
+		ourShader.set3Float("light.position", lamp.pos);
+		ourShader.set3Float("viewPos", cameras[activeCam].cameraPos);
+
+		ourShader.set3Float("light.ambient", lamp.ambient);
+		ourShader.set3Float("light.diffuse", lamp.diffuse);
+		ourShader.set3Float("light.specular", lamp.specular);
 
 		glm::mat4 view = glm::mat4(1.0f);
 		glm::mat4 projection = glm::mat4(1.0f);
@@ -131,10 +142,16 @@ int main()
 
 		cube.render(ourShader);
 
+		lampShader.use();
+		lampShader.SetMat4("view", view);
+		lampShader.SetMat4("projection", projection);
+		lamp.render(lampShader);
 
 		screen.newFrame();
 	}
 
+	cube.cleanup();
+	lamp.cleanup();
 
 	glfwTerminate();
 
