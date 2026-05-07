@@ -5,7 +5,6 @@
 
 #include<glm/glm.hpp>
 #include<glm/gtc/matrix_transform.hpp>
-#include<glm/gtc/type_ptr.hpp>
 
 
 #include<stb/stb_image.h>
@@ -21,12 +20,12 @@
 #include "io/Camera.h"
 #include "io/Screen.h"
 
-#include "graphics/Shader.h"
+#include "graphics/Shader.hpp"
 #include "graphics/Texture.h"
+#include "graphics/models/Cube.hpp"
 
 
 
-void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(double dt);
 
 
@@ -44,12 +43,8 @@ int activeCam = 0;
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
-
-
-
 float mixValue = 0.2f;
 
-glm::mat4 transform = glm::mat4(1.0f);
 Joystick mainJ(0);
 
 
@@ -91,98 +86,19 @@ int main()
 
 
 	screen.setParameters();
+	glEnable(GL_COLOR_BUFFER_BIT);
 	glEnable(GL_DEPTH_TEST);
 
 
-	float vertices[] = {
-
-	//Position            TexCoords
-	-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-	 0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
-	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-	-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-
-	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-	 0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-	 0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-	-0.5f,  0.5f,  0.5f,  0.0f, 1.0f,
-	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-
-	-0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-	-0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-	-0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-
-	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-	 0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-	 0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-	 0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-
-	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-	 0.5f, -0.5f, -0.5f,  1.0f, 1.0f,
-	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-
-	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-	-0.5f,  0.5f,  0.5f,  0.0f, 0.0f,
-	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f
-	};
-
-	
-#pragma region buffers
-
-	unsigned int VAOs[2], VBOs[2];
-	
-	glGenVertexArrays(2,VAOs);
-	glGenBuffers(2, VBOs);
-
-
-
-	glBindVertexArray(VAOs[0]);
-	glBindBuffer(GL_ARRAY_BUFFER, VBOs[0]);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-	//Position
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
-
-	//Texture coordinate
-	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float)));
-	glEnableVertexAttribArray(1);
-
-
-
-
-#pragma endregion
-
-#pragma region textures
-
-	Texture texture1("resources/textures/container.jpg", "texture1");
-	texture1.load(true);
-
-	Texture texture2("resources/textures/awesomeface.png", "texture2");
-	texture2.load(true);
 
 
 #pragma endregion
 
 	Shader ourShader("Assets/object.vs", "Assets/object.fs");
 
-	ourShader.use();
-	ourShader.setInt("texture1", texture1.id);
-	ourShader.setInt("texture2", texture2.id);
+	Cube cube(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.75f));
+	cube.init();
+
 
 	mainJ.update();
 
@@ -198,58 +114,33 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
-		ourShader.setFloat("visiblty", mixValue);
-
 		//Render New Color
 		screen.update();
 
+		ourShader.use();
+		ourShader.setFloat("visiblty", mixValue);
 
-		texture1.bind();
-		texture2.bind();
-
-		//Create transformation for screen
-		glm::mat4 model = glm::mat4(1.0f);
 		glm::mat4 view = glm::mat4(1.0f);
 		glm::mat4 projection = glm::mat4(1.0f);
 
-		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(-55.0f), glm::vec3(0.5f));
 		view = cameras[activeCam].getViewMatrix();
 		projection = glm::perspective(glm::radians(cameras[activeCam].getZoom()), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
 
-		//shader
-		ourShader.use();
-
-		ourShader.SetMat4("model", model);
 		ourShader.SetMat4("view", view);
 		ourShader.SetMat4("projection", projection);
-		ourShader.setFloat("visiblty", mixValue);
+
+		cube.render(ourShader);
 
 
-		//draw triangle
-		glBindVertexArray(VAOs[0]);
-		glDrawArrays(GL_TRIANGLES, 0, 36);
-
-		texture2.bind();
-
-		//Send New Frame To Window
 		screen.newFrame();
 	}
 
-	glDeleteVertexArrays(2, VAOs);
-	glDeleteBuffers(2, VBOs);
-	//glDeleteProgram(shaderProgram);
 
 	glfwTerminate();
 
 	return 0;
 }
 
-void framebuffer_size_callback(GLFWwindow* window, int width, int height)
-{
-	glViewport(0, 0, width, height);
-	SCR_WIDTH = width;
-	SCR_HEIGHT = height;
-}
 
 void processInput(double dt)
 {
