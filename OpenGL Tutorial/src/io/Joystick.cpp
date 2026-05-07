@@ -6,6 +6,8 @@ Joystick::Joystick(int i) {
 	update();
 }
 
+
+
 void Joystick::update() {
 	present = glfwJoystickPresent(id);
 

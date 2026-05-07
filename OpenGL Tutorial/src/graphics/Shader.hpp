@@ -2,6 +2,7 @@
 #define SHADER_H
 
 #include <glad/glad.h>
+#include<glm/gtc/type_ptr.hpp>
 
 #include <string>
 #include <fstream>
@@ -14,7 +15,13 @@ class Shader
 public:
     unsigned int ID;
 
+
     Shader(const char* vertexPath, const char* fragmentPath)
+    {
+        generate(vertexPath, fragmentPath);
+    }
+
+    void generate(const char* vertexPath, const char* fragmentPath)
     {
         // 1. retrieve the vertex/fragment source code from filePath
         std::string vertexCode;
@@ -97,7 +104,7 @@ public:
 
     void setFloat(const std::string& name, float value) const
     {
-        glUniform1f(glGetUniformLocation(ID, name.c_str()),value);
+        glUniform1f(glGetUniformLocation(ID, name.c_str()), value);
     }
 
     void SetMat4(const std::string& name, glm::mat4 value) const
@@ -131,4 +138,3 @@ private:
     }
 };
 #endif
-

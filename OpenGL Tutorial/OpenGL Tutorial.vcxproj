@@ -137,24 +137,33 @@
   <ItemGroup>
     <ClCompile Include="lib\stb.cpp" />
     <ClCompile Include="lib\glad.c" />
+    <ClCompile Include="src\graphics\Mesh.cpp" />
+    <ClCompile Include="src\graphics\Model.cpp" />
+    <ClCompile Include="src\graphics\Texture.cpp" />
     <ClCompile Include="src\io\Camera.cpp" />
     <ClCompile Include="src\io\Joystick.cpp" />
     <ClCompile Include="src\io\Keyboard.cpp" />
     <ClCompile Include="src\io\Mouse.cpp" />
+    <ClCompile Include="src\io\Screen.cpp" />
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Assets\Fragment_Core.glsl" />
-    <None Include="Assets\Vertex_Core.glsl" />
+    <None Include="Assets\object.fs" />
+    <None Include="Assets\object.vs" />
     <None Include="glfw3.dll" />
-    <None Include="Assets\Fragment_Core_Yellow.glsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h" />
+    <ClInclude Include="src\graphics\Mesh.h" />
+    <ClInclude Include="src\graphics\Model.h" />
+    <ClInclude Include="src\graphics\models\Cube.hpp" />
+    <ClInclude Include="src\graphics\Texture.h" />
     <ClInclude Include="src\io\Camera.h" />
     <ClInclude Include="src\io\Joystick.h" />
     <ClInclude Include="src\io\Keyboard.h" />
     <ClInclude Include="src\io\Mouse.h" />
+    <ClInclude Include="src\graphics\Shader.hpp" />
+    <ClInclude Include="src\io\Screen.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\textures\awesomeface.png" />
