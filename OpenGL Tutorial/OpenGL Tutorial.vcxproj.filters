@@ -51,6 +51,12 @@
     <ClCompile Include="src\graphics\Model.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\Material.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\Light.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
@@ -60,6 +66,7 @@
     <None Include="Assets\object.vs">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Assets\lamp.fs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -95,12 +102,27 @@
     <ClInclude Include="src\graphics\models\Cube.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\Material.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\Lamb.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\Light.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\textures\container.jpg">
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
     <Image Include="resources\textures\awesomeface.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\textures\flag.jpg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\textures\flag_specular.jpg">
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
   </ItemGroup>
