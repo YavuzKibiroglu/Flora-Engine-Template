@@ -67,6 +67,19 @@
       <Filter>Shaders</Filter>
     </None>
     <None Include="Assets\lamp.fs" />
+    <None Include="assimp-vc143-mtd.dll" />
+    <None Include="x64\Debug\vc143.pdb" />
+    <None Include="x64\Debug\OpenGL Tutorial.exe.recipe" />
+    <None Include="x64\Debug\OpenGL Tutorial.ilk" />
+    <None Include="x64\Debug\vc143.idb" />
+    <None Include="resources\models\lotr_troll\scene.gltf" />
+    <None Include="resources\models\lotr_troll\scene.bin">
+      <Filter>Kaynak Dosyaları</Filter>
+    </None>
+    <None Include="resources\models\m4a1\scene.bin">
+      <Filter>Kaynak Dosyaları</Filter>
+    </None>
+    <None Include="resources\models\m4a1\scene.gltf" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -125,5 +138,46 @@
     <Image Include="resources\textures\flag_specular.jpg">
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
+    <Image Include="resources\models\lotr_troll\textures\TEX_pants_baseColor.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\models\lotr_troll\textures\TEX_pants_metallicRoughness.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\models\lotr_troll\textures\TEX_pants_normal.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_baseColor.jpeg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_emissive.jpeg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_metallicRoughness.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_normal.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <Object Include="x64\Debug\Camera.obj" />
+    <Object Include="x64\Debug\glad.obj" />
+    <Object Include="x64\Debug\Joystick.obj" />
+    <Object Include="x64\Debug\Keyboard.obj" />
+    <Object Include="x64\Debug\Light.obj" />
+    <Object Include="x64\Debug\main.obj" />
+    <Object Include="x64\Debug\Material.obj" />
+    <Object Include="x64\Debug\Mesh.obj" />
+    <Object Include="x64\Debug\Model.obj" />
+    <Object Include="x64\Debug\Mouse.obj" />
+    <Object Include="x64\Debug\Screen.obj" />
+    <Object Include="x64\Debug\stb.obj" />
+    <Object Include="x64\Debug\Texture.obj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="x64\Debug\OpenGL Tutorial.log" />
+    <Text Include="resources\models\lotr_troll\license.txt" />
+    <Text Include="resources\models\m4a1\license.txt" />
   </ItemGroup>
 </Project>

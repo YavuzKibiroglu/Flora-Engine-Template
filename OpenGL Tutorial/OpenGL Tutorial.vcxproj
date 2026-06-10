@@ -86,6 +86,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -112,11 +113,12 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(CoreLibraryDependencies);GLFW\glfw3.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(CoreLibraryDependencies);GLFW\glfw3.lib;assimp/assimp-vc143-mtd.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -153,7 +155,16 @@
     <None Include="Assets\lamp.fs" />
     <None Include="Assets\object.fs" />
     <None Include="Assets\object.vs" />
+    <None Include="assimp-vc143-mtd.dll" />
     <None Include="glfw3.dll" />
+    <None Include="resources\models\lotr_troll\scene.bin" />
+    <None Include="resources\models\lotr_troll\scene.gltf" />
+    <None Include="resources\models\m4a1\scene.bin" />
+    <None Include="resources\models\m4a1\scene.gltf" />
+    <None Include="x64\Debug\OpenGL Tutorial.exe.recipe" />
+    <None Include="x64\Debug\OpenGL Tutorial.ilk" />
+    <None Include="x64\Debug\vc143.idb" />
+    <None Include="x64\Debug\vc143.pdb" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h" />
@@ -172,10 +183,37 @@
     <ClInclude Include="src\io\Screen.h" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="resources\models\lotr_troll\textures\TEX_pants_baseColor.png" />
+    <Image Include="resources\models\lotr_troll\textures\TEX_pants_metallicRoughness.png" />
+    <Image Include="resources\models\lotr_troll\textures\TEX_pants_normal.png" />
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_baseColor.jpeg" />
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_emissive.jpeg" />
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_metallicRoughness.png" />
+    <Image Include="resources\models\lotr_troll\textures\TEX_Troll_normal.png" />
     <Image Include="resources\textures\awesomeface.png" />
     <Image Include="resources\textures\container.jpg" />
     <Image Include="resources\textures\flag.jpg" />
     <Image Include="resources\textures\flag_specular.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Object Include="x64\Debug\Camera.obj" />
+    <Object Include="x64\Debug\glad.obj" />
+    <Object Include="x64\Debug\Joystick.obj" />
+    <Object Include="x64\Debug\Keyboard.obj" />
+    <Object Include="x64\Debug\Light.obj" />
+    <Object Include="x64\Debug\main.obj" />
+    <Object Include="x64\Debug\Material.obj" />
+    <Object Include="x64\Debug\Mesh.obj" />
+    <Object Include="x64\Debug\Model.obj" />
+    <Object Include="x64\Debug\Mouse.obj" />
+    <Object Include="x64\Debug\Screen.obj" />
+    <Object Include="x64\Debug\stb.obj" />
+    <Object Include="x64\Debug\Texture.obj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="resources\models\lotr_troll\license.txt" />
+    <Text Include="resources\models\m4a1\license.txt" />
+    <Text Include="x64\Debug\OpenGL Tutorial.log" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -9,9 +9,9 @@ void PointLight::render(int idx,Shader shader) {
 	shader.setFloat(name + ".k1", k1);
 	shader.setFloat(name + ".k2", k2);
 
-	shader.set3Float(name + ".ambient", ambient);
-	shader.set3Float(name + ".diffuse", diffuse);
-	shader.set3Float(name + ".specular", specular);
+	shader.set4Float(name + ".ambient", ambient);
+	shader.set4Float(name + ".diffuse", diffuse);
+	shader.set4Float(name + ".specular", specular);
 }
 
 void DirLight::render(Shader shader) {
@@ -19,9 +19,9 @@ void DirLight::render(Shader shader) {
 
 	shader.set3Float(name + ".direction", direction);
 
-	shader.set3Float(name + ".ambient", ambient);
-	shader.set3Float(name + ".diffuse", diffuse);
-	shader.set3Float(name + ".specular", specular);
+	shader.set4Float(name + ".ambient", ambient);
+	shader.set4Float(name + ".diffuse", diffuse);
+	shader.set4Float(name + ".specular", specular);
 }
 
 void SpotLight::render(int idx,Shader shader) {
@@ -37,7 +37,7 @@ void SpotLight::render(int idx,Shader shader) {
 	shader.setFloat(name + ".k1", k1);
 	shader.setFloat(name + ".k2", k2);
 
-	shader.set3Float(name + ".ambient", ambient);
-	shader.set3Float(name + ".diffuse", diffuse);
-	shader.set3Float(name + ".specular", specular);
+	shader.set4Float(name + ".ambient", ambient);
+	shader.set4Float(name + ".diffuse", diffuse);
+	shader.set4Float(name + ".specular", specular);
 }

@@ -23,6 +23,7 @@
 #include "graphics/Shader.hpp"
 #include "graphics/Texture.h"
 #include "graphics/Light.h"
+#include "graphics/Model.h"
 
 #include "graphics/models/Cube.hpp"
 #include "graphics/models/Lamb.hpp"
@@ -103,27 +104,12 @@ int main()
 	Shader ourShader("Assets/object.vs", "Assets/object.fs");
 	Shader lampShader("Assets/object.vs", "Assets/lamp.fs");
 
-	glm::vec3 cubePositions[] = {
-		glm::vec3(0.0f,  0.0f,  0.0f),
-		glm::vec3(2.0f,  5.0f, -15.0f),
-		glm::vec3(-1.5f, -2.2f, -2.5f),
-		glm::vec3(-3.8f, -2.0f, -12.3f),
-		glm::vec3(2.4f, -0.4f, -3.5f),
-		glm::vec3(-1.7f,  3.0f, -7.5f),
-		glm::vec3(1.3f, -2.0f, -2.5f),
-		glm::vec3(1.5f,  2.0f, -2.5f),
-		glm::vec3(1.5f,  0.2f, -1.5f),
-		glm::vec3(-1.3f,  1.0f, -1.5f)
-	};
-
-	Cube cubes[10];
-	for (unsigned int i = 0; i < 10; i++) {
-		cubes[i] = Cube(Material::gold,cubePositions[i], glm::vec3(1.0f));
-		cubes[i].init();
-	}
+	Model m(glm::vec3(0.0f,0.0f,-5.0f), glm::vec3(0.05f),false);
+	m.loadModel("resources/models/lotr_troll/scene.gltf");
 
 	// LIGHTS
-	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec3(0.1f), glm::vec3(0.4f), glm::vec3(0.5f) };
+	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
+		glm::vec4(0.4f,0.4f,0.4f,1.0f), glm::vec4(0.5f,0.5f,0.5f,1.0f) };
 
 	glm::vec3 pointLightPositions[] = {
 		glm::vec3(0.7f,  0.2f,  2.0f),
@@ -134,7 +120,7 @@ int main()
 	Lamp lamps[4];
 	for (unsigned int i = 0; i < 4; i++) {
 		lamps[i] = Lamp(glm::vec3(1.0f),
-			glm::vec3(0.05f), glm::vec3(0.8f), glm::vec3(1.0f),
+			glm::vec4(0.05f,0.05f,0.05f,1.0f), glm::vec4(0.8f,0.8f,0.8f,1.0f), glm::vec4(1.0f),
 			1.0f, 0.07f, 0.032f,
 			pointLightPositions[i], glm::vec3(0.25f));
 		lamps[i].init();
@@ -144,7 +130,7 @@ int main()
 		cameras[activeCam].cameraPos, cameras[activeCam].cameraFront,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
 		1.0f, 0.07f, 0.032f,
-		glm::vec3(0.0f), glm::vec3(1.0f), glm::vec3(1.0f)
+		glm::vec4(0.0f,0.0f,0.0f,1.0f), glm::vec4(1.0f), glm::vec4(1.0f)
 	};
 
 	mainJ.update();
@@ -167,11 +153,11 @@ int main()
 		ourShader.use();
 		ourShader.set3Float("viewPos", cameras[activeCam].cameraPos);
 
-		/*
+		
 		dirLight.direction = glm::vec3(glm::rotate(glm::mat4(1.0f), glm::radians(0.02f), glm::vec3(1.0f, 0.0f, 0.0f)) 
 			* glm::vec4(dirLight.direction,1.0f));
 		dirLight.render(ourShader);
-		*/
+		
 
 
 
@@ -197,10 +183,7 @@ int main()
 		ourShader.SetMat4("view", view);
 		ourShader.SetMat4("projection", projection);
 
-		for (int i = 0; i < 10; i++)
-		{
-			cubes[i].render(ourShader);
-		}
+		m.render(ourShader);
 
 		lampShader.use();
 		lampShader.SetMat4("view", view);
@@ -213,12 +196,9 @@ int main()
 
 		screen.newFrame();
 	}
-
-	for (int i = 0; i < 10; i++)
-	{
-		cubes[i].cleanup();
-	}
 	
+	m.cleanup();
+
 	for (int i = 0; i < 4; i++)
 	{
 		lamps[i].cleanup();
