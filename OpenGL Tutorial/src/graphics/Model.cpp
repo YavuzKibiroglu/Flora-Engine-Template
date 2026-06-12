@@ -6,12 +6,15 @@ Model::Model(glm::vec3 pos, glm::vec3 size, bool noTex) : pos(pos), size(size), 
 
 void Model::init(){}
 
-void Model::render(Shader shader) {
+void Model::render(Shader shader,bool setModel) {
 
-	glm::mat4 model = glm::mat4(1.0f);
-	model = glm::translate(model, pos);
-	model = glm::scale(model, size);
-	shader.SetMat4("model", model);
+	if (setModel)
+	{
+		glm::mat4 model = glm::mat4(1.0f);
+		model = glm::translate(model, pos);
+		model = glm::scale(model, size);
+		shader.SetMat4("model", model);
+	}
 
 	shader.setFloat("material.shininess", 0.5f);
 
@@ -138,7 +141,6 @@ std::vector<Texture> Model::loadTextures(aiMaterial* mat, aiTextureType type) {
 	for (unsigned int i = 0; i < mat->GetTextureCount(type); i++) {
 		aiString str;
 		mat->GetTexture(type, i, &str);
-		std::cout << str.C_Str() << std::endl;
 
 		// prevent duplicate loading
 		bool skip = false;
@@ -153,7 +155,7 @@ std::vector<Texture> Model::loadTextures(aiMaterial* mat, aiTextureType type) {
 		if (!skip) {
 			// not loaded yet
 			Texture tex(directory, str.C_Str(), type);
-			tex.generate();
+			//tex.generate();
 			tex.load(false);
 			textures.push_back(tex);
 			textures_loaded.push_back(tex);

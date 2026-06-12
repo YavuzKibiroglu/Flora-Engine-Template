@@ -16,7 +16,7 @@ enum class CameraDirection {
 
 class Camera {
 public:
-	static Camera defaultCamera;
+	static Camera* defaultCamera;
 
 	glm::vec3 cameraPos;
 
