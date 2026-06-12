@@ -151,8 +151,11 @@
     <ClCompile Include="src\io\Mouse.cpp" />
     <ClCompile Include="src\io\Screen.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\physics\environment.cpp" />
+    <ClCompile Include="src\physics\rigidbody.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\..\Downloads\sphere\scene.bin" />
     <None Include="Assets\lamp.fs" />
     <None Include="Assets\object.fs" />
     <None Include="Assets\object.vs" />
@@ -162,6 +165,8 @@
     <None Include="resources\models\lotr_troll\scene.gltf" />
     <None Include="resources\models\m4a1\scene.bin" />
     <None Include="resources\models\m4a1\scene.gltf" />
+    <None Include="resources\models\sphere\scene.bin" />
+    <None Include="resources\models\sphere\scene.gltf" />
     <None Include="x64\Debug\OpenGL Tutorial.exe.recipe" />
     <None Include="x64\Debug\OpenGL Tutorial.ilk" />
     <None Include="x64\Debug\vc143.idb" />
@@ -174,7 +179,9 @@
     <ClInclude Include="src\graphics\Mesh.h" />
     <ClInclude Include="src\graphics\Model.h" />
     <ClInclude Include="src\graphics\models\Cube.hpp" />
-    <ClInclude Include="src\graphics\models\Lamb.hpp" />
+    <ClInclude Include="src\graphics\models\Lamp.hpp" />
+    <ClInclude Include="src\graphics\models\ModelArray.hpp" />
+    <ClInclude Include="src\graphics\models\Sphere.hpp" />
     <ClInclude Include="src\graphics\Texture.h" />
     <ClInclude Include="src\io\Camera.h" />
     <ClInclude Include="src\io\Joystick.h" />
@@ -182,6 +189,8 @@
     <ClInclude Include="src\io\Mouse.h" />
     <ClInclude Include="src\graphics\Shader.hpp" />
     <ClInclude Include="src\io\Screen.h" />
+    <ClInclude Include="src\physics\environment.h" />
+    <ClInclude Include="src\physics\rigidbody.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\models\lotr_troll\textures\TEX_pants_baseColor.png" />
@@ -214,6 +223,7 @@
   <ItemGroup>
     <Text Include="resources\models\lotr_troll\license.txt" />
     <Text Include="resources\models\m4a1\license.txt" />
+    <Text Include="resources\models\sphere\license.txt" />
     <Text Include="x64\Debug\OpenGL Tutorial.log" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

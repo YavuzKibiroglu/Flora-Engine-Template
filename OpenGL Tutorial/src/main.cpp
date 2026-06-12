@@ -9,10 +9,8 @@
 
 #include<stb/stb_image.h>
 
-#include<fstream>
-#include<sstream>
-#include<streambuf>
 #include<string>
+#include<stack>
 
 #include "io/Keyboard.h"
 #include "io/Mouse.h"
@@ -26,8 +24,11 @@
 #include "graphics/Model.h"
 
 #include "graphics/models/Cube.hpp"
-#include "graphics/models/Lamb.hpp"
-#include "graphics/models/Gun.hpp"
+#include "graphics/models/Lamp.hpp"
+#include "graphics/models/Sphere.hpp"
+
+
+#include "physics/environment.h"
 
 
 void processInput(double dt);
@@ -47,8 +48,12 @@ int activeCam = 0;
 
 Camera* Camera::defaultCamera = &cameras[0];
 
+
+
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
+
+SphereArray launchObjects;
 
 float mixValue = 0.2f;
 
@@ -104,8 +109,8 @@ int main()
 	Shader ourShader("Assets/object.vs", "Assets/object.fs");
 	Shader lampShader("Assets/object.vs", "Assets/lamp.fs");
 
-	Gun g;
-	g.loadModel("resources/models/m4a1/scene.gltf");
+	launchObjects.init();
+
 
 	// LIGHTS
 	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
@@ -117,14 +122,34 @@ int main()
 		glm::vec3(-4.0f,  2.0f, -12.0f),
 		glm::vec3(0.0f,  0.0f, -3.0f)
 	};
-	Lamp lamps[4];
+
+	glm::vec4 ambient = glm::vec4(0.05f, 0.05f, 0.05f, 1.0f);
+	glm::vec4 diffuse = glm::vec4(0.8f, 0.8f, 0.8f, 1.0f);
+	glm::vec4 specular = glm::vec4(1.0f);
+	float k0 = 1.0f;
+	float k1 = 0.09f;
+	float k2 = 0.032f;
+
+	/*Lamp lamps[4];
 	for (unsigned int i = 0; i < 4; i++) {
 		lamps[i] = Lamp(glm::vec3(1.0f),
-			glm::vec4(0.05f,0.05f,0.05f,1.0f), glm::vec4(0.8f,0.8f,0.8f,1.0f), glm::vec4(1.0f),
-			1.0f, 0.07f, 0.032f,
+			ambient,diffuse,specular,
+			k0,k1,k2,
 			pointLightPositions[i], glm::vec3(0.25f));
 		lamps[i].init();
+	}*/
+
+	LampArray lamps;
+	lamps.init();
+	for (unsigned int i = 0;i < 4;i++) {
+		lamps.lightInstances.push_back({
+			pointLightPositions[i],
+			k0,k1,k2,
+			ambient,diffuse,specular
+			});
 	}
+
+
 
 	SpotLight spotLight = {
 		cameras[activeCam].cameraPos, cameras[activeCam].cameraFront,
@@ -163,7 +188,7 @@ int main()
 		//lamp.pointLight.render(ourShader);
 		for (int i = 0; i < 4; i++)
 		{
-			lamps[i].pointLight.render(i,ourShader);
+			lamps.lightInstances[i].render(i, ourShader);
 		}
 		ourShader.setInt("noPointLights", 4);
 
@@ -181,32 +206,47 @@ int main()
 		ourShader.SetMat4("view", view);
 		ourShader.SetMat4("projection", projection);
 
-		g.render(ourShader,false);
+		std::stack<int> removedObjects;
+		for (int i = 0; i < launchObjects.instances.size();i++) {
+			if (glm::length(Camera::defaultCamera->cameraPos - launchObjects.instances[i].pos) > 20.0f) {
+				removedObjects.push(i);
+				continue;
+			}
+		}
+
+		for (int i = 0; i < removedObjects.size();i++) {
+			launchObjects.instances.erase(launchObjects.instances.begin() + removedObjects.top());
+			removedObjects.pop();
+		}
+
+		if (launchObjects.instances.size() > 0) launchObjects.render(ourShader, deltaTime);
 
 		lampShader.use();
 		lampShader.SetMat4("view", view);
 		lampShader.SetMat4("projection", projection);
 		
-		for (int i = 0; i < 4; i++)
-		{
-			lamps[i].render(lampShader);
-		}
+		lamps.render(lampShader, deltaTime);
+
 
 		screen.newFrame();
 	}
 	
-	g.cleanup();
 
-	for (int i = 0; i < 4; i++)
-	{
-		lamps[i].cleanup();
-	}
+	launchObjects.cleanup();
+	
+	lamps.cleanup();
 
 	glfwTerminate();
 
 	return 0;
 }
 
+void launchItem() {
+	RigidBody rb(1.0f, Camera::defaultCamera->cameraPos);
+	rb.applyImpulse(Camera::defaultCamera->cameraFront, 2000.0f,deltaTime);
+	rb.applyAcceleration(Environment::gravitationalAcceleration);
+	launchObjects.instances.push_back(rb);
+}
 
 void processInput(double dt)
 {
@@ -255,6 +295,10 @@ void processInput(double dt)
 
 	if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
 		cameras[activeCam].updateCameraPos(CameraDirection::DOWN, dt);
+	}
+
+	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
+		launchItem();
 	}
 
 	double dx = Mouse::getDX();

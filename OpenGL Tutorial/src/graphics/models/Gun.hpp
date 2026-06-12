@@ -6,13 +6,13 @@ class Gun : public Model {
 public:
 	Gun() : Model(glm::vec3(0.0f), glm::vec3(0.05f), true){}
 
-	void render(Shader shader, bool setModel = false) {
+	void render(Shader shader,float dt, bool setModel = false) {
 		glm::mat4 model = glm::mat4(1.0f);
 
 
 		//set position
-		pos = Camera::defaultCamera->cameraPos - glm::vec3(Camera::defaultCamera->cameraUp * 1.85f) + glm::vec3(Camera::defaultCamera->cameraFront * 7.0f);
-		model = glm::translate(model, pos);
+		rb.pos = Camera::defaultCamera->cameraPos - glm::vec3(Camera::defaultCamera->cameraUp * 1.85f) + glm::vec3(Camera::defaultCamera->cameraFront * 7.0f);
+		model = glm::translate(model, rb.pos);
 
 
 		//rotate around camera right using dot product
@@ -39,6 +39,6 @@ public:
 
 		shader.SetMat4("model", model);
 
-		Model::render(shader, false);
+		Model::render(shader,dt, false);
 	}
 };

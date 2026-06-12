@@ -60,6 +60,12 @@
     <ClCompile Include="src\graphics\models\Gun.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\rigidbody.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\environment.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
@@ -83,6 +89,13 @@
       <Filter>Kaynak Dosyaları</Filter>
     </None>
     <None Include="resources\models\m4a1\scene.gltf" />
+    <None Include="..\..\..\Downloads\sphere\scene.bin">
+      <Filter>Kaynak Dosyaları</Filter>
+    </None>
+    <None Include="resources\models\sphere\scene.bin">
+      <Filter>Kaynak Dosyaları</Filter>
+    </None>
+    <None Include="resources\models\sphere\scene.gltf" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -121,10 +134,22 @@
     <ClInclude Include="src\graphics\Material.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\models\Lamb.hpp">
+    <ClInclude Include="src\graphics\models\Lamp.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\Light.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\Sphere.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\rigidbody.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\environment.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\ModelArray.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
   </ItemGroup>
@@ -182,5 +207,6 @@
     <Text Include="x64\Debug\OpenGL Tutorial.log" />
     <Text Include="resources\models\lotr_troll\license.txt" />
     <Text Include="resources\models\m4a1\license.txt" />
+    <Text Include="resources\models\sphere\license.txt" />
   </ItemGroup>
 </Project>
