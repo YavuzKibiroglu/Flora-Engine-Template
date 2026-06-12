@@ -27,7 +27,7 @@
 
 #include "graphics/models/Cube.hpp"
 #include "graphics/models/Lamb.hpp"
-
+#include "graphics/models/Gun.hpp"
 
 
 void processInput(double dt);
@@ -39,13 +39,13 @@ unsigned int SCR_HEIGHT = 600;
 Screen screen;
 
 Camera cameras[2]{
-	Camera(glm::vec3(0.0f,0.0f,3.0f)),
+	Camera(glm::vec3(-1.5f,1.0f,0.0f)),
 	Camera(glm::vec3(3.0f,0.0f,6.0f))
 };
 
-Camera Camera::defaultCamera = cameras[0];
-
 int activeCam = 0;
+
+Camera* Camera::defaultCamera = &cameras[0];
 
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
@@ -104,8 +104,8 @@ int main()
 	Shader ourShader("Assets/object.vs", "Assets/object.fs");
 	Shader lampShader("Assets/object.vs", "Assets/lamp.fs");
 
-	Model m(glm::vec3(0.0f,0.0f,-5.0f), glm::vec3(0.05f),false);
-	m.loadModel("resources/models/lotr_troll/scene.gltf");
+	Gun g;
+	g.loadModel("resources/models/m4a1/scene.gltf");
 
 	// LIGHTS
 	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
@@ -143,7 +143,6 @@ int main()
 		lastFrame = currentTime;
 
 
-
 		//Process Input
 		processInput(deltaTime);
 
@@ -162,7 +161,6 @@ int main()
 
 
 		//lamp.pointLight.render(ourShader);
-
 		for (int i = 0; i < 4; i++)
 		{
 			lamps[i].pointLight.render(i,ourShader);
@@ -183,7 +181,7 @@ int main()
 		ourShader.SetMat4("view", view);
 		ourShader.SetMat4("projection", projection);
 
-		m.render(ourShader);
+		g.render(ourShader,false);
 
 		lampShader.use();
 		lampShader.SetMat4("view", view);
@@ -197,7 +195,7 @@ int main()
 		screen.newFrame();
 	}
 	
-	m.cleanup();
+	g.cleanup();
 
 	for (int i = 0; i < 4; i++)
 	{

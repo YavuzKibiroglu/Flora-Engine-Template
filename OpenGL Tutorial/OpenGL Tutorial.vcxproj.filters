@@ -57,6 +57,9 @@
     <ClCompile Include="src\graphics\Light.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\models\Gun.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
