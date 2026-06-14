@@ -22,6 +22,7 @@
 #include "graphics/Texture.h"
 #include "graphics/Light.h"
 #include "graphics/Model.h"
+#include "graphics/models/Box.hpp"
 
 #include "graphics/models/Cube.hpp"
 #include "graphics/models/Lamp.hpp"
@@ -54,6 +55,8 @@ float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
 SphereArray launchObjects;
+
+Box box;
 
 float mixValue = 0.2f;
 
@@ -106,10 +109,13 @@ int main()
 
 #pragma endregion
 
-	Shader ourShader("Assets/object.vs", "Assets/object.fs");
-	Shader lampShader("Assets/object.vs", "Assets/lamp.fs");
+	Shader ourShader("Assets/vertex.vs", "Assets/fragment.fs");
+	Shader lampShader("Assets/instanced/instanced.vs", "Assets/lamp.fs");
+	Shader launchShader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
+	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
 
 	launchObjects.init();
+	box.init();
 
 
 	// LIGHTS
@@ -175,11 +181,16 @@ int main()
 		screen.update();
 
 		ourShader.use();
+
+		launchShader.use();
+		launchShader.set3Float("viewPos", cameras[activeCam].cameraPos);
+
 		ourShader.set3Float("viewPos", cameras[activeCam].cameraPos);
 
 		
 		dirLight.direction = glm::vec3(glm::rotate(glm::mat4(1.0f), glm::radians(0.02f), glm::vec3(1.0f, 0.0f, 0.0f)) 
 			* glm::vec4(dirLight.direction,1.0f));
+		dirLight.render(launchShader);
 		dirLight.render(ourShader);
 		
 
@@ -188,13 +199,17 @@ int main()
 		//lamp.pointLight.render(ourShader);
 		for (int i = 0; i < 4; i++)
 		{
+			lamps.lightInstances[i].render(i, launchShader);
 			lamps.lightInstances[i].render(i, ourShader);
 		}
+		launchShader.setInt("noPointLights", 4);
 		ourShader.setInt("noPointLights", 4);
 
 		spotLight.position = cameras[activeCam].cameraPos;
 		spotLight.direction = cameras[activeCam].cameraFront;
+		spotLight.render(0,launchShader);
 		spotLight.render(0,ourShader);
+		launchShader.setInt("noSpotLights", 1);
 		ourShader.setInt("noSpotLights", 1);
 
 		glm::mat4 view = glm::mat4(1.0f);
@@ -202,6 +217,9 @@ int main()
 
 		view = cameras[activeCam].getViewMatrix();
 		projection = glm::perspective(glm::radians(cameras[activeCam].getZoom()), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+
+		launchShader.SetMat4("view", view);
+		launchShader.SetMat4("projection", projection);
 
 		ourShader.SetMat4("view", view);
 		ourShader.SetMat4("projection", projection);
@@ -219,13 +237,26 @@ int main()
 			removedObjects.pop();
 		}
 
-		if (launchObjects.instances.size() > 0) launchObjects.render(ourShader, deltaTime);
+		// use the instanced shader for instanced models
+		if (launchObjects.instances.size() > 0) {
+			launchShader.use();
+			launchShader.SetMat4("view", view);
+			launchShader.SetMat4("projection", projection);
+			launchObjects.render(launchShader, deltaTime);
+		}
 
 		lampShader.use();
 		lampShader.SetMat4("view", view);
 		lampShader.SetMat4("projection", projection);
 		
 		lamps.render(lampShader, deltaTime);
+
+		if (box.offsets.size() > 0) {
+			boxShader.use();
+			boxShader.SetMat4("view", view);;
+			boxShader.SetMat4("projection", projection);
+			box.render(boxShader);
+		}
 
 
 		screen.newFrame();
@@ -235,15 +266,17 @@ int main()
 	launchObjects.cleanup();
 	
 	lamps.cleanup();
+	box.cleanup();
 
 	glfwTerminate();
+
 
 	return 0;
 }
 
 void launchItem() {
 	RigidBody rb(1.0f, Camera::defaultCamera->cameraPos);
-	rb.applyImpulse(Camera::defaultCamera->cameraFront, 2000.0f,deltaTime);
+	rb.transferEnergy(100.0f, Camera::defaultCamera->cameraFront);
 	rb.applyAcceleration(Environment::gravitationalAcceleration);
 	launchObjects.instances.push_back(rb);
 }
@@ -299,6 +332,11 @@ void processInput(double dt)
 
 	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
 		launchItem();
+	}
+	
+	if (Keyboard::keyWentDown(GLFW_KEY_I)) {
+		box.offsets.push_back(glm::vec3(box.offsets.size() * 1.0f));
+		box.sizes.push_back(glm::vec3(box.sizes.size() * 0.5f));
 	}
 
 	double dx = Mouse::getDX();

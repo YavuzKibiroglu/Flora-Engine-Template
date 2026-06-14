@@ -156,9 +156,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\Downloads\sphere\scene.bin" />
+    <None Include="Assets\instanced\box.fs" />
+    <None Include="Assets\instanced\box.vs" />
+    <None Include="Assets\instanced\instanced.vs" />
     <None Include="Assets\lamp.fs" />
-    <None Include="Assets\object.fs" />
-    <None Include="Assets\object.vs" />
+    <None Include="Assets\fragment.fs" />
+    <None Include="Assets\vertex.vs" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="glfw3.dll" />
     <None Include="resources\models\lotr_troll\scene.bin" />
@@ -178,6 +181,7 @@
     <ClInclude Include="src\graphics\Material.h" />
     <ClInclude Include="src\graphics\Mesh.h" />
     <ClInclude Include="src\graphics\Model.h" />
+    <ClInclude Include="src\graphics\models\Box.hpp" />
     <ClInclude Include="src\graphics\models\Cube.hpp" />
     <ClInclude Include="src\graphics\models\Lamp.hpp" />
     <ClInclude Include="src\graphics\models\ModelArray.hpp" />

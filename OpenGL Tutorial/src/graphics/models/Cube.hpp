@@ -8,8 +8,7 @@
 class Cube : public Model
 {
 public:
-	glm::vec3 pos;
-	glm::vec3 size;
+	glm::vec3 pos = glm::vec3(0.0f);
 
     Material material;
     
@@ -80,11 +79,6 @@ public:
 
         meshes.push_back(Mesh(Vertex::genList(vertices, noVertices), indices));
 	}
-
-    void render(Shader shader, float dt)
-    {
-        Model::render(shader, dt);
-    }
     
 };
 

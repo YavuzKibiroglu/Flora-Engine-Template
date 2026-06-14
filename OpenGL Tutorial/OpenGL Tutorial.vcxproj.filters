@@ -69,10 +69,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
-    <None Include="Assets\object.fs">
+    <None Include="Assets\fragment.fs">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Assets\object.vs">
+    <None Include="Assets\vertex.vs">
       <Filter>Shaders</Filter>
     </None>
     <None Include="Assets\lamp.fs" />
@@ -96,6 +96,7 @@
       <Filter>Kaynak Dosyaları</Filter>
     </None>
     <None Include="resources\models\sphere\scene.gltf" />
+    <None Include="Assets\instanced\instanced.vs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">

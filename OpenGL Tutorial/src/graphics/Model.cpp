@@ -10,7 +10,7 @@ Model::Model(glm::vec3 pos, glm::vec3 size, bool noTex) : size(size), noTex(noTe
 
 void Model::init(){}
 
-void Model::render(Shader shader,float dt,bool setModel) {
+void Model::render(Shader shader,float dt,bool setModel,bool doRender) {
 
 	rb.update(dt);
 
@@ -27,7 +27,7 @@ void Model::render(Shader shader,float dt,bool setModel) {
 
 	for (Mesh mesh : meshes)
 	{
-		mesh.render(shader);
+		mesh.render(shader,doRender);
 	}
 			
 }
