@@ -3,14 +3,14 @@
 
 
 
-Model::Model(glm::vec3 pos, glm::vec3 size, bool noTex) : size(size), noTex(noTex) {
+Model::Model(BoundTypes boundType,glm::vec3 pos, glm::vec3 size, bool noTex) :boundType(boundType), size(size), noTex(noTex) {
 	rb.pos = pos;
 	//rb.acceleration = Environment::gravitationalAcceleration;
 };
 
 void Model::init(){}
 
-void Model::render(Shader shader,float dt,bool setModel,bool doRender) {
+void Model::render(Shader shader,float dt,Box* box,bool setModel,bool doRender) {
 
 	rb.update(dt);
 
@@ -27,7 +27,7 @@ void Model::render(Shader shader,float dt,bool setModel,bool doRender) {
 
 	for (Mesh mesh : meshes)
 	{
-		mesh.render(shader,doRender);
+		mesh.render(shader,rb.pos,size,box,doRender);
 	}
 			
 }
@@ -72,6 +72,10 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	std::vector<unsigned int> indices;
 	std::vector<Texture> textures;
 
+	BoundingRegion br(boundType);
+	glm::vec3 min((float)(~0)); //maximum float
+	glm::vec3 max(-(float)(~0)); //minimum float
+
 	// vertices
 	for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
 		Vertex vertex;
@@ -82,6 +86,12 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 			mesh->mVertices[i].y,
 			mesh->mVertices[i].z
 		);
+
+		for (int j = 0; j < 3;j++) {
+			//mark min and max in the vertexes
+			if (vertex.pos[j] < min[j]) min[j] = vertex.pos[j];
+			if (vertex.pos[j] > max[j]) max[j] = vertex.pos[j];
+		}
 
 		//normal vectors
 		vertex.normal = glm::vec3(
@@ -102,6 +112,31 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 		}
 
 		vertices.push_back(vertex);
+	}
+
+	//process min/max for BR
+	if (boundType == BoundTypes::AABB) {
+		// assign max and min
+		br.max = max;
+		br.min = min;
+	}
+	else {
+		//calculate max distance from the center
+		br.center = BoundingRegion(min, max).calculateCenter();
+		float maxRadiusSquared = 0.0f;
+
+		for (unsigned int i = 0; i < mesh->mNumVertices;i++) {
+			float radiusSquared = 0.0f; //distance for this vertex
+				for (int j = 0; j < 3;j++) {
+					radiusSquared += (vertices[i].pos[j] - br.center[j]) * (vertices[i].pos[j] - br.center[j]);
+			}
+				if (radiusSquared > maxRadiusSquared) {
+					// found new squared radius
+					maxRadiusSquared = radiusSquared;
+			}
+		}
+
+		br.radius = sqrt(maxRadiusSquared);
 	}
 
 	// process indices
@@ -127,7 +162,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 			aiColor4D spec(1.0f);
 			aiGetMaterialColor(material, AI_MATKEY_COLOR_SPECULAR, &spec);
 
-			return Mesh(vertices, indices, diff, spec);
+			return Mesh(br,vertices, indices, diff, spec);
 		}
 
 		// diffuse maps
@@ -139,7 +174,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 		textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
 	}
 
-	return Mesh(vertices, indices, textures);
+	return Mesh(br,vertices, indices, textures);
 }
 
 std::vector<Texture> Model::loadTextures(aiMaterial* mat, aiTextureType type) {

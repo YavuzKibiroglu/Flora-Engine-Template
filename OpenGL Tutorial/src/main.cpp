@@ -56,7 +56,8 @@ float lastFrame = 0.0f;
 
 SphereArray launchObjects;
 
-Box box;
+
+Model trollModel(BoundTypes::AABB,glm::vec3(0.0f),glm::vec3(0.05f),false);
 
 float mixValue = 0.2f;
 
@@ -106,7 +107,6 @@ int main()
 
 
 
-
 #pragma endregion
 
 	Shader ourShader("Assets/vertex.vs", "Assets/fragment.fs");
@@ -115,7 +115,11 @@ int main()
 	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
 
 	launchObjects.init();
+
+	Box box;
 	box.init();
+
+	trollModel.loadModel("resources/models/lotr_troll/scene.gltf");
 
 
 	// LIGHTS
@@ -169,6 +173,9 @@ int main()
 
 	while (!screen.shouldClose())
 	{
+		box.offsets.clear();
+		box.sizes.clear();
+
 		double currentTime = glfwGetTime();
 		deltaTime = currentTime - lastFrame;
 		lastFrame = currentTime;
@@ -185,12 +192,16 @@ int main()
 		launchShader.use();
 		launchShader.set3Float("viewPos", cameras[activeCam].cameraPos);
 
+		ourShader.use();
 		ourShader.set3Float("viewPos", cameras[activeCam].cameraPos);
 
 		
 		dirLight.direction = glm::vec3(glm::rotate(glm::mat4(1.0f), glm::radians(0.02f), glm::vec3(1.0f, 0.0f, 0.0f)) 
 			* glm::vec4(dirLight.direction,1.0f));
+		launchShader.use();
 		dirLight.render(launchShader);
+
+		ourShader.use();
 		dirLight.render(ourShader);
 		
 
@@ -199,17 +210,31 @@ int main()
 		//lamp.pointLight.render(ourShader);
 		for (int i = 0; i < 4; i++)
 		{
+			launchShader.use();
 			lamps.lightInstances[i].render(i, launchShader);
+
+			ourShader.use();
 			lamps.lightInstances[i].render(i, ourShader);
 		}
+		launchShader.use();
 		launchShader.setInt("noPointLights", 4);
+
+		ourShader.use();
 		ourShader.setInt("noPointLights", 4);
 
 		spotLight.position = cameras[activeCam].cameraPos;
 		spotLight.direction = cameras[activeCam].cameraFront;
+
+		launchShader.use();
 		spotLight.render(0,launchShader);
+
+		ourShader.use();
 		spotLight.render(0,ourShader);
+
+		launchShader.use();
 		launchShader.setInt("noSpotLights", 1);
+
+		ourShader.use();
 		ourShader.setInt("noSpotLights", 1);
 
 		glm::mat4 view = glm::mat4(1.0f);
@@ -218,11 +243,15 @@ int main()
 		view = cameras[activeCam].getViewMatrix();
 		projection = glm::perspective(glm::radians(cameras[activeCam].getZoom()), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
 
+		launchShader.use();
 		launchShader.SetMat4("view", view);
 		launchShader.SetMat4("projection", projection);
 
+		ourShader.use();
 		ourShader.SetMat4("view", view);
 		ourShader.SetMat4("projection", projection);
+
+		trollModel.render(ourShader, deltaTime,&box);
 
 		std::stack<int> removedObjects;
 		for (int i = 0; i < launchObjects.instances.size();i++) {
@@ -242,14 +271,14 @@ int main()
 			launchShader.use();
 			launchShader.SetMat4("view", view);
 			launchShader.SetMat4("projection", projection);
-			launchObjects.render(launchShader, deltaTime);
+			launchObjects.render(launchShader, deltaTime,&box);
 		}
 
 		lampShader.use();
 		lampShader.SetMat4("view", view);
 		lampShader.SetMat4("projection", projection);
 		
-		lamps.render(lampShader, deltaTime);
+		lamps.render(lampShader, deltaTime,&box);
 
 		if (box.offsets.size() > 0) {
 			boxShader.use();
@@ -334,10 +363,6 @@ void processInput(double dt)
 		launchItem();
 	}
 	
-	if (Keyboard::keyWentDown(GLFW_KEY_I)) {
-		box.offsets.push_back(glm::vec3(box.offsets.size() * 1.0f));
-		box.sizes.push_back(glm::vec3(box.sizes.size() * 0.5f));
-	}
 
 	double dx = Mouse::getDX();
 	double dy = Mouse::getDY();

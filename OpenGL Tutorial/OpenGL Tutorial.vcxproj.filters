@@ -66,6 +66,9 @@
     <ClCompile Include="src\physics\environment.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
+    <ClCompile Include="src\algorithms\Bounds.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
@@ -97,6 +100,8 @@
     </None>
     <None Include="resources\models\sphere\scene.gltf" />
     <None Include="Assets\instanced\instanced.vs" />
+    <None Include="Assets\instanced\box.fs" />
+    <None Include="Assets\instanced\box.vs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -151,6 +156,12 @@
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\models\ModelArray.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\Box.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\algorithms\Bounds.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
   </ItemGroup>
