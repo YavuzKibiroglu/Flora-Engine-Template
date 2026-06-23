@@ -10,6 +10,8 @@
 #include "Shader.hpp"
 #include "Texture.h"
 
+#include "GLMemory.hpp"
+
 #include "models/Box.hpp"
 
 #include "../algorithms/Bounds.h"
@@ -31,7 +33,7 @@ public:
 
 	std::vector<Vertex> vertices;
 	std::vector<unsigned int> indices;
-	unsigned int VAO;
+	ArrayObject VAO;
 
 	std::vector<Texture> textures;
 	aiColor4D diffuse;

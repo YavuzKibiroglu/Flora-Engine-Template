@@ -150,10 +150,10 @@
     <ClCompile Include="src\io\Joystick.cpp" />
     <ClCompile Include="src\io\Keyboard.cpp" />
     <ClCompile Include="src\io\Mouse.cpp" />
-    <ClCompile Include="src\io\Screen.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\physics\environment.cpp" />
     <ClCompile Include="src\physics\rigidbody.cpp" />
+    <ClCompile Include="src\Scene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\Downloads\sphere\scene.bin" />
@@ -179,6 +179,8 @@
   <ItemGroup>
     <ClInclude Include="lib\Shader.h" />
     <ClInclude Include="src\algorithms\Bounds.h" />
+    <ClInclude Include="src\algorithms\States.hpp" />
+    <ClInclude Include="src\graphics\GLMemory.hpp" />
     <ClInclude Include="src\graphics\Light.h" />
     <ClInclude Include="src\graphics\Material.h" />
     <ClInclude Include="src\graphics\Mesh.h" />
@@ -194,9 +196,9 @@
     <ClInclude Include="src\io\Keyboard.h" />
     <ClInclude Include="src\io\Mouse.h" />
     <ClInclude Include="src\graphics\Shader.hpp" />
-    <ClInclude Include="src\io\Screen.h" />
     <ClInclude Include="src\physics\environment.h" />
     <ClInclude Include="src\physics\rigidbody.h" />
+    <ClInclude Include="src\Scene.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\models\lotr_troll\textures\TEX_pants_baseColor.png" />

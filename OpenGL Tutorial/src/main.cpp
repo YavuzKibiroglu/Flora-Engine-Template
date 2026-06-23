@@ -1,9 +1,6 @@
 #include <iostream>
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
 
 
-#include<glm/glm.hpp>
 #include<glm/gtc/matrix_transform.hpp>
 
 
@@ -12,15 +9,11 @@
 #include<string>
 #include<stack>
 
-#include "io/Keyboard.h"
-#include "io/Mouse.h"
 #include "io/Joystick.h"
-#include "io/Camera.h"
-#include "io/Screen.h"
 
-#include "graphics/Shader.hpp"
+#include "Scene.h"
+
 #include "graphics/Texture.h"
-#include "graphics/Light.h"
 #include "graphics/Model.h"
 #include "graphics/models/Box.hpp"
 
@@ -31,6 +24,10 @@
 
 #include "physics/environment.h"
 
+#include "algorithms/States.hpp"
+
+Scene scene;
+
 
 void processInput(double dt);
 
@@ -38,16 +35,9 @@ void processInput(double dt);
 unsigned int SCR_WIDTH = 800;
 unsigned int SCR_HEIGHT = 600;
 
-Screen screen;
 
-Camera cameras[2]{
-	Camera(glm::vec3(-1.5f,1.0f,0.0f)),
-	Camera(glm::vec3(3.0f,0.0f,6.0f))
-};
+Camera cam;
 
-int activeCam = 0;
-
-Camera* Camera::defaultCamera = &cameras[0];
 
 
 
@@ -61,51 +51,23 @@ Model trollModel(BoundTypes::AABB,glm::vec3(0.0f),glm::vec3(0.05f),false);
 
 float mixValue = 0.2f;
 
-Joystick mainJ(0);
+//Joystick mainJ(0);
 
 
 int main()
 {
 	std::cout <<"Hello World" << std::endl;
+	std::cout << sizeof(BoundTypes::AABB) << std::endl;
 
-
-	glfwInit();
-
-
-	//openGL Version 3.3
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	
-#ifdef __APPLE__
-	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
-
-	if (!screen.init())
-	{
-		std::cout << "Not Working Try Again :)" << std::endl;
+	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 800, 600);
+	if (!scene.init()) {
+		std::cout << "Could not open window" << std::endl;
 		glfwTerminate();
 		return -1;
 	}
 
-	
-
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-	{
-		std::cout << "Failed To Initialize GLAD" << std::endl;
-		glfwTerminate();
-		return -1;
-	}
-
-
-
-
-	screen.setParameters();
-	glEnable(GL_COLOR_BUFFER_BIT);
-	glEnable(GL_DEPTH_TEST);
-
-
+	scene.cameras.push_back(&cam);
+	scene.activeCamera = 0;
 
 #pragma endregion
 
@@ -125,6 +87,8 @@ int main()
 	// LIGHTS
 	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
 		glm::vec4(0.4f,0.4f,0.4f,1.0f), glm::vec4(0.5f,0.5f,0.5f,1.0f) };
+	scene.dirLight = &dirLight;
+
 
 	glm::vec3 pointLightPositions[] = {
 		glm::vec3(0.7f,  0.2f,  2.0f),
@@ -149,31 +113,37 @@ int main()
 		lamps[i].init();
 	}*/
 
+	PointLight pointLights[4];
+
 	LampArray lamps;
 	lamps.init();
 	for (unsigned int i = 0;i < 4;i++) {
-		lamps.lightInstances.push_back({
+		pointLights[i] = {
 			pointLightPositions[i],
 			k0,k1,k2,
 			ambient,diffuse,specular
-			});
+		};
+
+		lamps.lightInstances.push_back(pointLights[i]);
+		scene.pointLights.push_back(&pointLights[i]);
+		State::activate(&scene.activePointLights, i);
 	}
 
 
 
 	SpotLight spotLight = {
-		cameras[activeCam].cameraPos, cameras[activeCam].cameraFront,
+		cam.cameraPos, cam.cameraFront,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
 		1.0f, 0.07f, 0.032f,
 		glm::vec4(0.0f,0.0f,0.0f,1.0f), glm::vec4(1.0f), glm::vec4(1.0f)
 	};
 
-	mainJ.update();
+	scene.spotLights.push_back(&spotLight);
+	scene.activeSpotLights = 1;
 
-
-	while (!screen.shouldClose())
+	while (!scene.shouldClose())
 	{
-		box.offsets.clear();
+		box.positions.clear();
 		box.sizes.clear();
 
 		double currentTime = glfwGetTime();
@@ -185,77 +155,14 @@ int main()
 		processInput(deltaTime);
 
 		//Render New Color
-		screen.update();
+		scene.update();
 
-		ourShader.use();
-
-		launchShader.use();
-		launchShader.set3Float("viewPos", cameras[activeCam].cameraPos);
-
-		ourShader.use();
-		ourShader.set3Float("viewPos", cameras[activeCam].cameraPos);
-
-		
-		dirLight.direction = glm::vec3(glm::rotate(glm::mat4(1.0f), glm::radians(0.02f), glm::vec3(1.0f, 0.0f, 0.0f)) 
-			* glm::vec4(dirLight.direction,1.0f));
-		launchShader.use();
-		dirLight.render(launchShader);
-
-		ourShader.use();
-		dirLight.render(ourShader);
-		
-
-
-
-		//lamp.pointLight.render(ourShader);
-		for (int i = 0; i < 4; i++)
-		{
-			launchShader.use();
-			lamps.lightInstances[i].render(i, launchShader);
-
-			ourShader.use();
-			lamps.lightInstances[i].render(i, ourShader);
-		}
-		launchShader.use();
-		launchShader.setInt("noPointLights", 4);
-
-		ourShader.use();
-		ourShader.setInt("noPointLights", 4);
-
-		spotLight.position = cameras[activeCam].cameraPos;
-		spotLight.direction = cameras[activeCam].cameraFront;
-
-		launchShader.use();
-		spotLight.render(0,launchShader);
-
-		ourShader.use();
-		spotLight.render(0,ourShader);
-
-		launchShader.use();
-		launchShader.setInt("noSpotLights", 1);
-
-		ourShader.use();
-		ourShader.setInt("noSpotLights", 1);
-
-		glm::mat4 view = glm::mat4(1.0f);
-		glm::mat4 projection = glm::mat4(1.0f);
-
-		view = cameras[activeCam].getViewMatrix();
-		projection = glm::perspective(glm::radians(cameras[activeCam].getZoom()), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
-
-		launchShader.use();
-		launchShader.SetMat4("view", view);
-		launchShader.SetMat4("projection", projection);
-
-		ourShader.use();
-		ourShader.SetMat4("view", view);
-		ourShader.SetMat4("projection", projection);
-
+		scene.render(ourShader);
 		trollModel.render(ourShader, deltaTime,&box);
 
 		std::stack<int> removedObjects;
 		for (int i = 0; i < launchObjects.instances.size();i++) {
-			if (glm::length(Camera::defaultCamera->cameraPos - launchObjects.instances[i].pos) > 20.0f) {
+			if (glm::length(scene.getActiveCamera()->cameraPos - launchObjects.instances[i].pos) > 20.0f) {
 				removedObjects.push(i);
 				continue;
 			}
@@ -268,115 +175,66 @@ int main()
 
 		// use the instanced shader for instanced models
 		if (launchObjects.instances.size() > 0) {
-			launchShader.use();
-			launchShader.SetMat4("view", view);
-			launchShader.SetMat4("projection", projection);
+			scene.render(launchShader);
 			launchObjects.render(launchShader, deltaTime,&box);
 		}
 
-		lampShader.use();
-		lampShader.SetMat4("view", view);
-		lampShader.SetMat4("projection", projection);
-		
+		scene.render(lampShader, false);
 		lamps.render(lampShader, deltaTime,&box);
 
-		if (box.offsets.size() > 0) {
-			boxShader.use();
-			boxShader.SetMat4("view", view);;
-			boxShader.SetMat4("projection", projection);
+		if (box.positions.size() > 0) {
+			scene.render(boxShader, false);
 			box.render(boxShader);
 		}
 
 
-		screen.newFrame();
+		scene.newFrame();
 	}
 	
 
 	launchObjects.cleanup();
-	
 	lamps.cleanup();
 	box.cleanup();
 
-	glfwTerminate();
-
-
+	scene.cleanup();
 	return 0;
 }
 
 void launchItem() {
-	RigidBody rb(1.0f, Camera::defaultCamera->cameraPos);
-	rb.transferEnergy(100.0f, Camera::defaultCamera->cameraFront);
+	RigidBody rb(1.0f, scene.getActiveCamera()->cameraPos);
+	rb.transferEnergy(100.0f, scene.getActiveCamera()->cameraFront);
 	rb.applyAcceleration(Environment::gravitationalAcceleration);
 	launchObjects.instances.push_back(rb);
 }
 
 void processInput(double dt)
 {
+	scene.processInput(dt);
+
+	if (State::isActive(&scene.activeSpotLights, 0)) {
+		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
+		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+	}
+
 	if (Keyboard::key(GLFW_KEY_ESCAPE))
 	{
-		screen.SetShouldClose(true);
+		scene.setShouldClose(true);
 	}
 
-	if (Keyboard::key(GLFW_KEY_UP))
-	{
-		mixValue += 0.001f;
-		if (mixValue >= 1.0f)
-			mixValue = 1.0f;
-	}
-	if (Keyboard::key(GLFW_KEY_DOWN))
-	{
-		mixValue -= 0.001f;
-		if (mixValue <= 0.0f)
-			mixValue = 0.0f;
-	}
-
-	if (Keyboard::keyWentDown(GLFW_KEY_TAB))
-	{
-		activeCam = activeCam == 0 ? 1 : 0;
-	}
-
-	if (Keyboard::key(GLFW_KEY_W)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::FORWARD, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_S)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::BACKWARD, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_A)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::LEFT, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_D)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::RIGHT, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_SPACE)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::UP, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::DOWN, dt);
+	if (Keyboard::keyWentDown(GLFW_KEY_L)) {
+		State::toggle(&scene.activeSpotLights, 0);
 	}
 
 	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
 		launchItem();
 	}
+
+	for (int i = 0; i < 4;i++) {
+		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
+			State::toggle(&scene.activePointLights, i);
+		}
+	}
 	
-
-	double dx = Mouse::getDX();
-	double dy = Mouse::getDY();
-
-	if (dx != 0 || dy != 0)
-	{
-		cameras[activeCam].updateCameraDirection(dx, dy);
-	}
-
-	double scrollDy = Mouse::getScrollDY();
-	if (scrollDy != 0)
-	{
-		cameras[activeCam].updateCameraZoom(scrollDy);
-	}
 
 }
 
