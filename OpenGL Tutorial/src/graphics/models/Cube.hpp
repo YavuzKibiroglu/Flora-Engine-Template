@@ -79,7 +79,11 @@ public:
 
         BoundingRegion br(glm::vec3(-0.5f), glm::vec3(0.5f));
 
-        meshes.push_back(Mesh(br,Vertex::genList(vertices, noVertices), indices));
+        Mesh ret(br, {});
+
+        ret.loadData(Vertex::genList(vertices, noVertices), indices);
+
+        meshes.push_back(ret);
 	}
     
 };

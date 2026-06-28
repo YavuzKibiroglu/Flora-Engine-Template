@@ -1,5 +1,6 @@
 #include "Model.h"
 #include "../physics/environment.h"
+#include "../algorithms/States.hpp"
 
 
 
@@ -75,6 +76,8 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	BoundingRegion br(boundType);
 	glm::vec3 min((float)(~0)); //maximum float
 	glm::vec3 max(-(float)(~0)); //minimum float
+
+	Mesh ret;
 
 	// vertices
 	for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
@@ -153,7 +156,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	if (mesh->mMaterialIndex >= 0) {
 		aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
 
-		if (noTex) {
+		if (State::isActive<unsigned char>(&switches,NO_TEX)) {
 			// diffuse color
 			aiColor4D diff(1.0f);
 			aiGetMaterialColor(material, AI_MATKEY_COLOR_DIFFUSE, &diff);
@@ -162,19 +165,26 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 			aiColor4D spec(1.0f);
 			aiGetMaterialColor(material, AI_MATKEY_COLOR_SPECULAR, &spec);
 
-			return Mesh(br,vertices, indices, diff, spec);
+			ret = Mesh(br,diff,spec);
 		}
 
-		// diffuse maps
-		std::vector<Texture> diffuseMaps = loadTextures(material, aiTextureType_DIFFUSE);
-		textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
+		else {
 
-		//specular maps
-		std::vector<Texture> specularMaps = loadTextures(material, aiTextureType_SPECULAR);
-		textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
+			// diffuse maps
+			std::vector<Texture> diffuseMaps = loadTextures(material, aiTextureType_DIFFUSE);
+			textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
+
+			//specular maps
+			std::vector<Texture> specularMaps = loadTextures(material, aiTextureType_SPECULAR);
+			textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
+
+			ret = Mesh(br, textures);
+		}
 	}
 
-	return Mesh(br,vertices, indices, textures);
+	ret.loadData(vertices, indices);
+
+	return ret;
 }
 
 std::vector<Texture> Model::loadTextures(aiMaterial* mat, aiTextureType type) {

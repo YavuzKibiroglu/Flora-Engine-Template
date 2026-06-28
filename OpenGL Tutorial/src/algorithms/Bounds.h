@@ -26,7 +26,7 @@ public:
 	*/
 
 	// initialize with type
-	BoundingRegion(BoundTypes type);
+	BoundingRegion(BoundTypes type = BoundTypes::AABB);
 
 	// iniatilize as sphere
 	BoundingRegion(glm::vec3 center, float radius);

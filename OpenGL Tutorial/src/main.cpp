@@ -211,7 +211,7 @@ void processInput(double dt)
 {
 	scene.processInput(dt);
 
-	if (State::isActive(&scene.activeSpotLights, 0)) {
+	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
 		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
 		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
 	}
@@ -222,7 +222,7 @@ void processInput(double dt)
 	}
 
 	if (Keyboard::keyWentDown(GLFW_KEY_L)) {
-		State::toggle(&scene.activeSpotLights, 0);
+		State::toggleIndex(&scene.activeSpotLights, 0);
 	}
 
 	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
@@ -231,7 +231,7 @@ void processInput(double dt)
 
 	for (int i = 0; i < 4;i++) {
 		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
-			State::toggle(&scene.activePointLights, i);
+			State::toggleIndex(&scene.activePointLights, i);
 		}
 	}
 	
