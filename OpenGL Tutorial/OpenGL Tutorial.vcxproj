@@ -191,7 +191,6 @@
     <ClInclude Include="src\graphics\models\Box.hpp" />
     <ClInclude Include="src\graphics\models\Cube.hpp" />
     <ClInclude Include="src\graphics\models\Lamp.hpp" />
-    <ClInclude Include="src\graphics\models\ModelArray.hpp" />
     <ClInclude Include="src\graphics\models\Sphere.hpp" />
     <ClInclude Include="src\graphics\Texture.h" />
     <ClInclude Include="src\io\Camera.h" />
@@ -227,7 +226,6 @@
     <Object Include="x64\Debug\Mesh.obj" />
     <Object Include="x64\Debug\Model.obj" />
     <Object Include="x64\Debug\Mouse.obj" />
-    <Object Include="x64\Debug\Screen.obj" />
     <Object Include="x64\Debug\stb.obj" />
     <Object Include="x64\Debug\Texture.obj" />
   </ItemGroup>

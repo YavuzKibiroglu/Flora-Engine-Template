@@ -12,8 +12,8 @@ public:
 
     Material material;
     
-    Cube(glm::vec3 pos = glm::vec3(0.0f), glm::vec3 size = glm::vec3(1.0f))
-        : Model(BoundTypes::AABB,pos,size) { }
+    Cube(unsigned int maxNoInstances)
+        : Model("cube", BoundTypes::AABB, maxNoInstances, CONST_INSTANCES | NO_TEX) { }
 
 	void init()
 	{

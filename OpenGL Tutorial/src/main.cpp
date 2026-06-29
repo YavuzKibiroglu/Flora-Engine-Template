@@ -1,17 +1,12 @@
 #include <iostream>
 
 
-#include<glm/gtc/matrix_transform.hpp>
-
-
-#include<stb/stb_image.h>
 
 #include<string>
 #include<stack>
 
 #include "io/Joystick.h"
 
-#include "Scene.h"
 
 #include "graphics/Texture.h"
 #include "graphics/Model.h"
@@ -30,6 +25,7 @@ Scene scene;
 
 
 void processInput(double dt);
+void launchItem();
 
 
 unsigned int SCR_WIDTH = 800;
@@ -38,16 +34,12 @@ unsigned int SCR_HEIGHT = 600;
 
 Camera cam;
 
-
-
-
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
-SphereArray launchObjects;
 
+Sphere sphere(50);
 
-Model trollModel(BoundTypes::AABB,glm::vec3(0.0f),glm::vec3(0.05f),false);
 
 float mixValue = 0.2f;
 
@@ -71,18 +63,18 @@ int main()
 
 #pragma endregion
 
-	Shader ourShader("Assets/vertex.vs", "Assets/fragment.fs");
+	//shaders
+	//Shader shader("Assets/vertex.vs", "Assets/fragment.fs");
 	Shader lampShader("Assets/instanced/instanced.vs", "Assets/lamp.fs");
-	Shader launchShader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
+	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
 	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
 
-	launchObjects.init();
+	//models
+	Lamp lamp(4);
+	scene.registerModel(&lamp);
+	scene.registerModel(&sphere);
 
-	Box box;
-	box.init();
-
-	trollModel.loadModel("resources/models/lotr_troll/scene.gltf");
-
+	scene.loadModels();
 
 	// LIGHTS
 	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
@@ -104,27 +96,16 @@ int main()
 	float k1 = 0.09f;
 	float k2 = 0.032f;
 
-	/*Lamp lamps[4];
-	for (unsigned int i = 0; i < 4; i++) {
-		lamps[i] = Lamp(glm::vec3(1.0f),
-			ambient,diffuse,specular,
-			k0,k1,k2,
-			pointLightPositions[i], glm::vec3(0.25f));
-		lamps[i].init();
-	}*/
 
 	PointLight pointLights[4];
 
-	LampArray lamps;
-	lamps.init();
 	for (unsigned int i = 0;i < 4;i++) {
 		pointLights[i] = {
 			pointLightPositions[i],
 			k0,k1,k2,
 			ambient,diffuse,specular
 		};
-
-		lamps.lightInstances.push_back(pointLights[i]);
+		scene.generateInstance(lamp.id, glm::vec3(0.25f), 0.25f, pointLightPositions[i]);
 		scene.pointLights.push_back(&pointLights[i]);
 		State::activate(&scene.activePointLights, i);
 	}
@@ -140,11 +121,12 @@ int main()
 
 	scene.spotLights.push_back(&spotLight);
 	scene.activeSpotLights = 1;
+	State::activateIndex(&scene.activeSpotLights, 0);
+
+	scene.initInstances();
 
 	while (!scene.shouldClose())
 	{
-		box.positions.clear();
-		box.sizes.clear();
 
 		double currentTime = glfwGetTime();
 		deltaTime = currentTime - lastFrame;
@@ -157,54 +139,42 @@ int main()
 		//Render New Color
 		scene.update();
 
-		scene.render(ourShader);
-		trollModel.render(ourShader, deltaTime,&box);
-
-		std::stack<int> removedObjects;
-		for (int i = 0; i < launchObjects.instances.size();i++) {
-			if (glm::length(scene.getActiveCamera()->cameraPos - launchObjects.instances[i].pos) > 20.0f) {
-				removedObjects.push(i);
-				continue;
+		std::stack<unsigned int> removeObjects;
+		for (int i = 0; i < sphere.currentNoInstances;i++) {
+			if (glm::length(cam.cameraPos - sphere.instances[i].pos) > 250.0f) {
+				removeObjects.push(i);
 			}
 		}
 
-		for (int i = 0; i < removedObjects.size();i++) {
-			launchObjects.instances.erase(launchObjects.instances.begin() + removedObjects.top());
-			removedObjects.pop();
+		while (removeObjects.size() != 0) {
+			sphere.removeInstance(removeObjects.top());
+			removeObjects.pop();
 		}
 
-		// use the instanced shader for instanced models
-		if (launchObjects.instances.size() > 0) {
-			scene.render(launchShader);
-			launchObjects.render(launchShader, deltaTime,&box);
+
+		if (sphere.currentNoInstances > 0)
+		{
+			scene.renderShader(shader);
+			scene.renderInstances(sphere.id, shader, deltaTime);
+
 		}
 
-		scene.render(lampShader, false);
-		lamps.render(lampShader, deltaTime,&box);
-
-		if (box.positions.size() > 0) {
-			scene.render(boxShader, false);
-			box.render(boxShader);
-		}
-
+		scene.renderShader(lampShader);
+		scene.renderInstances(lamp.id, lampShader, deltaTime);
 
 		scene.newFrame();
 	}
-	
-
-	launchObjects.cleanup();
-	lamps.cleanup();
-	box.cleanup();
 
 	scene.cleanup();
 	return 0;
 }
 
 void launchItem() {
-	RigidBody rb(1.0f, scene.getActiveCamera()->cameraPos);
-	rb.transferEnergy(100.0f, scene.getActiveCamera()->cameraFront);
-	rb.applyAcceleration(Environment::gravitationalAcceleration);
-	launchObjects.instances.push_back(rb);
+	std::string id = scene.generateInstance(sphere.id, glm::vec3(1.0f), 1.0f, cam.cameraPos);
+	if (id != "") {
+		sphere.instances[scene.instances[id].second].transferEnergy(100.0f, cam.cameraFront);
+		sphere.instances[scene.instances[id].second].applyAcceleration(Environment::gravitationalAcceleration);
+	}
 }
 
 void processInput(double dt)
@@ -234,6 +204,7 @@ void processInput(double dt)
 			State::toggleIndex(&scene.activePointLights, i);
 		}
 	}
+
 	
 
 }

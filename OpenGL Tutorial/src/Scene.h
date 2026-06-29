@@ -5,6 +5,7 @@
 
 #include "graphics/Light.h"
 #include "graphics/Shader.hpp"
+#include "graphics/Model.h"
 
 #include "io/Camera.h"
 #include "io/Keyboard.h"
@@ -12,8 +13,15 @@
 
 #include "algorithms/States.hpp"
 
+class Model;
+
 class Scene {
 public:
+
+	std::map<std::string, Model*> models;
+	std::map<std::string, std::pair<std::string, unsigned int>> instances;
+	
+
 	//callbacks
 	static void frameBufferSizeCallBack(GLFWwindow* window, int width, int height);
 
@@ -36,7 +44,9 @@ public:
 	void newFrame();
 
 	// set uniform shader variables
-	void render(Shader shader, bool applyLighting = true);
+	void renderShader(Shader shader, bool applyLighting = true);
+
+	void renderInstances(std::string modelId, Shader shader, float dt);
 
 
 	void cleanup();
@@ -50,6 +60,22 @@ public:
 	void setShouldClose(bool shouldClose);
 
 	void setWindowColor(float r, float g, float b, float a);
+
+	/*
+	* instance methods
+	*/
+	void registerModel(Model* model);
+
+	std::string generateInstance(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos);
+
+	void initInstances();
+
+	void loadModels();
+
+	void removeInstance(std::string instanceId);
+
+	std::string currentId;
+	std::string generateId();
 
 
 	/*

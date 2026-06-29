@@ -155,9 +155,6 @@
     <ClInclude Include="src\physics\environment.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\models\ModelArray.hpp">
-      <Filter>Üst Bilgi Dosyaları</Filter>
-    </ClInclude>
     <ClInclude Include="src\graphics\models\Box.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
@@ -226,7 +223,6 @@
     <Object Include="x64\Debug\Mesh.obj" />
     <Object Include="x64\Debug\Model.obj" />
     <Object Include="x64\Debug\Mouse.obj" />
-    <Object Include="x64\Debug\Screen.obj" />
     <Object Include="x64\Debug\stb.obj" />
     <Object Include="x64\Debug\Texture.obj" />
   </ItemGroup>

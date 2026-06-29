@@ -3,6 +3,19 @@
 unsigned int Scene::scrHeight = 0;
 unsigned int Scene::scrWidth = 0;
 
+std::string Scene::generateId() {
+	for (int i = currentId.length() - 1; i >= 0; i--) {
+		if ((int)currentId[i] != (int)'z') {
+			currentId[i] = (char)(((int)currentId[i]) + 1);
+			break;
+		}
+		else {
+			currentId[i] = 'a';
+		}
+	}
+	return currentId;
+}
+
 void Scene::frameBufferSizeCallBack(GLFWwindow* window, int width, int height)
 {
 	glViewport(0, 0, width, height);
@@ -10,10 +23,10 @@ void Scene::frameBufferSizeCallBack(GLFWwindow* window, int width, int height)
 	Scene::scrHeight = height;
 }
 
-Scene::Scene(){}
+Scene::Scene() : currentId("aaaaaaaa") {}
 
 Scene::Scene(int glfwVersionMajor, int glfwVersionMinor, const char* title, unsigned int scrWidth, unsigned int scrHeight)
-	:glfwVersionMajor(glfwVersionMajor), glfwVersionMinor(glfwVersionMinor), title(title), activeCamera(-1),activePointLights(0),activeSpotLights(0)
+	:glfwVersionMajor(glfwVersionMajor), glfwVersionMinor(glfwVersionMinor), title(title), activeCamera(-1),activePointLights(0),activeSpotLights(0),currentId("aaaaaaaa")
 {
 	Scene::scrWidth = scrWidth;
 	Scene::scrHeight = scrHeight;
@@ -82,10 +95,18 @@ void Scene::processInput(float dt)
 		// there is active camera
 
 		//camera dir
-		cameras[activeCamera]->updateCameraDirection(Mouse::getDX(), Mouse::getDY());
+		double dx = Mouse::getDX(), dy = Mouse::getDY();
+		if (dx != 0 || dy != 0)
+		{
+			cameras[activeCamera]->updateCameraDirection(dx,dy);
+		}
 
 		//camera zoom
-		cameras[activeCamera]->updateCameraZoom(Mouse::getScrollDY());
+		double scrollDy = Mouse::getScrollDY();
+		if (scrollDy != 0)
+		{
+			cameras[activeCamera]->updateCameraZoom(Mouse::getScrollDY());
+		}
 		
 
 		//camera pos
@@ -134,7 +155,7 @@ void Scene::newFrame()
 	glfwPollEvents();
 }
 
-void Scene::render(Shader shader, bool applyLighting)
+void Scene::renderShader(Shader shader, bool applyLighting)
 {
 	shader.use();
 
@@ -149,7 +170,7 @@ void Scene::render(Shader shader, bool applyLighting)
 
 		//point Light
 		for (unsigned int i = 0; i < noLights; i++) {
-			if (State::isActive<unsigned int>(&activePointLights, i)) { // is bitwise really performant way to do it?
+			if (State::isIndexActive<unsigned int>(&activePointLights, i)) { // is bitwise really performant way to do it?
 				pointLights[i]->render(noActiveLights,shader); //check lamb is active, if it is render it
 				noActiveLights++;
 			}
@@ -160,7 +181,7 @@ void Scene::render(Shader shader, bool applyLighting)
 		noLights = spotLights.size();
 		noActiveLights = 0;
 		for (unsigned int i = 0; i < noLights;i++) {
-			if (State::isActive(&activeSpotLights, i)) {
+			if (State::isIndexActive(&activeSpotLights, i)) {
 				spotLights[i]->render(noActiveLights, shader);
 				noActiveLights++;
 			}
@@ -174,8 +195,17 @@ void Scene::render(Shader shader, bool applyLighting)
 	}
 }
 
+void Scene::renderInstances(std::string modelId, Shader shader, float dt)
+{
+	models[modelId]->render(shader, dt, this);
+}
+
 void Scene::cleanup()
 {
+	for (auto& pair : models) {
+		pair.second->cleanup();
+	}
+
 	glfwTerminate();
 }
 
@@ -200,4 +230,47 @@ void Scene::setWindowColor(float r, float g, float b, float a)
 	bg[1] = g;
 	bg[2] = b;
 	bg[3] = a;
+}
+
+void Scene::registerModel(Model* model)
+{
+	models[model->id] = model;
+}
+
+std::string Scene::generateInstance(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos)
+{
+	unsigned int idx = models[modelId]->generateInstance(size, mass, pos); // currentinstances yerine hep 0 dönderiyor (en azından sphere için)
+	if (idx != 1) {
+		std::string id = generateId();
+		models[modelId]->instances[idx].instanceId = id;
+		instances[id] = { modelId,idx }; //burda bir hata var
+		return id;
+	}
+
+	return "";
+}
+
+void Scene::initInstances()
+{
+	for (auto& pair : models) {
+		pair.second->initInstances();
+	}
+}
+
+void Scene::loadModels()
+{
+	for (auto& pair : models) {
+		pair.second->init();
+	}
+}
+
+void Scene::removeInstance(std::string instanceId)
+{
+	//remove locations
+	std::string targetModel = instances[instanceId].first;
+	unsigned int targetIdx = instances[instanceId].second;
+
+	models[targetModel]->removeInstance(targetIdx);
+
+	instances.erase(instanceId);
 }

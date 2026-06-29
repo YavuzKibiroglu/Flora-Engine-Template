@@ -18,7 +18,7 @@ public:
 
 	// bounding box values
 	glm::vec3 min;
-	glm::vec3 max;
+	glm::vec3 max; 
 
 
 	/*
@@ -58,6 +58,9 @@ public:
 	//determine if region intersects , partial containment
 	bool intersectsWith(BoundingRegion br);
 
+
+
+	bool operator==(BoundingRegion br);
 
 };
 

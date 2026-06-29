@@ -36,8 +36,8 @@ public:
 	ArrayObject VAO;
 
 	std::vector<Texture> textures;
-	aiColor4D diff;
-	aiColor4D spec;
+	aiColor4D diffuse;
+	aiColor4D specular;
 
 	Mesh();
 	Mesh(BoundingRegion br, std::vector<Texture> textures);
@@ -45,7 +45,7 @@ public:
 
 	void loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices);
 
-	void render(Shader shader,glm::vec3 pos,glm::vec3 size,Box* box,bool doRender = true);
+	void render(Shader shader, unsigned int noInstances);
 
 	void cleanup();
 

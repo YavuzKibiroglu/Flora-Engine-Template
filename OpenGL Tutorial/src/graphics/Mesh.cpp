@@ -30,9 +30,11 @@ std::vector<Vertex> Vertex::genList(float* vertices, int noVertices)
 	return ret;
 }
 
+Mesh::Mesh() {}
+
 Mesh::Mesh(BoundingRegion br, std::vector<Texture> textures) : br(br), textures(textures), noTex(false) {}
 
-Mesh::Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec) : br(br),diff(diff),spec(spec),noTex(true) {}
+Mesh::Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec) : br(br),diffuse(diff),specular(spec),noTex(true) {}
 
 void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices)
 {
@@ -64,12 +66,12 @@ void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indi
 
 }
 
-void Mesh::render(Shader shader,glm::vec3 pos,glm::vec3 size,Box* box,bool doRender)
+void Mesh::render(Shader shader, unsigned int noInstances)
 {
 	if (noTex) {
 		// materials
-		shader.Set4Float("material.diffuse", diff);
-		shader.Set4Float("material.specular", spec);
+		shader.Set4Float("material.diffuse", diffuse);
+		shader.Set4Float("material.specular", specular);
 		shader.setInt("noTex", 1);
 	}
 	else {
@@ -103,21 +105,11 @@ void Mesh::render(Shader shader,glm::vec3 pos,glm::vec3 size,Box* box,bool doRen
 		}
 	}
 
-	if (doRender) {
-		box->addInstance(br, pos, size);
+	VAO.bind();
+	VAO.draw(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0, noInstances);
+	ArrayObject::clear();
 
-		//glBindVertexArray(VAO);
-		VAO.bind();
-
-
-		//glDrawElements(GL_TRIANGLES, (GLsizei)indices.size(), GL_UNSIGNED_INT, 0);
-		VAO.draw(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
-
-		//glBindVertexArray(0);
-		ArrayObject::clear();
-
-		glActiveTexture(GL_TEXTURE0);
-	}
+	glActiveTexture(GL_TEXTURE0);
 }
 
 void Mesh::setup()

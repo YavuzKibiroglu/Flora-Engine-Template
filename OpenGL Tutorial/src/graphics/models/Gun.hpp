@@ -5,13 +5,13 @@
 
 class Gun : public Model {
 public:
-	Gun() : Model(BoundTypes::AABB,glm::vec3(0.0f), glm::vec3(0.05f), true){}
+	Gun(unsigned int maxNoInstances) : Model("m4a1", BoundTypes::AABB, maxNoInstances, CONST_INSTANCES | NO_TEX) {}
 
 	void init() {
 		loadModel("resources/models/m4a1/scene.gltf");
 	}
 
-	void render(Shader shader, float dt, Box* box, Scene* scene, bool setModel = false) {
+	void render(Shader shader, float dt, Scene* scene, bool setModel = false) {
 		glm::mat4 model = glm::mat4(1.0f);
 
 
@@ -44,6 +44,6 @@ public:
 
 		shader.SetMat4("model", model);
 
-		Model::render(shader,dt,box, false);
+		Model::render(shader,dt,scene, false);
 	}
 };
