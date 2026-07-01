@@ -1,10 +1,26 @@
 #include "Bounds.h"
 
+
 BoundingRegion::BoundingRegion(BoundTypes type) : type(type){}
 
-BoundingRegion::BoundingRegion(glm::vec3 center, float radius) : type(BoundTypes::SPHERE), center(center), radius(radius) {}
+BoundingRegion::BoundingRegion(glm::vec3 center, float radius) : type(BoundTypes::SPHERE), ogCenter(center), center(center), ogRadius(radius), radius(radius) {}
 
-BoundingRegion::BoundingRegion(glm::vec3 min, glm::vec3 max) : type(BoundTypes::AABB),min(min),max(max){}
+BoundingRegion::BoundingRegion(glm::vec3 min, glm::vec3 max) : type(BoundTypes::AABB),min(min),max(max),ogMin(min),ogMax(max){}
+
+
+void BoundingRegion::transform()
+{
+	if (instance) {
+		if (type == BoundTypes::AABB) {
+			min = ogMin * instance->size + instance->pos;
+			max = ogMax * instance->size + instance->pos;
+		}
+		else {
+			center = ogCenter * instance->size + instance->pos;
+			radius = ogRadius * instance->size.x;
+		}
+	}
+}
 
 glm::vec3 BoundingRegion::calculateCenter() {
 	return (type == BoundTypes::AABB) ? (min + max) / 2.0f : center;

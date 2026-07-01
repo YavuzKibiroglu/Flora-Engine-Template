@@ -202,9 +202,9 @@ void Scene::renderInstances(std::string modelId, Shader shader, float dt)
 
 void Scene::cleanup()
 {
-	for (auto& pair : models) {
-		pair.second->cleanup();
-	}
+	models.traverse([](Model* model) -> void {
+		model->cleanup();
+		});
 
 	glfwTerminate();
 }
@@ -234,43 +234,58 @@ void Scene::setWindowColor(float r, float g, float b, float a)
 
 void Scene::registerModel(Model* model)
 {
-	models[model->id] = model;
+	models.insert(model->id, model);
 }
 
-std::string Scene::generateInstance(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos)
+RigidBody* Scene::generateInstance(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos)
 {
-	unsigned int idx = models[modelId]->generateInstance(size, mass, pos); // currentinstances yerine hep 0 dönderiyor (en azından sphere için)
-	if (idx != 1) {
+	RigidBody* rb = models[modelId]->generateInstance(size, mass, pos);
+	if (rb) {
 		std::string id = generateId();
-		models[modelId]->instances[idx].instanceId = id;
-		instances[id] = { modelId,idx }; //burda bir hata var
-		return id;
+		rb->instanceId = id;
+		instances.insert(id, rb);
+		return rb;
 	}
 
-	return "";
+	return nullptr;
 }
 
 void Scene::initInstances()
 {
-	for (auto& pair : models) {
-		pair.second->initInstances();
-	}
+	models.traverse([](Model* model) -> void {
+		model->initInstances();
+		});
 }
 
 void Scene::loadModels()
 {
-	for (auto& pair : models) {
-		pair.second->init();
-	}
+	models.traverse([](Model* model) -> void {
+		model->init();
+		});
 }
 
 void Scene::removeInstance(std::string instanceId)
 {
 	//remove locations
-	std::string targetModel = instances[instanceId].first;
-	unsigned int targetIdx = instances[instanceId].second;
+	std::string targetModel = instances[instanceId]->modelId;
+	
+	models[targetModel]->removeInstance(instanceId);
 
-	models[targetModel]->removeInstance(targetIdx);
+	instances[instanceId] = nullptr;
 
 	instances.erase(instanceId);
+}
+
+void Scene::markForDeletion(std::string instanceId)
+{
+	State::activate(&instances[instanceId]->state, INSTANCE_DEAD);
+	instancesToDelete.push_back(instances[instanceId]);
+}
+
+void Scene::clearDeadInstances()
+{
+	for (RigidBody* rb : instancesToDelete) {
+		removeInstance(rb->instanceId);
+	}
+	instancesToDelete.clear();
 }

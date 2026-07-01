@@ -141,14 +141,9 @@ int main()
 
 		std::stack<unsigned int> removeObjects;
 		for (int i = 0; i < sphere.currentNoInstances;i++) {
-			if (glm::length(cam.cameraPos - sphere.instances[i].pos) > 250.0f) {
-				removeObjects.push(i);
+			if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
+				scene.markForDeletion(sphere.instances[i]->instanceId);
 			}
-		}
-
-		while (removeObjects.size() != 0) {
-			sphere.removeInstance(removeObjects.top());
-			removeObjects.pop();
 		}
 
 
@@ -159,9 +154,11 @@ int main()
 
 		}
 
+
 		scene.renderShader(lampShader);
 		scene.renderInstances(lamp.id, lampShader, deltaTime);
 
+		scene.clearDeadInstances();
 		scene.newFrame();
 	}
 
@@ -170,10 +167,10 @@ int main()
 }
 
 void launchItem() {
-	std::string id = scene.generateInstance(sphere.id, glm::vec3(1.0f), 1.0f, cam.cameraPos);
-	if (id != "") {
-		sphere.instances[scene.instances[id].second].transferEnergy(100.0f, cam.cameraFront);
-		sphere.instances[scene.instances[id].second].applyAcceleration(Environment::gravitationalAcceleration);
+	RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(1.0f), 1.0f, cam.cameraPos);
+	if (rb) {
+		rb->transferEnergy(100.0f, cam.cameraFront);
+		rb->applyAcceleration(Environment::gravitationalAcceleration);
 	}
 }
 

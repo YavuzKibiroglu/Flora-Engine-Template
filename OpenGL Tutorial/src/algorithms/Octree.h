@@ -11,6 +11,9 @@
 #include "List.hpp"
 #include "States.hpp"
 #include "Bounds.h"
+#include "trie.hpp"
+
+#include "../graphics/Model.h"
 
 namespace Octree {
 
@@ -41,6 +44,9 @@ namespace Octree {
 		bool treeReady = false;
 		bool treeBuilt = false;
 
+		short maxLifeSpan = 8;
+		short currentLifeSpan = -1;
+
 		std::vector<BoundingRegion> objects;
 		std::queue<BoundingRegion> queue;
 
@@ -51,6 +57,9 @@ namespace Octree {
 		node(BoundingRegion bounds);
 
 		node(BoundingRegion bounds, std::vector<BoundingRegion> objectList);
+
+
+		void addToPending(RigidBody* instance, trie::Trie<Model*> models);
 
 		void build();
 

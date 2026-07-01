@@ -37,6 +37,17 @@ Octree::node::node(BoundingRegion bounds, std::vector<BoundingRegion> objectList
     objects.insert(objects.end(), objectList.begin(), objectList.end());
 }
 
+void Octree::node::addToPending(RigidBody* instance, trie::Trie<Model*> models)
+{
+    //get all bounding regions of model
+    for (BoundingRegion br : models[instance->modelId]->boundingRegions) {
+        br.instance = instance;
+        br.transform();
+        queue.push(br);
+    }
+
+}
+
 void Octree::node::build()
 {
     //no objects or object too small
@@ -99,11 +110,62 @@ void Octree::node::build()
 void Octree::node::update()
 {
     if (treeBuilt && treeReady) {
-        std::vector<BoundingRegion> movedObjects(objects.size());
 
-        for (int i = 0, listSize = objects.size(); i < listSize; i++) {
+        if (objects.size() == 0)
+        {
+            if (!hasChildren) {
+                if (currentLifeSpan == -1) {
+					currentLifeSpan = maxLifeSpan;
 
+				}
+                else if (currentLifeSpan > 0) {
+                    currentLifeSpan--;
+                }
+            }
         }
+        else {
+            if (currentLifeSpan != -1)
+            {
+                if (maxLifeSpan <= 64) {
+                    //extend lifespan
+                    maxLifeSpan <<= 2;
+                }
+            }
+        }
+
+        //if no object delete
+        for (int i = 0, listSize = objects.size(); i < listSize; i++) {
+            if (State::isActive(&objects[i].instance->state, INSTANCE_DEAD)) {
+                objects.erase(objects.begin() + i);
+
+				//removed element, decreement i,size
+                i--;
+				listSize--;
+            }
+        }
+
+        std::stack<std::pair<int, BoundingRegion>> movedObjects;
+        for (int i = 0, listSize = objects.size(); i < listSize;i++) {
+            if (State::isActive(&objects[i].instance->state, INSTANCE_MOVED)) {
+                objects[i].transform();
+                movedObjects.push({ i,objects[i] });
+            }
+        }
+
+        // remove death branches
+        unsigned char flags = activeOctants;
+        for (int i = 0; flags > 0; flags >>= 1, i++) {
+            if (State::isIndexActive(&flags, 0) && children[i]->currentLifeSpan == 0) {
+                if (children[i]->objects.size() > 0) {
+					children[i]->currentLifeSpan = -1;
+                }
+                else {
+                    children[i] = nullptr;
+                    State::deactivateIndex(&activeOctants, i);
+                }
+            }
+        }
+        
 
         //update childs
         if (children != nullptr) {
@@ -119,7 +181,7 @@ void Octree::node::update()
         // move the objects to new nodes
         BoundingRegion movedObj;
         while (movedObjects.size() != 0) {
-            movedObj = movedObjects[0];
+            movedObj = movedObjects.top().second;
             node* current = this;
 
             //move the object upwards to the parent
@@ -132,12 +194,9 @@ void Octree::node::update()
                 }
             }
 
-            //get second object to first
-            movedObjects.erase(movedObjects.begin());
-            objects.erase(objects.begin() + List::getIndexOf<BoundingRegion>(objects, movedObj)); //broken
+            objects.erase(objects.begin() + movedObjects.top().first);
+            movedObjects.pop();
             current->insert(movedObj);
-
-            
         }
     }
     else {

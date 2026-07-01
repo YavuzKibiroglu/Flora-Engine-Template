@@ -12,14 +12,14 @@ void Model::init(){
 
 }
 
-unsigned int Model::generateInstance(glm::vec3 size, float mass, glm::vec3 pos)
+RigidBody* Model::generateInstance(glm::vec3 size, float mass, glm::vec3 pos)
 {
 	if (currentNoInstances >= maxNoInstances) {
-		return -1;
+		return nullptr;
 	}
 
-	instances.push_back(RigidBody(&id, size, mass, pos));
-	return currentNoInstances++; // sphere current number of instances artmıyor
+	instances.push_back(new RigidBody(id, size, mass, pos));
+	return instances[currentNoInstances++]; // sphere current number of instances artmıyor
 }
 
 void Model::initInstances()
@@ -34,8 +34,8 @@ void Model::initInstances()
 	if (State::isActive(&switches, CONST_INSTANCES)) {
 		
 		for (unsigned int i = 0; i < currentNoInstances;i++) {
-			positions.push_back(instances[i].pos);
-			sizes.push_back(instances[i].size);
+			positions.push_back(instances[i]->pos);
+			sizes.push_back(instances[i]->size);
 		}
 
 		if (positions.size() > 0) {
@@ -80,9 +80,19 @@ void Model::removeInstance(unsigned int idx) {
 	currentNoInstances--;
 }
 
+void Model::removeInstance(std::string instanceId)
+{
+	int idx = getIdx(instanceId);
+	if (idx != -1)
+	{
+		instances.erase(instances.begin() + idx);
+		currentNoInstances--;
+	}
+}
+
 unsigned int Model::getIdx(std::string id) {
 	for (int i = 0; i < currentNoInstances; i++) {
-		if (instances[i] == id) {
+		if (instances[i]->instanceId == id) {
 			return i;
 		}
 	}
@@ -104,11 +114,15 @@ void Model::render(Shader shader,float dt,Scene* scene,bool setModel) {
 		for (int i = 0; i < currentNoInstances; i++) {
 			if (doUpdate)
 			{
-				instances[i].update(dt);
+				instances[i]->update(dt);
+				State::activate(&instances[i]->state, INSTANCE_MOVED);
+			}
+			else {
+				State::deactivate(&instances[i]->state, INSTANCE_MOVED);
 			}
 
-			positions.push_back(instances[i].pos);
-			sizes.push_back(instances[i].size);
+			positions.push_back(instances[i]->pos);
+			sizes.push_back(instances[i]->size);
 		}
 
 		posVBO.bind();
@@ -154,7 +168,9 @@ void Model::processNode(aiNode* node, const aiScene* scene) {
 	// process all meshes
 	for (unsigned int i = 0; i < node->mNumMeshes; i++) {
 		aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-		meshes.push_back(processMesh(mesh, scene));
+		Mesh newMesh = processMesh(mesh, scene);
+		meshes.push_back(newMesh);
+		boundingRegions.push_back(newMesh.br);
 	}
 
 	// process all child nodes
@@ -215,12 +231,16 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	//process min/max for BR
 	if (boundType == BoundTypes::AABB) {
 		// assign max and min
+		br.ogMax = max;
 		br.max = max;
+
+		br.ogMin = min;
 		br.min = min;
 	}
 	else {
 		//calculate max distance from the center
 		br.center = BoundingRegion(min, max).calculateCenter();
+		br.ogCenter = br.center;
 		float maxRadiusSquared = 0.0f;
 
 		for (unsigned int i = 0; i < mesh->mNumVertices;i++) {
@@ -235,6 +255,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 		}
 
 		br.radius = sqrt(maxRadiusSquared);
+		br.ogRadius = br.radius;
 	}
 
 	// process indices
