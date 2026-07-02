@@ -72,7 +72,11 @@ int main()
 	//models
 	Lamp lamp(4);
 	scene.registerModel(&lamp);
+
 	scene.registerModel(&sphere);
+
+	Box box;
+	box.init();
 
 	scene.loadModels();
 
@@ -125,6 +129,8 @@ int main()
 
 	scene.initInstances();
 
+	scene.prepare(box);
+
 	while (!scene.shouldClose())
 	{
 
@@ -155,11 +161,14 @@ int main()
 		}
 
 
-		scene.renderShader(lampShader);
+		scene.renderShader(lampShader,false);
 		scene.renderInstances(lamp.id, lampShader, deltaTime);
 
+		scene.renderShader(boxShader,false);
+		box.render(boxShader);
+
+		scene.newFrame(box);
 		scene.clearDeadInstances();
-		scene.newFrame();
 	}
 
 	scene.cleanup();

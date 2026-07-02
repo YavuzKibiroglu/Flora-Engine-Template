@@ -20,6 +20,7 @@
 #define NO_TEX					(unsigned int) 4
 
 
+
 class Scene; //forward decleration
 
 class Model {

@@ -14,6 +14,10 @@
 #include "trie.hpp"
 
 #include "../graphics/Model.h"
+#include "../graphics/models/Box.hpp"
+
+
+class Model;
 
 namespace Octree {
 
@@ -29,7 +33,7 @@ namespace Octree {
 	};
 
 
-	void calculateBounds(BoundingRegion* out, Octant octant, BoundingRegion parentRegion);
+	void calculateBounds(BoundingRegion &out, Octant octant, BoundingRegion parentRegion);
 
 	class node {
 	public:
@@ -63,7 +67,7 @@ namespace Octree {
 
 		void build();
 
-		void update();
+		void update(Box& box);
 
 		void processPending();
 

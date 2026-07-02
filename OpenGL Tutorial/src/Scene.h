@@ -13,6 +13,11 @@
 
 #include "algorithms/States.hpp"
 #include "algorithms/trie.hpp"
+#include "algorithms/Octree.h"
+
+namespace Octree {
+	class node;
+}
 
 class Model;
 
@@ -25,6 +30,8 @@ public:
 
 	std::vector<RigidBody*> instancesToDelete;
 
+	Octree::node* octree;
+
 	//callbacks
 	static void frameBufferSizeCallBack(GLFWwindow* window, int width, int height);
 
@@ -35,6 +42,8 @@ public:
 
 	bool init();
 
+	void prepare(Box &box);
+
 	/*
 	* main loop methods
 	*/
@@ -44,7 +53,7 @@ public:
 	void update();
 
 	//update screen after frame
-	void newFrame();
+	void newFrame(Box &box);
 
 	// set uniform shader variables
 	void renderShader(Shader shader, bool applyLighting = true);
