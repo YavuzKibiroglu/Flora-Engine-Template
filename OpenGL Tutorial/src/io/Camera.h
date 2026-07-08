@@ -16,7 +16,6 @@ enum class CameraDirection {
 
 class Camera {
 public:
-	static Camera* defaultCamera;
 
 	glm::vec3 cameraPos;
 
@@ -31,7 +30,7 @@ public:
 	float speed;
 	float zoom;
 
-	Camera(glm::vec3 position);
+	Camera(glm::vec3 position = glm::vec3(0.0f));
 
 	void updateCameraDirection(double dx, double dy);
 	void updateCameraPos(CameraDirection dir, double dt);

@@ -139,6 +139,8 @@
   <ItemGroup>
     <ClCompile Include="lib\stb.cpp" />
     <ClCompile Include="lib\glad.c" />
+    <ClCompile Include="src\algorithms\Bounds.cpp" />
+    <ClCompile Include="src\algorithms\Octree.cpp" />
     <ClCompile Include="src\graphics\Light.cpp" />
     <ClCompile Include="src\graphics\Material.cpp" />
     <ClCompile Include="src\graphics\Mesh.cpp" />
@@ -149,19 +151,27 @@
     <ClCompile Include="src\io\Joystick.cpp" />
     <ClCompile Include="src\io\Keyboard.cpp" />
     <ClCompile Include="src\io\Mouse.cpp" />
-    <ClCompile Include="src\io\Screen.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\physics\environment.cpp" />
+    <ClCompile Include="src\physics\rigidbody.cpp" />
+    <ClCompile Include="src\Scene.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\..\Downloads\sphere\scene.bin" />
+    <None Include="Assets\instanced\box.fs" />
+    <None Include="Assets\instanced\box.vs" />
+    <None Include="Assets\instanced\instanced.vs" />
     <None Include="Assets\lamp.fs" />
-    <None Include="Assets\object.fs" />
-    <None Include="Assets\object.vs" />
+    <None Include="Assets\fragment.fs" />
+    <None Include="Assets\vertex.vs" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="glfw3.dll" />
     <None Include="resources\models\lotr_troll\scene.bin" />
     <None Include="resources\models\lotr_troll\scene.gltf" />
     <None Include="resources\models\m4a1\scene.bin" />
     <None Include="resources\models\m4a1\scene.gltf" />
+    <None Include="resources\models\sphere\scene.bin" />
+    <None Include="resources\models\sphere\scene.gltf" />
     <None Include="x64\Debug\OpenGL Tutorial.exe.recipe" />
     <None Include="x64\Debug\OpenGL Tutorial.ilk" />
     <None Include="x64\Debug\vc143.idb" />
@@ -169,19 +179,29 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h" />
+    <ClInclude Include="src\algorithms\Bounds.h" />
+    <ClInclude Include="src\algorithms\List.hpp" />
+    <ClInclude Include="src\algorithms\Octree.h" />
+    <ClInclude Include="src\algorithms\States.hpp" />
+    <ClInclude Include="src\algorithms\trie.hpp" />
+    <ClInclude Include="src\graphics\GLMemory.hpp" />
     <ClInclude Include="src\graphics\Light.h" />
     <ClInclude Include="src\graphics\Material.h" />
     <ClInclude Include="src\graphics\Mesh.h" />
     <ClInclude Include="src\graphics\Model.h" />
+    <ClInclude Include="src\graphics\models\Box.hpp" />
     <ClInclude Include="src\graphics\models\Cube.hpp" />
-    <ClInclude Include="src\graphics\models\Lamb.hpp" />
+    <ClInclude Include="src\graphics\models\Lamp.hpp" />
+    <ClInclude Include="src\graphics\models\Sphere.hpp" />
     <ClInclude Include="src\graphics\Texture.h" />
     <ClInclude Include="src\io\Camera.h" />
     <ClInclude Include="src\io\Joystick.h" />
     <ClInclude Include="src\io\Keyboard.h" />
     <ClInclude Include="src\io\Mouse.h" />
     <ClInclude Include="src\graphics\Shader.hpp" />
-    <ClInclude Include="src\io\Screen.h" />
+    <ClInclude Include="src\physics\environment.h" />
+    <ClInclude Include="src\physics\rigidbody.h" />
+    <ClInclude Include="src\Scene.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\models\lotr_troll\textures\TEX_pants_baseColor.png" />
@@ -207,13 +227,13 @@
     <Object Include="x64\Debug\Mesh.obj" />
     <Object Include="x64\Debug\Model.obj" />
     <Object Include="x64\Debug\Mouse.obj" />
-    <Object Include="x64\Debug\Screen.obj" />
     <Object Include="x64\Debug\stb.obj" />
     <Object Include="x64\Debug\Texture.obj" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="resources\models\lotr_troll\license.txt" />
     <Text Include="resources\models\m4a1\license.txt" />
+    <Text Include="resources\models\sphere\license.txt" />
     <Text Include="x64\Debug\OpenGL Tutorial.log" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

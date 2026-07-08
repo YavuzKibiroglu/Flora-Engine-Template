@@ -1,0 +1,140 @@
+#ifndef SCENE_H
+#define SCENE_H
+
+#include <vector>
+
+#include "graphics/Light.h"
+#include "graphics/Shader.hpp"
+#include "graphics/Model.h"
+
+#include "io/Camera.h"
+#include "io/Keyboard.h"
+#include "io/Mouse.h"
+
+#include "algorithms/States.hpp"
+#include "algorithms/trie.hpp"
+#include "algorithms/Octree.h"
+
+namespace Octree {
+	class node;
+}
+
+class Model;
+
+class Scene {
+public:
+
+	trie::Trie<Model*> models;
+	trie::Trie<RigidBody*> instances;
+	
+
+	std::vector<RigidBody*> instancesToDelete;
+
+	Octree::node* octree;
+
+	//callbacks
+	static void frameBufferSizeCallBack(GLFWwindow* window, int width, int height);
+
+	//constructer
+	Scene();
+	Scene(int glfwVersionMajor, int glfwVertsionMinor, const char* title, unsigned int scrWidth, unsigned int scrHeight);
+
+
+	bool init();
+
+	void prepare(Box &box);
+
+	/*
+	* main loop methods
+	*/
+
+	void processInput(float dt);
+
+	void update();
+
+	//update screen after frame
+	void newFrame(Box &box);
+
+	// set uniform shader variables
+	void renderShader(Shader shader, bool applyLighting = true);
+
+	void renderInstances(std::string modelId, Shader shader, float dt);
+
+
+	void cleanup();
+
+
+	bool shouldClose();
+
+	Camera* getActiveCamera();
+
+
+	void setShouldClose(bool shouldClose);
+
+	void setWindowColor(float r, float g, float b, float a);
+
+	/*
+	* instance methods
+	*/
+	void registerModel(Model* model);
+
+	RigidBody* generateInstance(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos);
+
+	void initInstances();
+
+	void loadModels();
+
+	void removeInstance(std::string instanceId);
+
+	void markForDeletion(std::string instanceId);
+
+	void clearDeadInstances();
+
+	std::string currentId;
+	std::string generateId();
+
+
+	/*
+	* Lights
+	*/
+	
+	//Point Lights
+	std::vector<PointLight*> pointLights;
+	unsigned int activePointLights;
+
+	//spot lights
+	std::vector<SpotLight*> spotLights;
+	unsigned int activeSpotLights;
+
+	//direction light
+	DirLight* dirLight;
+	bool dirLightActive;
+
+
+	/*
+		camera
+	*/
+
+	std::vector<Camera*> cameras;
+	unsigned int activeCamera;
+	glm::mat4 view;
+	glm::mat4 projection;
+	glm::vec3 cameraPos;
+
+protected:
+	GLFWwindow* window;
+
+	//window vals
+	const char* title;
+	static unsigned int scrWidth;
+	static unsigned int scrHeight;
+
+	float bg[4]; // background color
+
+	// GLFW info
+	int glfwVersionMajor;
+	int glfwVersionMinor;
+
+};
+
+#endif // !SCENE_H

@@ -10,6 +10,12 @@
 #include "Shader.hpp"
 #include "Texture.h"
 
+#include "GLMemory.hpp"
+
+#include "models/Box.hpp"
+
+#include "../algorithms/Bounds.h"
+
 
 struct Vertex {
 	glm::vec3 pos;
@@ -23,19 +29,23 @@ typedef struct Vertex Vertex;
 
 class Mesh {
 public:
+	BoundingRegion br;
+
 	std::vector<Vertex> vertices;
 	std::vector<unsigned int> indices;
-	unsigned int VAO;
+	ArrayObject VAO;
 
 	std::vector<Texture> textures;
 	aiColor4D diffuse;
 	aiColor4D specular;
 
 	Mesh();
-	Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures = {});
-	Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, aiColor4D diffuse, aiColor4D specular);
+	Mesh(BoundingRegion br, std::vector<Texture> textures);
+	Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec);
 
-	void render(Shader shader);
+	void loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices);
+
+	void render(Shader shader, unsigned int noInstances);
 
 	void cleanup();
 

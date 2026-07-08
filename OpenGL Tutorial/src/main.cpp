@@ -1,115 +1,90 @@
 #include <iostream>
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
 
 
-#include<glm/glm.hpp>
-#include<glm/gtc/matrix_transform.hpp>
 
-
-#include<stb/stb_image.h>
-
-#include<fstream>
-#include<sstream>
-#include<streambuf>
 #include<string>
+#include<stack>
 
-#include "io/Keyboard.h"
-#include "io/Mouse.h"
 #include "io/Joystick.h"
-#include "io/Camera.h"
-#include "io/Screen.h"
 
-#include "graphics/Shader.hpp"
+
 #include "graphics/Texture.h"
-#include "graphics/Light.h"
 #include "graphics/Model.h"
+#include "graphics/models/Box.hpp"
 
 #include "graphics/models/Cube.hpp"
-#include "graphics/models/Lamb.hpp"
-#include "graphics/models/Gun.hpp"
+#include "graphics/models/Lamp.hpp"
+#include "graphics/models/Sphere.hpp"
+
+
+#include "physics/environment.h"
+
+#include "algorithms/States.hpp"
+
+Scene scene;
 
 
 void processInput(double dt);
+void launchItem();
 
 
 unsigned int SCR_WIDTH = 800;
 unsigned int SCR_HEIGHT = 600;
 
-Screen screen;
 
-Camera cameras[2]{
-	Camera(glm::vec3(-1.5f,1.0f,0.0f)),
-	Camera(glm::vec3(3.0f,0.0f,6.0f))
-};
-
-int activeCam = 0;
-
-Camera* Camera::defaultCamera = &cameras[0];
+Camera cam;
 
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
+
+Sphere sphere(50);
+
+
 float mixValue = 0.2f;
 
-Joystick mainJ(0);
+//Joystick mainJ(0);
 
 
 int main()
 {
 	std::cout <<"Hello World" << std::endl;
+	std::cout << sizeof(BoundTypes::AABB) << std::endl;
 
-
-	glfwInit();
-
-
-	//openGL Version 3.3
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	
-#ifdef __APPLE__
-	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
-
-	if (!screen.init())
-	{
-		std::cout << "Not Working Try Again :)" << std::endl;
+	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 800, 600);
+	if (!scene.init()) {
+		std::cout << "Could not open window" << std::endl;
 		glfwTerminate();
 		return -1;
 	}
 
-	
-
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-	{
-		std::cout << "Failed To Initialize GLAD" << std::endl;
-		glfwTerminate();
-		return -1;
-	}
-
-
-
-
-	screen.setParameters();
-	glEnable(GL_COLOR_BUFFER_BIT);
-	glEnable(GL_DEPTH_TEST);
-
-
-
+	scene.cameras.push_back(&cam);
+	scene.activeCamera = 0;
 
 #pragma endregion
 
-	Shader ourShader("Assets/object.vs", "Assets/object.fs");
-	Shader lampShader("Assets/object.vs", "Assets/lamp.fs");
+	//shaders
+	//Shader shader("Assets/vertex.vs", "Assets/fragment.fs");
+	Shader lampShader("Assets/instanced/instanced.vs", "Assets/lamp.fs");
+	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
+	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
 
-	Gun g;
-	g.loadModel("resources/models/m4a1/scene.gltf");
+	//models
+	Lamp lamp(4);
+	scene.registerModel(&lamp);
+
+	scene.registerModel(&sphere);
+
+	Box box;
+	box.init();
+
+	scene.loadModels();
 
 	// LIGHTS
 	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
 		glm::vec4(0.4f,0.4f,0.4f,1.0f), glm::vec4(0.5f,0.5f,0.5f,1.0f) };
+	scene.dirLight = &dirLight;
+
 
 	glm::vec3 pointLightPositions[] = {
 		glm::vec3(0.7f,  0.2f,  2.0f),
@@ -117,27 +92,48 @@ int main()
 		glm::vec3(-4.0f,  2.0f, -12.0f),
 		glm::vec3(0.0f,  0.0f, -3.0f)
 	};
-	Lamp lamps[4];
-	for (unsigned int i = 0; i < 4; i++) {
-		lamps[i] = Lamp(glm::vec3(1.0f),
-			glm::vec4(0.05f,0.05f,0.05f,1.0f), glm::vec4(0.8f,0.8f,0.8f,1.0f), glm::vec4(1.0f),
-			1.0f, 0.07f, 0.032f,
-			pointLightPositions[i], glm::vec3(0.25f));
-		lamps[i].init();
+
+	glm::vec4 ambient = glm::vec4(0.05f, 0.05f, 0.05f, 1.0f);
+	glm::vec4 diffuse = glm::vec4(0.8f, 0.8f, 0.8f, 1.0f);
+	glm::vec4 specular = glm::vec4(1.0f);
+	float k0 = 1.0f;
+	float k1 = 0.09f;
+	float k2 = 0.032f;
+
+
+	PointLight pointLights[4];
+
+	for (unsigned int i = 0;i < 4;i++) {
+		pointLights[i] = {
+			pointLightPositions[i],
+			k0,k1,k2,
+			ambient,diffuse,specular
+		};
+		scene.generateInstance(lamp.id, glm::vec3(0.25f), 0.25f, pointLightPositions[i]);
+		scene.pointLights.push_back(&pointLights[i]);
+		State::activate(&scene.activePointLights, i);
 	}
 
+
+
 	SpotLight spotLight = {
-		cameras[activeCam].cameraPos, cameras[activeCam].cameraFront,
+		cam.cameraPos, cam.cameraFront,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
 		1.0f, 0.07f, 0.032f,
 		glm::vec4(0.0f,0.0f,0.0f,1.0f), glm::vec4(1.0f), glm::vec4(1.0f)
 	};
 
-	mainJ.update();
+	scene.spotLights.push_back(&spotLight);
+	scene.activeSpotLights = 1;
+	State::activateIndex(&scene.activeSpotLights, 0);
 
+	scene.initInstances();
 
-	while (!screen.shouldClose())
+	scene.prepare(box);
+
+	while (!scene.shouldClose())
 	{
+
 		double currentTime = glfwGetTime();
 		deltaTime = currentTime - lastFrame;
 		lastFrame = currentTime;
@@ -146,130 +142,78 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
+		//launchItem();
+
 		//Render New Color
-		screen.update();
+		scene.update();
 
-		ourShader.use();
-		ourShader.set3Float("viewPos", cameras[activeCam].cameraPos);
-
-		
-		dirLight.direction = glm::vec3(glm::rotate(glm::mat4(1.0f), glm::radians(0.02f), glm::vec3(1.0f, 0.0f, 0.0f)) 
-			* glm::vec4(dirLight.direction,1.0f));
-		dirLight.render(ourShader);
-		
-
-
-
-		//lamp.pointLight.render(ourShader);
-		for (int i = 0; i < 4; i++)
-		{
-			lamps[i].pointLight.render(i,ourShader);
-		}
-		ourShader.setInt("noPointLights", 4);
-
-		spotLight.position = cameras[activeCam].cameraPos;
-		spotLight.direction = cameras[activeCam].cameraFront;
-		spotLight.render(0,ourShader);
-		ourShader.setInt("noSpotLights", 1);
-
-		glm::mat4 view = glm::mat4(1.0f);
-		glm::mat4 projection = glm::mat4(1.0f);
-
-		view = cameras[activeCam].getViewMatrix();
-		projection = glm::perspective(glm::radians(cameras[activeCam].getZoom()), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
-
-		ourShader.SetMat4("view", view);
-		ourShader.SetMat4("projection", projection);
-
-		g.render(ourShader,false);
-
-		lampShader.use();
-		lampShader.SetMat4("view", view);
-		lampShader.SetMat4("projection", projection);
-		
-		for (int i = 0; i < 4; i++)
-		{
-			lamps[i].render(lampShader);
+		std::stack<unsigned int> removeObjects;
+		for (int i = 0; i < sphere.currentNoInstances;i++) {
+			if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
+				scene.markForDeletion(sphere.instances[i]->instanceId);
+			}
 		}
 
-		screen.newFrame();
+
+		if (sphere.currentNoInstances > 0)
+		{
+			scene.renderShader(shader);
+			scene.renderInstances(sphere.id, shader, deltaTime);
+
+		}
+
+
+		scene.renderShader(lampShader,false);
+		scene.renderInstances(lamp.id, lampShader, deltaTime);
+
+		scene.renderShader(boxShader,false);
+		box.render(boxShader);
+
+		scene.newFrame(box);
+		scene.clearDeadInstances();
 	}
-	
-	g.cleanup();
 
-	for (int i = 0; i < 4; i++)
-	{
-		lamps[i].cleanup();
-	}
-
-	glfwTerminate();
-
+	scene.cleanup();
 	return 0;
 }
 
+void launchItem() {
+	RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(0.1f), 1.0f, cam.cameraPos);
+	if (rb) {
+		rb->transferEnergy(1000.0f, cam.cameraFront);
+		rb->applyAcceleration(Environment::gravitationalAcceleration);
+	}
+}
 
 void processInput(double dt)
 {
+	scene.processInput(dt);
+
+	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
+		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
+		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+	}
+
 	if (Keyboard::key(GLFW_KEY_ESCAPE))
 	{
-		screen.SetShouldClose(true);
+		scene.setShouldClose(true);
 	}
 
-	if (Keyboard::key(GLFW_KEY_UP))
-	{
-		mixValue += 0.001f;
-		if (mixValue >= 1.0f)
-			mixValue = 1.0f;
-	}
-	if (Keyboard::key(GLFW_KEY_DOWN))
-	{
-		mixValue -= 0.001f;
-		if (mixValue <= 0.0f)
-			mixValue = 0.0f;
+	if (Keyboard::keyWentDown(GLFW_KEY_L)) {
+		State::toggleIndex(&scene.activeSpotLights, 0);
 	}
 
-	if (Keyboard::keyWentDown(GLFW_KEY_TAB))
-	{
-		activeCam = activeCam == 0 ? 1 : 0;
+	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
+		launchItem();
 	}
 
-	if (Keyboard::key(GLFW_KEY_W)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::FORWARD, dt);
+	for (int i = 0; i < 4;i++) {
+		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
+			State::toggleIndex(&scene.activePointLights, i);
+		}
 	}
 
-	if (Keyboard::key(GLFW_KEY_S)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::BACKWARD, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_A)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::LEFT, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_D)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::RIGHT, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_SPACE)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::UP, dt);
-	}
-
-	if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
-		cameras[activeCam].updateCameraPos(CameraDirection::DOWN, dt);
-	}
-
-	double dx = Mouse::getDX();
-	double dy = Mouse::getDY();
-
-	if (dx != 0 || dy != 0)
-	{
-		cameras[activeCam].updateCameraDirection(dx, dy);
-	}
-
-	double scrollDy = Mouse::getScrollDY();
-	if (scrollDy != 0)
-	{
-		cameras[activeCam].updateCameraZoom(scrollDy);
-	}
+	
 
 }
 

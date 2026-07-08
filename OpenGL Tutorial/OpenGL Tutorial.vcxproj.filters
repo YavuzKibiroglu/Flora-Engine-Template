@@ -39,9 +39,6 @@
     <ClCompile Include="src\io\Camera.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
-    <ClCompile Include="src\io\Screen.cpp">
-      <Filter>Kaynak Dosyalar</Filter>
-    </ClCompile>
     <ClCompile Include="src\graphics\Texture.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
@@ -60,13 +57,28 @@
     <ClCompile Include="src\graphics\models\Gun.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClCompile>
+    <ClCompile Include="src\physics\rigidbody.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\physics\environment.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\algorithms\Bounds.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Scene.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
+    <ClCompile Include="src\algorithms\Octree.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
-    <None Include="Assets\object.fs">
+    <None Include="Assets\fragment.fs">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Assets\object.vs">
+    <None Include="Assets\vertex.vs">
       <Filter>Shaders</Filter>
     </None>
     <None Include="Assets\lamp.fs" />
@@ -83,6 +95,16 @@
       <Filter>Kaynak Dosyaları</Filter>
     </None>
     <None Include="resources\models\m4a1\scene.gltf" />
+    <None Include="..\..\..\Downloads\sphere\scene.bin">
+      <Filter>Kaynak Dosyaları</Filter>
+    </None>
+    <None Include="resources\models\sphere\scene.bin">
+      <Filter>Kaynak Dosyaları</Filter>
+    </None>
+    <None Include="resources\models\sphere\scene.gltf" />
+    <None Include="Assets\instanced\instanced.vs" />
+    <None Include="Assets\instanced\box.fs" />
+    <None Include="Assets\instanced\box.vs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -103,9 +125,6 @@
     <ClInclude Include="src\graphics\Shader.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
-    <ClInclude Include="src\io\Screen.h">
-      <Filter>Üst Bilgi Dosyaları</Filter>
-    </ClInclude>
     <ClInclude Include="src\graphics\Texture.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
@@ -121,10 +140,43 @@
     <ClInclude Include="src\graphics\Material.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\models\Lamb.hpp">
+    <ClInclude Include="src\graphics\models\Lamp.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\Light.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\Sphere.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\rigidbody.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\physics\environment.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\Box.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\algorithms\Bounds.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\GLMemory.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\algorithms\States.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Scene.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\algorithms\List.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\algorithms\Octree.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\algorithms\trie.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
   </ItemGroup>
@@ -174,7 +226,6 @@
     <Object Include="x64\Debug\Mesh.obj" />
     <Object Include="x64\Debug\Model.obj" />
     <Object Include="x64\Debug\Mouse.obj" />
-    <Object Include="x64\Debug\Screen.obj" />
     <Object Include="x64\Debug\stb.obj" />
     <Object Include="x64\Debug\Texture.obj" />
   </ItemGroup>
@@ -182,5 +233,6 @@
     <Text Include="x64\Debug\OpenGL Tutorial.log" />
     <Text Include="resources\models\lotr_troll\license.txt" />
     <Text Include="resources\models\m4a1\license.txt" />
+    <Text Include="resources\models\sphere\license.txt" />
   </ItemGroup>
 </Project>

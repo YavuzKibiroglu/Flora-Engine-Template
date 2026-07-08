@@ -8,13 +8,12 @@
 class Cube : public Model
 {
 public:
-	glm::vec3 pos;
-	glm::vec3 size;
+	glm::vec3 pos = glm::vec3(0.0f);
 
     Material material;
     
-    Cube(glm::vec3 pos = glm::vec3(0.0f), glm::vec3 size = glm::vec3(1.0f))
-        : Model(pos,size) { }
+    Cube(unsigned int maxNoInstances)
+        : Model("cube", BoundTypes::AABB, maxNoInstances, CONST_INSTANCES | NO_TEX) { }
 
 	void init()
 	{
@@ -78,7 +77,14 @@ public:
 		flagSpec.load(true);
         */
 
-        meshes.push_back(Mesh(Vertex::genList(vertices, noVertices), indices));
+        BoundingRegion br(glm::vec3(-0.5f), glm::vec3(0.5f));
+
+        Mesh ret(br, {});
+
+        ret.loadData(Vertex::genList(vertices, noVertices), indices);
+
+        meshes.push_back(ret);
+        boundingRegions.push_back(br);
 	}
     
 };

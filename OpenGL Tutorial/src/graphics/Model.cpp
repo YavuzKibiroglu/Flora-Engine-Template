@@ -1,28 +1,142 @@
 #include "Model.h"
+#include "../physics/environment.h"
 
 
 
-Model::Model(glm::vec3 pos, glm::vec3 size, bool noTex) : pos(pos), size(size), noTex(noTex) {};
+Model::Model(std::string id, BoundTypes boundType, unsigned int maxNoInstances, unsigned int flags) 
+	:id(id),boundType(boundType),switches(flags),currentNoInstances(0),maxNoInstances(maxNoInstances) {
+	
+};
 
-void Model::init(){}
+void Model::init(){
 
-void Model::render(Shader shader,bool setModel) {
+}
 
-	if (setModel)
+RigidBody* Model::generateInstance(glm::vec3 size, float mass, glm::vec3 pos)
+{
+	if (currentNoInstances >= maxNoInstances) {
+		return nullptr;
+	}
+
+	instances.push_back(new RigidBody(id, size, mass, pos));
+	return instances[currentNoInstances++]; // sphere current number of instances artmıyor
+}
+
+void Model::initInstances()
+{
+	glm::vec3* posData = nullptr;
+	glm::vec3* sizeData = nullptr;
+
+	GLenum usage = GL_DYNAMIC_DRAW;
+
+	std::vector<glm::vec3> positions, sizes;
+
+	if (State::isActive(&switches, CONST_INSTANCES)) {
+		
+		for (unsigned int i = 0; i < currentNoInstances;i++) {
+			positions.push_back(instances[i]->pos);
+			sizes.push_back(instances[i]->size);
+		}
+
+		if (positions.size() > 0) {
+			posData = &positions[0];
+			sizeData = &sizes[0];
+		}
+
+		usage = GL_STATIC_DRAW;
+	}
+
+	// generate positions VBO
+	posVBO = BufferObject(GL_ARRAY_BUFFER);
+	posVBO.generate();
+	posVBO.bind();
+	posVBO.setData<glm::vec3>(UPPER_BOUND, posData, GL_DYNAMIC_DRAW);
+
+	// generate size VBO
+	sizeVBO = BufferObject(GL_ARRAY_BUFFER);
+	sizeVBO.generate();
+	sizeVBO.bind();
+	sizeVBO.setData<glm::vec3>(UPPER_BOUND, sizeData, GL_DYNAMIC_DRAW);
+
+	// set attribute pointers for each mesh
+	for (unsigned int i = 0, size = meshes.size(); i < size; i++) {
+
+		meshes[i].VAO.bind();
+
+		//positions
+		posVBO.bind();
+		posVBO.setAttPointer<glm::vec3>(3, 3, GL_FLOAT, 1, 0, 1);
+
+		//size
+		sizeVBO.bind();
+		sizeVBO.setAttPointer<glm::vec3>(4, 3, GL_FLOAT, 1, 0, 1);
+
+		ArrayObject::clear();
+	}
+}
+
+void Model::removeInstance(unsigned int idx) {
+	instances.erase(instances.begin() + idx);
+	currentNoInstances--;
+}
+
+void Model::removeInstance(std::string instanceId)
+{
+	int idx = getIdx(instanceId);
+	if (idx != -1)
 	{
-		glm::mat4 model = glm::mat4(1.0f);
-		model = glm::translate(model, pos);
-		model = glm::scale(model, size);
-		shader.SetMat4("model", model);
+		instances.erase(instances.begin() + idx);
+		currentNoInstances--;
+	}
+}
+
+unsigned int Model::getIdx(std::string id) {
+	for (int i = 0; i < currentNoInstances; i++) {
+		if (instances[i]->instanceId == id) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+
+void Model::render(Shader shader,float dt,Scene* scene,bool setModel) {
+			
+	if (setModel) {
+		shader.SetMat4("model", glm::mat4(1.0f));
+	}
+
+	if (!State::isActive<unsigned int>(&switches, CONST_INSTANCES)) {
+		std::vector<glm::vec3> positions, sizes;
+
+		bool doUpdate = State::isActive(&switches, DYNAMIC);
+
+		for (int i = 0; i < currentNoInstances; i++) {
+			if (doUpdate)
+			{
+				instances[i]->update(dt);
+				State::activate(&instances[i]->state, INSTANCE_MOVED);
+			}
+			else {
+				State::deactivate(&instances[i]->state, INSTANCE_MOVED);
+			}
+
+			positions.push_back(instances[i]->pos);
+			sizes.push_back(instances[i]->size);
+		}
+
+		posVBO.bind();
+		posVBO.updateData<glm::vec3>(0, currentNoInstances, &positions[0]);
+
+		sizeVBO.bind();
+		sizeVBO.updateData<glm::vec3>(0, currentNoInstances, &sizes[0]);
 	}
 
 	shader.setFloat("material.shininess", 0.5f);
 
-	for (Mesh mesh : meshes)
-	{
-		mesh.render(shader);
+	for (unsigned int i = 0, noMeshes = meshes.size(); i < noMeshes;i++) {
+		meshes[i].render(shader, currentNoInstances);
 	}
-			
 }
 
 void Model::cleanup()
@@ -31,6 +145,9 @@ void Model::cleanup()
 	{
 		mesh.cleanup();
 	}
+
+	posVBO.cleanup();
+	sizeVBO.cleanup();
 }
 
 void Model::loadModel(std::string path)
@@ -51,7 +168,9 @@ void Model::processNode(aiNode* node, const aiScene* scene) {
 	// process all meshes
 	for (unsigned int i = 0; i < node->mNumMeshes; i++) {
 		aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-		meshes.push_back(processMesh(mesh, scene));
+		Mesh newMesh = processMesh(mesh, scene);
+		meshes.push_back(newMesh);
+		boundingRegions.push_back(newMesh.br);
 	}
 
 	// process all child nodes
@@ -65,6 +184,12 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	std::vector<unsigned int> indices;
 	std::vector<Texture> textures;
 
+	BoundingRegion br(boundType);
+	glm::vec3 min((float)(~0)); //maximum float
+	glm::vec3 max(-(float)(~0)); //minimum float
+
+	Mesh ret;
+
 	// vertices
 	for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
 		Vertex vertex;
@@ -75,6 +200,12 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 			mesh->mVertices[i].y,
 			mesh->mVertices[i].z
 		);
+
+		for (int j = 0; j < 3;j++) {
+			//mark min and max in the vertexes
+			if (vertex.pos[j] < min[j]) min[j] = vertex.pos[j];
+			if (vertex.pos[j] > max[j]) max[j] = vertex.pos[j];
+		}
 
 		//normal vectors
 		vertex.normal = glm::vec3(
@@ -97,6 +228,36 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 		vertices.push_back(vertex);
 	}
 
+	//process min/max for BR
+	if (boundType == BoundTypes::AABB) {
+		// assign max and min
+		br.ogMax = max;
+		br.max = max;
+
+		br.ogMin = min;
+		br.min = min;
+	}
+	else {
+		//calculate max distance from the center
+		br.center = BoundingRegion(min, max).calculateCenter();
+		br.ogCenter = br.center;
+		float maxRadiusSquared = 0.0f;
+
+		for (unsigned int i = 0; i < mesh->mNumVertices;i++) {
+			float radiusSquared = 0.0f; //distance for this vertex
+				for (int j = 0; j < 3;j++) {
+					radiusSquared += (vertices[i].pos[j] - br.center[j]) * (vertices[i].pos[j] - br.center[j]);
+			}
+				if (radiusSquared > maxRadiusSquared) {
+					// found new squared radius
+					maxRadiusSquared = radiusSquared;
+			}
+		}
+
+		br.radius = sqrt(maxRadiusSquared);
+		br.ogRadius = br.radius;
+	}
+
 	// process indices
 	for (unsigned int i = 0; i < mesh->mNumFaces; i++)
 	{
@@ -111,7 +272,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	if (mesh->mMaterialIndex >= 0) {
 		aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
 
-		if (noTex) {
+		if (State::isActive<unsigned int>(&switches,NO_TEX)) {
 			// diffuse color
 			aiColor4D diff(1.0f);
 			aiGetMaterialColor(material, AI_MATKEY_COLOR_DIFFUSE, &diff);
@@ -120,19 +281,26 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 			aiColor4D spec(1.0f);
 			aiGetMaterialColor(material, AI_MATKEY_COLOR_SPECULAR, &spec);
 
-			return Mesh(vertices, indices, diff, spec);
+			ret = Mesh(br,diff,spec);
 		}
 
-		// diffuse maps
-		std::vector<Texture> diffuseMaps = loadTextures(material, aiTextureType_DIFFUSE);
-		textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
+		else {
 
-		//specular maps
-		std::vector<Texture> specularMaps = loadTextures(material, aiTextureType_SPECULAR);
-		textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
+			// diffuse maps
+			std::vector<Texture> diffuseMaps = loadTextures(material, aiTextureType_DIFFUSE);
+			textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
+
+			//specular maps
+			std::vector<Texture> specularMaps = loadTextures(material, aiTextureType_SPECULAR);
+			textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
+
+			ret = Mesh(br, textures);
+		}
 	}
 
-	return Mesh(vertices, indices, textures);
+	ret.loadData(vertices, indices);
+
+	return ret;
 }
 
 std::vector<Texture> Model::loadTextures(aiMaterial* mat, aiTextureType type) {
