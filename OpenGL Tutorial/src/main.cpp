@@ -21,6 +21,8 @@
 
 #include "algorithms/States.hpp"
 
+#include <ft2build.h>
+
 Scene scene;
 
 
