@@ -1,5 +1,5 @@
 #include "Bounds.h"
-
+#include "Octree.h"
 
 BoundingRegion::BoundingRegion(BoundTypes type) : type(type){}
 
@@ -98,11 +98,12 @@ bool BoundingRegion::intersectsWith(BoundingRegion br) {
 	}
 
 	else if (type == BoundTypes::SPHERE) {
+
+
 		float distSquared = 0.0f;
-
-		for (int i = 0; i < 3;i++) {
+		for (int i = 0; i < 3; i++)
+		{
 			float closestPt = std::max(br.min[i], std::min(center[i], br.max[i]));
-
 			distSquared += (closestPt - center[i]) * (closestPt - center[i]);
 		}
 

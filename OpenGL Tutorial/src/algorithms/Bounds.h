@@ -5,6 +5,11 @@
 
 #include "../physics/rigidbody.h"
 
+
+namespace Octree {
+	class node;
+}
+
 enum class BoundTypes : unsigned char {
 	AABB = 0x00, // Axis-aligned bounding box
 	SPHERE = 0x01
@@ -14,8 +19,9 @@ class BoundingRegion {
 public:
 	BoundTypes type;
 
-
 	RigidBody* instance;
+
+	Octree::node* cell;
 
 	// sphere values
 	glm::vec3 center;

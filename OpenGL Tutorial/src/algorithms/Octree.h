@@ -17,7 +17,10 @@
 #include "../graphics/models/Box.hpp"
 
 
+
 class Model;
+class BoundingRegion;
+class Box;
 
 namespace Octree {
 
@@ -72,6 +75,10 @@ namespace Octree {
 		void processPending();
 
 		bool insert(BoundingRegion obj);
+
+		void checkCollisionSelf(BoundingRegion obj);
+
+		void checkCollisionChildren(BoundingRegion obj);
 
 		void destroy();
 	};

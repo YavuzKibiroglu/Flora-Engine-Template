@@ -1,4 +1,6 @@
 #include "Octree.h"
+#include "../graphics/models/Box.hpp"
+
 
 void Octree::calculateBounds(BoundingRegion &out, Octant octant, BoundingRegion parentRegion) {
     glm::vec3 center = parentRegion.calculateCenter();
@@ -50,52 +52,43 @@ void Octree::node::addToPending(RigidBody* instance, trie::Trie<Model*> models)
 
 void Octree::node::build()
 {
-    //no objects or object too small
-    if (objects.size() <= 1) {
-        treeBuilt = true;
-        treeReady = true;
-
-        return;
-    }
-
-    glm::vec3 dimensions = region.calculateDimensions();
-    for (int i = 0; i < 3;i++) {
-        if (dimensions[i] < MIN_BOUNDS) {
-            treeBuilt = true;
-            treeReady = true;
-
-            return;
-        }
-    }
 
     //create regions
     BoundingRegion octants[NO_CHILDREN];
+
+    // octant placement
+    std::vector<BoundingRegion> octLists[NO_CHILDREN];
+
+    glm::vec3 dimensions = region.calculateDimensions();
+
+    //no objects or object too small
+    if (objects.size() <= 1) {
+        goto setVars;
+    }
+
+    for (int i = 0; i < 3;i++) {
+        if (dimensions[i] < MIN_BOUNDS) {
+            goto setVars;
+        }
+    }
     
     for (int i = 0; i < NO_CHILDREN;i++) {
         calculateBounds(octants[i], (Octant)(1 << i), region);
     }
-
-
-    // octant placement
-    std::vector<BoundingRegion> octLists[NO_CHILDREN];
-    std::stack<int> delList;
 
     for (int i = 0, length = objects.size(); i < length ;i++) {
         BoundingRegion br = objects[i];
         for (int j = 0; j < NO_CHILDREN; j++) {
             if (octants[j].containsRegion(br)) {
                 octLists[j].push_back(br);
-                delList.push(i);
+                objects.erase(objects.begin() + i);
+                i--;
+                length--;
                 break;
             }
         }
     }
 
-    //delList deletion
-    while (delList.size() != 0) {
-        objects.erase(objects.begin() + delList.top());
-        delList.pop();
-    }
 
     // populate octants
     for (int i = 0; i < NO_CHILDREN;i++) {
@@ -107,9 +100,16 @@ void Octree::node::build()
             hasChildren = true;
         }
     }
-    
+
+
+setVars:
     treeBuilt = true;
     treeReady = true;
+
+    for (int i = 0; i < objects.size(); i++)
+    {
+        objects[i].cell = this;
+    }
     
 
 }
@@ -154,11 +154,11 @@ void Octree::node::update(Box &box)
             }
         }
 
-        std::stack<std::pair<int, BoundingRegion>> movedObjects;
+        std::stack<int> movedObjects;
         for (int i = 0, listSize = objects.size(); i < listSize;i++) {
             if (State::isActive(&objects[i].instance->state, INSTANCE_MOVED)) {
                 objects[i].transform();
-                movedObjects.push({ i,objects[i] });
+                movedObjects.push(i);
             }
             box.positions.push_back(objects[i].calculateCenter());
             box.sizes.push_back(objects[i].calculateDimensions());
@@ -172,6 +172,7 @@ void Octree::node::update(Box &box)
 					children[i]->currentLifeSpan = -1;
                 }
                 else {
+					delete children[i];
                     children[i] = nullptr;
                     State::deactivateIndex(&activeOctants, i);
                 }
@@ -193,7 +194,7 @@ void Octree::node::update(Box &box)
         // move the objects to new nodes
         BoundingRegion movedObj;
         while (movedObjects.size() != 0) {
-            movedObj = movedObjects.top().second;
+            movedObj = objects[movedObjects.top()];
             node* current = this;
 
             //move the object upwards to the parent
@@ -206,11 +207,24 @@ void Octree::node::update(Box &box)
                 }
             }
 
-            objects.erase(objects.begin() + movedObjects.top().first);
+            objects.erase(objects.begin() + movedObjects.top());
             movedObjects.pop();
             current->insert(movedObj);
+
+			//collision detection
+            current = movedObj.cell;
+            current->checkCollisionSelf(movedObj);
+
+            current->checkCollisionChildren(movedObj);
+
+            while (current->parent)
+            {
+				current = current->parent;
+				current->checkCollisionSelf(movedObj);
+            }
         }
     }
+
     else {
         // process pending
         if (queue.size() > 0) {
@@ -229,8 +243,15 @@ void Octree::node::processPending()
         build();
     }
     else {
-        while (queue.size() != 0) {
-            insert(queue.front());
+        for (int i = 0, len = queue.size(); i < len; i++) {
+			BoundingRegion br = queue.front();
+            if (region.containsRegion(br)) {
+                insert(br);
+            }
+            else {
+                br.transform();
+                queue.push(br);
+            }
             queue.pop();
         }
     }
@@ -242,6 +263,7 @@ bool Octree::node::insert(BoundingRegion obj)
     
     glm::vec3 dimensions = region.calculateDimensions();
     if (objects.size() == 0 || dimensions.x < MIN_BOUNDS || dimensions.y < MIN_BOUNDS || dimensions.z < MIN_BOUNDS) {
+        obj.cell = this;
         objects.push_back(obj);
         return true;
     }
@@ -263,61 +285,71 @@ bool Octree::node::insert(BoundingRegion obj)
         }
     }
 
-    std::vector<BoundingRegion> octLists[NO_CHILDREN];
     objects.push_back(obj);
 
-    for (int i = objects.size() - 1; i >= 0;i--) {
-		for (int j = 0;j < NO_CHILDREN;j++) {
-			if (octants[j].containsRegion(objects[i])) {
-				octLists[j].push_back(objects[i]);
-				objects.erase(objects.begin() + i);
-				break;
-			}
-		}
+	std::vector<BoundingRegion> octLists[NO_CHILDREN];
+    for (int i = 0, len = objects.size();i < len; i++) {
+        objects[i].cell = this;
+        for (int j = 0; j < NO_CHILDREN;j++) {
+            if (octants[j].containsRegion(objects[i])) {
+                octLists[j].push_back(objects[i]);
+                objects.erase(objects.begin() + i);
+                i--;
+                len--;
+                break;
+            }
+        }
     }
 
-    // Populate octants
-    /*for (int i = 0; i < NO_CHILDREN;i++) {
-        if (octLists[i].size() != 0) {
+    for (int i = 0; i < NO_CHILDREN; i++)
+    {
+        if (octLists[i].size() != 0)
+        {
             if (children[i])
             {
-                for (int j = 0, length = octLists[i].size(); i < length;i++)
+                for (BoundingRegion br : octLists[i])
                 {
-                    children[i]->insert(octLists[i][j]);
+                    children[i]->insert(br);
                 }
             }
             else {
                 children[i] = new node(octants[i], octLists[i]);
-                State::activateIndex(&activeOctants, i);
                 children[i]->parent = this;
+                State::activateIndex(&activeOctants, i);
                 children[i]->build();
                 hasChildren = true;
-            }
-        }
-    }*/
-
-
-    
-    //fit obj into some region
-    for (int i = 0; i < NO_CHILDREN; i++) {
-        if (octants[i].containsRegion(obj)) {
-            if (children[i] != nullptr) {
-                return children[i]->insert(obj);
-            }
-            else {
-                children[i] = new node(octants[i], { obj });
-                State::activateIndex(&activeOctants, i);
-                children[i]->parent = this;
-                children[i]->build();
-                hasChildren = true;
-                return true;
             }
         }
     }
-
-    //does not fit to childrens
-    //objects.push_back(obj);
     return true;
+}
+
+void Octree::node::checkCollisionSelf(BoundingRegion obj)
+{
+    for (BoundingRegion br : objects)
+    {
+        if (br.intersectsWith(obj))
+        {
+            if (br.instance->instanceId != obj.instance->instanceId)
+            {
+				std::cout << "Collision detected between " << br.instance->instanceId << " and " << obj.instance->instanceId << std::endl;
+            }
+        }
+    }
+}
+
+void Octree::node::checkCollisionChildren(BoundingRegion obj)
+{
+    if (children)
+    {
+        for (int flags = activeOctants, i = 0; flags > 0; flags >>= 1, i++)
+        {
+            if (State::isIndexActive(&flags, 0) && children[i]) {
+				children[i]->checkCollisionSelf(obj);
+				children[i]->checkCollisionChildren(obj);
+            }
+        }
+    }
 }
 
 void Octree::node::destroy()
