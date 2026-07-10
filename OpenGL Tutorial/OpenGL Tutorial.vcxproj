@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -146,6 +146,7 @@
     <ClCompile Include="src\graphics\Mesh.cpp" />
     <ClCompile Include="src\graphics\Model.cpp" />
     <ClCompile Include="src\graphics\models\Gun.hpp" />
+    <ClCompile Include="src\graphics\Text.cpp" />
     <ClCompile Include="src\graphics\Texture.cpp" />
     <ClCompile Include="src\io\Camera.cpp" />
     <ClCompile Include="src\io\Joystick.cpp" />
@@ -163,8 +164,10 @@
     <None Include="Assets\instanced\instanced.vs" />
     <None Include="Assets\lamp.fs" />
     <None Include="Assets\fragment.fs" />
+    <None Include="Assets\text.vs" />
     <None Include="Assets\vertex.vs" />
     <None Include="assimp-vc143-mtd.dll" />
+    <None Include="freetype.dll" />
     <None Include="glfw3.dll" />
     <None Include="resources\models\lotr_troll\scene.bin" />
     <None Include="resources\models\lotr_troll\scene.gltf" />
@@ -193,6 +196,7 @@
     <ClInclude Include="src\graphics\models\Cube.hpp" />
     <ClInclude Include="src\graphics\models\Lamp.hpp" />
     <ClInclude Include="src\graphics\models\Sphere.hpp" />
+    <ClInclude Include="src\graphics\Text.h" />
     <ClInclude Include="src\graphics\Texture.h" />
     <ClInclude Include="src\io\Camera.h" />
     <ClInclude Include="src\io\Joystick.h" />
@@ -235,6 +239,17 @@
     <Text Include="resources\models\m4a1\license.txt" />
     <Text Include="resources\models\sphere\license.txt" />
     <Text Include="x64\Debug\OpenGL Tutorial.log" />
+  </ItemGroup>
+  <ItemGroup>
+    <Font Include="resources\fonts\comic.ttf" />
+    <Font Include="resources\fonts\comicbd.ttf" />
+    <Font Include="resources\fonts\comici.ttf" />
+    <Font Include="resources\fonts\comicz.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\text.fs">
+      <FileType>Document</FileType>
+    </None>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

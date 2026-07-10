@@ -70,6 +70,7 @@ int main()
 	Shader lampShader("Assets/instanced/instanced.vs", "Assets/lamp.fs");
 	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
 	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
+	Shader textShader("Assets/text.vs", "assets/text.fs");
 
 	//models
 	Lamp lamp(4);
@@ -133,12 +134,17 @@ int main()
 
 	scene.prepare(box);
 
+	scene.variableLog["time"] = (double)0.0f;
+
 	while (!scene.shouldClose())
 	{
 
 		double currentTime = glfwGetTime();
 		deltaTime = currentTime - lastFrame;
 		lastFrame = currentTime;
+
+		scene.variableLog["time"] += deltaTime;
+		scene.variableLog["fps"] = 1 / deltaTime;
 
 
 		//Process Input
@@ -170,6 +176,13 @@ int main()
 
 		scene.renderShader(boxShader,false);
 		box.render(boxShader);
+
+
+		scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
+
+		scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
+		scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
+
 
 		scene.newFrame(box);
 		scene.clearDeadInstances();
@@ -207,6 +220,11 @@ void processInput(double dt)
 
 	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
 		launchItem();
+	}
+
+	if (Keyboard::keyWentDown(GLFW_KEY_P))
+	{
+		std::cout << scene.variableLog["time"].val<double>() << std::endl;
 	}
 
 	for (int i = 0; i < 4;i++) {

@@ -172,7 +172,6 @@ void Octree::node::update(Box &box)
 					children[i]->currentLifeSpan = -1;
                 }
                 else {
-					delete children[i];
                     children[i] = nullptr;
                     State::deactivateIndex(&activeOctants, i);
                 }

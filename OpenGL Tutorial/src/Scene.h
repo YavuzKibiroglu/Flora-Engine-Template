@@ -6,6 +6,7 @@
 #include "graphics/Light.h"
 #include "graphics/Shader.hpp"
 #include "graphics/Model.h"
+#include "graphics/Text.h"
 
 #include "io/Camera.h"
 #include "io/Keyboard.h"
@@ -14,6 +15,8 @@
 #include "algorithms/States.hpp"
 #include "algorithms/trie.hpp"
 #include "algorithms/Octree.h"
+
+#include <jsoncpp/json.hpp>
 
 namespace Octree {
 	class node;
@@ -31,6 +34,11 @@ public:
 	std::vector<RigidBody*> instancesToDelete;
 
 	Octree::node* octree;
+
+	jsoncpp::json variableLog;
+
+	FT_Library ft;
+	trie::Trie<TextRenderer> fonts;
 
 	//callbacks
 	static void frameBufferSizeCallBack(GLFWwindow* window, int width, int height);
@@ -59,6 +67,8 @@ public:
 	void renderShader(Shader shader, bool applyLighting = true);
 
 	void renderInstances(std::string modelId, Shader shader, float dt);
+
+	void renderText(std::string font, Shader shader, std::string text, float x, float y, glm::vec2 scale, glm::vec3 color);
 
 
 	void cleanup();
@@ -119,6 +129,7 @@ public:
 	unsigned int activeCamera;
 	glm::mat4 view;
 	glm::mat4 projection;
+	glm::mat4 textProjection;
 	glm::vec3 cameraPos;
 
 protected:

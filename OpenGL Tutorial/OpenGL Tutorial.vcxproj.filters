@@ -72,6 +72,9 @@
     <ClCompile Include="src\algorithms\Octree.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\Text.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
@@ -105,6 +108,9 @@
     <None Include="Assets\instanced\instanced.vs" />
     <None Include="Assets\instanced\box.fs" />
     <None Include="Assets\instanced\box.vs" />
+    <None Include="freetype.dll" />
+    <None Include="Assets\text.vs" />
+    <None Include="Assets\text.fs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -179,6 +185,9 @@
     <ClInclude Include="src\algorithms\trie.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\Text.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\textures\container.jpg">
@@ -234,5 +243,11 @@
     <Text Include="resources\models\lotr_troll\license.txt" />
     <Text Include="resources\models\m4a1\license.txt" />
     <Text Include="resources\models\sphere\license.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Font Include="resources\fonts\comic.ttf" />
+    <Font Include="resources\fonts\comicbd.ttf" />
+    <Font Include="resources\fonts\comici.ttf" />
+    <Font Include="resources\fonts\comicz.ttf" />
   </ItemGroup>
 </Project>
