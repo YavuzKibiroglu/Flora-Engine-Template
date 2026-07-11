@@ -141,6 +141,7 @@
     <ClCompile Include="lib\glad.c" />
     <ClCompile Include="src\algorithms\Bounds.cpp" />
     <ClCompile Include="src\algorithms\Octree.cpp" />
+    <ClCompile Include="src\graphics\Cubemap.cpp" />
     <ClCompile Include="src\graphics\Light.cpp" />
     <ClCompile Include="src\graphics\Material.cpp" />
     <ClCompile Include="src\graphics\Mesh.cpp" />
@@ -164,6 +165,9 @@
     <None Include="Assets\instanced\instanced.vs" />
     <None Include="Assets\lamp.fs" />
     <None Include="Assets\fragment.fs" />
+    <None Include="Assets\skybox\sky.fs" />
+    <None Include="Assets\skybox\skybox.fs" />
+    <None Include="Assets\skybox\skybox.vs" />
     <None Include="Assets\text.vs" />
     <None Include="Assets\vertex.vs" />
     <None Include="assimp-vc143-mtd.dll" />
@@ -187,6 +191,7 @@
     <ClInclude Include="src\algorithms\Octree.h" />
     <ClInclude Include="src\algorithms\States.hpp" />
     <ClInclude Include="src\algorithms\trie.hpp" />
+    <ClInclude Include="src\graphics\Cubemap.h" />
     <ClInclude Include="src\graphics\GLMemory.hpp" />
     <ClInclude Include="src\graphics\Light.h" />
     <ClInclude Include="src\graphics\Material.h" />
@@ -215,6 +220,12 @@
     <Image Include="resources\models\lotr_troll\textures\TEX_Troll_emissive.jpeg" />
     <Image Include="resources\models\lotr_troll\textures\TEX_Troll_metallicRoughness.png" />
     <Image Include="resources\models\lotr_troll\textures\TEX_Troll_normal.png" />
+    <Image Include="resources\skybox\back.png" />
+    <Image Include="resources\skybox\bottom.png" />
+    <Image Include="resources\skybox\front.png" />
+    <Image Include="resources\skybox\left.png" />
+    <Image Include="resources\skybox\right.png" />
+    <Image Include="resources\skybox\top.png" />
     <Image Include="resources\textures\awesomeface.png" />
     <Image Include="resources\textures\container.jpg" />
     <Image Include="resources\textures\flag.jpg" />

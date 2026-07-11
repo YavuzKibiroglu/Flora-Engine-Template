@@ -11,6 +11,7 @@
 #include "graphics/Texture.h"
 #include "graphics/Model.h"
 #include "graphics/models/Box.hpp"
+#include "graphics/Cubemap.h"
 
 #include "graphics/models/Cube.hpp"
 #include "graphics/models/Lamp.hpp"
@@ -71,6 +72,16 @@ int main()
 	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
 	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
 	Shader textShader("Assets/text.vs", "assets/text.fs");
+	Shader skyboxShader("Assets/skybox/skybox.vs", "Assets/skybox/sky.fs");
+	skyboxShader.use();
+	skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
+	skyboxShader.set3Float("max", 0.945f, 1.00f, 0.682f);
+
+
+	//skybox
+	Cubemap skybox;
+	skybox.init();
+	//skybox.loadTextures("resources/skybox");
 
 	//models
 	Lamp lamp(4);
@@ -147,6 +158,7 @@ int main()
 		scene.variableLog["fps"] = 1 / deltaTime;
 
 
+
 		//Process Input
 		processInput(deltaTime);
 
@@ -154,6 +166,11 @@ int main()
 
 		//Render New Color
 		scene.update();
+
+		skyboxShader.use();
+		skyboxShader.setFloat("time", scene.variableLog["time"].val<float>());
+		skybox.render(skyboxShader, &scene);
+
 
 		std::stack<unsigned int> removeObjects;
 		for (int i = 0; i < sphere.currentNoInstances;i++) {
@@ -178,6 +195,8 @@ int main()
 		box.render(boxShader);
 
 
+
+
 		scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
 
 		scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
@@ -187,7 +206,8 @@ int main()
 		scene.newFrame(box);
 		scene.clearDeadInstances();
 	}
-
+	
+	skybox.cleanup();
 	scene.cleanup();
 	return 0;
 }

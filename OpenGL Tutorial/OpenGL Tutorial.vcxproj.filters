@@ -75,6 +75,9 @@
     <ClCompile Include="src\graphics\Text.cpp">
       <Filter>Kaynak Dosyalar</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\Cubemap.cpp">
+      <Filter>Kaynak Dosyalar</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
@@ -111,6 +114,9 @@
     <None Include="freetype.dll" />
     <None Include="Assets\text.vs" />
     <None Include="Assets\text.fs" />
+    <None Include="Assets\skybox\skybox.fs" />
+    <None Include="Assets\skybox\skybox.vs" />
+    <None Include="Assets\skybox\sky.fs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -188,6 +194,9 @@
     <ClInclude Include="src\graphics\Text.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\Cubemap.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\textures\container.jpg">
@@ -221,6 +230,24 @@
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
     <Image Include="resources\models\lotr_troll\textures\TEX_Troll_normal.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\skybox\top.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\skybox\back.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\skybox\bottom.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\skybox\front.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\skybox\left.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\skybox\right.png">
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
   </ItemGroup>
