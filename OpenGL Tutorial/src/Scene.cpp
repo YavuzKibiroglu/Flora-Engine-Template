@@ -114,6 +114,8 @@ bool Scene::init()
 
 	FT_Done_FreeType(ft);
 
+	variableLog["useBlinn"] = true;
+
 	return true;
 
 }
@@ -175,6 +177,11 @@ void Scene::processInput(float dt)
 
 		cameraPos = cameras[activeCamera]->cameraPos;
 
+		if (Keyboard::keyWentDown(GLFW_KEY_B)) {
+			variableLog["useBlinn"] = !variableLog["useBlinn"].val<bool>();
+			std::cout << variableLog["useBlinn"].val<bool>() << std::endl;
+		}
+
 	}
 }
 
@@ -231,6 +238,8 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 
 		//dir light
 		dirLight->render(shader);
+
+		shader.setBool("useBlinn", variableLog["useBlinn"].val<bool>());
 
 
 	}

@@ -72,15 +72,15 @@ int main()
 	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
 	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
 	Shader textShader("Assets/text.vs", "assets/text.fs");
-	Shader skyboxShader("Assets/skybox/skybox.vs", "Assets/skybox/sky.fs");
-	skyboxShader.use();
-	skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
-	skyboxShader.set3Float("max", 0.945f, 1.00f, 0.682f);
+	//Shader skyboxShader("Assets/skybox/skybox.vs", "Assets/skybox/sky.fs");
+	//skyboxShader.use();
+	//skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
+	//skyboxShader.set3Float("max", 0.945f, 1.00f, 0.682f);
 
 
 	//skybox
-	Cubemap skybox;
-	skybox.init();
+	//Cubemap skybox;
+	//skybox.init();
 	//skybox.loadTextures("resources/skybox");
 
 	//models
@@ -91,6 +91,9 @@ int main()
 
 	Box box;
 	box.init();
+
+	Cube cube(1);
+	scene.registerModel(&cube);
 
 	scene.loadModels();
 
@@ -125,7 +128,7 @@ int main()
 		};
 		scene.generateInstance(lamp.id, glm::vec3(0.25f), 0.25f, pointLightPositions[i]);
 		scene.pointLights.push_back(&pointLights[i]);
-		State::activate(&scene.activePointLights, i);
+		State::activateIndex(&scene.activePointLights, i);
 	}
 
 
@@ -133,13 +136,15 @@ int main()
 	SpotLight spotLight = {
 		cam.cameraPos, cam.cameraFront,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
-		1.0f, 0.07f, 0.032f,
+		1.0f, 0.14f, 0.032f,
 		glm::vec4(0.0f,0.0f,0.0f,1.0f), glm::vec4(1.0f), glm::vec4(1.0f)
 	};
 
 	scene.spotLights.push_back(&spotLight);
 	scene.activeSpotLights = 1;
 	State::activateIndex(&scene.activeSpotLights, 0);
+
+	scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
 
 	scene.initInstances();
 
@@ -162,14 +167,13 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
-		//launchItem();
 
 		//Render New Color
 		scene.update();
 
-		skyboxShader.use();
-		skyboxShader.setFloat("time", scene.variableLog["time"].val<float>());
-		skybox.render(skyboxShader, &scene);
+		//skyboxShader.use();
+		//skyboxShader.setFloat("time", scene.variableLog["time"].val<float>());
+		//skybox.render(skyboxShader, &scene);
 
 
 		std::stack<unsigned int> removeObjects;
@@ -179,13 +183,13 @@ int main()
 			}
 		}
 
-
+		scene.renderShader(shader);
 		if (sphere.currentNoInstances > 0)
 		{
-			scene.renderShader(shader);
 			scene.renderInstances(sphere.id, shader, deltaTime);
 
 		}
+		scene.renderInstances(cube.id, shader, deltaTime);
 
 
 		scene.renderShader(lampShader,false);
@@ -197,17 +201,17 @@ int main()
 
 
 
-		scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
+		//scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
 
-		scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
-		scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
+		//scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
+		//scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
 
 
 		scene.newFrame(box);
 		scene.clearDeadInstances();
 	}
 	
-	skybox.cleanup();
+	//skybox.cleanup();
 	scene.cleanup();
 	return 0;
 }
@@ -215,7 +219,7 @@ int main()
 void launchItem() {
 	RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(0.1f), 1.0f, cam.cameraPos);
 	if (rb) {
-		rb->transferEnergy(1000.0f, cam.cameraFront);
+		rb->transferEnergy(50.0f, cam.cameraFront);
 		rb->applyAcceleration(Environment::gravitationalAcceleration);
 	}
 }
