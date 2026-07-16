@@ -74,6 +74,7 @@ uniform PointLight light;
 
 uniform vec3 viewPos;
 uniform bool useBlinn;
+uniform bool useGamma;
 
 
 uniform int noTex;
@@ -114,6 +115,11 @@ void main(){
 	for(int i = 0; i < noSpotLights;i++)
 	{
 		result += calcSpotLight(i,norm,viewDir,diffMap,specMap);
+	}
+
+	if(useGamma){
+		float gamma  = 2.2f;
+		result.rgb = pow(result.rgb,vec3(1.0f / gamma));
 	}
 
 	FragColor = result;

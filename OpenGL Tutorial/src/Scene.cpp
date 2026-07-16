@@ -115,6 +115,7 @@ bool Scene::init()
 	FT_Done_FreeType(ft);
 
 	variableLog["useBlinn"] = true;
+	variableLog["useGamma"] = true;
 
 	return true;
 
@@ -182,6 +183,11 @@ void Scene::processInput(float dt)
 			std::cout << variableLog["useBlinn"].val<bool>() << std::endl;
 		}
 
+		if (Keyboard::keyWentDown(GLFW_KEY_G))
+		{
+			variableLog["useGamma"] = !variableLog["useGamma"].val<bool>();
+			std::cout << variableLog["useGamma"].val<bool>() << std::endl;
+		}
 	}
 }
 
@@ -240,6 +246,7 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 		dirLight->render(shader);
 
 		shader.setBool("useBlinn", variableLog["useBlinn"].val<bool>());
+		shader.setBool("useGamma", variableLog["useGamma"].val<bool>());
 
 
 	}
