@@ -10,12 +10,14 @@
 
 #include "graphics/Texture.h"
 #include "graphics/Model.h"
-#include "graphics/models/Box.hpp"
 #include "graphics/Cubemap.h"
+#include "graphics/FrameMemory.hpp"
 
 #include "graphics/models/Cube.hpp"
+#include "graphics/models/Box.hpp"
 #include "graphics/models/Lamp.hpp"
 #include "graphics/models/Sphere.hpp"
+#include "graphics/models/Plane.hpp"
 
 
 #include "physics/environment.h"
@@ -72,6 +74,8 @@ int main()
 	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
 	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
 	Shader textShader("Assets/text.vs", "assets/text.fs");
+	Shader outlineShader("Assets/outline.vs", "Assets/outline.fs");
+	Shader bufferShader("Assets/buffer.vs", "Assets/buffer.fs");
 	//Shader skyboxShader("Assets/skybox/skybox.vs", "Assets/skybox/sky.fs");
 	//skyboxShader.use();
 	//skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
@@ -92,10 +96,42 @@ int main()
 	Box box;
 	box.init();
 
-	Cube cube(1);
+	Cube cube(10);
 	scene.registerModel(&cube);
 
+
+#pragma region frame buffer object
+	const GLuint BUFFER_WIDTH = 800, BUFFER_HEIGHT = 600;
+	
+	FramebufferObject fbo(BUFFER_WIDTH, BUFFER_HEIGHT, GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
+	fbo.generate();
+	fbo.bind();
+	
+	Texture bufferTex("bufferTex");
+	bufferTex.bind();
+	bufferTex.allocate(GL_RGBA, BUFFER_WIDTH, BUFFER_HEIGHT, GL_UNSIGNED_BYTE);
+	Texture::setParams();
+
+
+	fbo.attachTexture(GL_COLOR_ATTACHMENT0, bufferTex);
+	fbo.allocateAndAttachRBO(GL_DEPTH_STENCIL_ATTACHMENT, GL_DEPTH24_STENCIL8);
+	
+	GLenum fboStatus = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+	if (fboStatus != GL_FRAMEBUFFER_COMPLETE) {
+		std::cout << "FBO incomplete: " << fboStatus << std::endl;
+	}
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+	Plane map;
+	map.init(bufferTex);
+	scene.registerModel(&map);
+
 	scene.loadModels();
+
+	scene.defaultFBO.bind();
+
+#pragma endregion
 
 	// LIGHTS
 	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
@@ -145,6 +181,23 @@ int main()
 	State::activateIndex(&scene.activeSpotLights, 0);
 
 	scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
+	glm::vec3 cubePositions[] = {
+		{ 1.0f, 3.0f, -5.0f },
+		{ -7.25f, 2.1f, 1.5f },
+		{ -15.0f, 2.55f, 9.0f },
+		{ 4.0f, -3.5f, 5.0f },
+		{ 2.8f, 1.9f, -6.2f },
+		{ 3.5f, 6.3f, -1.0f },
+		{ -3.4f, 10.9f, -5.5f },
+		{ 10.0f, -2.0f, 13.2f },
+		{ 2.1f, 7.9f, -8.3f },
+	};
+	for (unsigned int i = 0; i < 9; i++) {
+		scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
+	}
+
+	scene.generateInstance(map.id, glm::vec3(2.0f, 2.0f, 0.0f), 0.0f, glm::vec3(0.0f));
+
 
 	scene.initInstances();
 
@@ -167,14 +220,22 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
+		/*
+		 Render scene to the custom frame buffer
+		*/
 
-		//Render New Color
+		fbo.activate();
+
+		// Render New Color
 		scene.update();
 
 		//skyboxShader.use();
 		//skyboxShader.setFloat("time", scene.variableLog["time"].val<float>());
 		//skybox.render(skyboxShader, &scene);
 
+
+		scene.renderShader(lampShader, false);
+		scene.renderInstances(lamp.id, lampShader, deltaTime);
 
 		std::stack<unsigned int> removeObjects;
 		for (int i = 0; i < sphere.currentNoInstances;i++) {
@@ -183,20 +244,43 @@ int main()
 			}
 		}
 
+		if (scene.variableLog["dispOutline"].val<bool>())
+		{
+			glStencilMask(0x00);
+		}
+
 		scene.renderShader(shader);
 		if (sphere.currentNoInstances > 0)
 		{
 			scene.renderInstances(sphere.id, shader, deltaTime);
 
 		}
-		scene.renderInstances(cube.id, shader, deltaTime);
 
+		if (scene.variableLog["dispOutline"].val<bool>())
+		{
+			glStencilFunc(GL_ALWAYS, 1, 0XFF);
+			glStencilMask(0xFF); // write to buffer
+			scene.renderInstances(cube.id, shader, deltaTime);
 
-		scene.renderShader(lampShader,false);
-		scene.renderInstances(lamp.id, lampShader, deltaTime);
+			glStencilFunc(GL_NOTEQUAL, 1, 0xFF); //render fragments if diffirent than what is stored
+			glStencilMask(0x00); // disable writing
+			glDisable(GL_DEPTH_TEST);
 
-		scene.renderShader(boxShader,false);
-		box.render(boxShader);
+			scene.renderShader(outlineShader, false);
+			scene.renderInstances(cube.id, outlineShader, deltaTime);
+
+			//reset stencil buffer
+			glStencilFunc(GL_ALWAYS, 1, 0xFF); //Every  fragment  is written to buffer
+			glStencilMask(0xFF); // write always
+			glEnable(GL_DEPTH_TEST);
+
+		}
+		else {
+			scene.renderInstances(cube.id, shader, deltaTime);
+		}
+
+		//scene.renderShader(boxShader,false);
+		//box.render(boxShader);
 
 
 
@@ -207,11 +291,21 @@ int main()
 		//scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
 
 
+		scene.defaultFBO.activate();
+
+		glDisable(GL_DEPTH_TEST);
+
+		scene.renderShader(bufferShader, false);
+		scene.renderInstances(map.id, bufferShader, deltaTime);
+
+		glEnable(GL_DEPTH_TEST);
+
 		scene.newFrame(box);
 		scene.clearDeadInstances();
 	}
 	
 	//skybox.cleanup();
+	fbo.cleanup();
 	scene.cleanup();
 	return 0;
 }

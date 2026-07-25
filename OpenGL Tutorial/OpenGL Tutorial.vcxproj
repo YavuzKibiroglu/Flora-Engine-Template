@@ -160,6 +160,11 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\Downloads\sphere\scene.bin" />
+    <None Include="Assets\depth.fs" />
+    <None Include="Assets\buffer.fs" />
+    <None Include="Assets\buffer.vs" />
+    <None Include="Assets\outline.vs" />
+    <None Include="Assets\outline.fs" />
     <None Include="Assets\instanced\box.fs" />
     <None Include="Assets\instanced\box.vs" />
     <None Include="Assets\instanced\instanced.vs" />
@@ -192,13 +197,15 @@
     <ClInclude Include="src\algorithms\States.hpp" />
     <ClInclude Include="src\algorithms\trie.hpp" />
     <ClInclude Include="src\graphics\Cubemap.h" />
-    <ClInclude Include="src\graphics\GLMemory.hpp" />
+    <ClInclude Include="src\graphics\FrameMemory.hpp" />
+    <ClInclude Include="src\graphics\VertexMemory.hpp" />
     <ClInclude Include="src\graphics\Light.h" />
     <ClInclude Include="src\graphics\Material.h" />
     <ClInclude Include="src\graphics\Mesh.h" />
     <ClInclude Include="src\graphics\Model.h" />
     <ClInclude Include="src\graphics\models\Box.hpp" />
     <ClInclude Include="src\graphics\models\Cube.hpp" />
+    <ClInclude Include="src\graphics\models\Plane.hpp" />
     <ClInclude Include="src\graphics\models\Lamp.hpp" />
     <ClInclude Include="src\graphics\models\Sphere.hpp" />
     <ClInclude Include="src\graphics\Text.h" />

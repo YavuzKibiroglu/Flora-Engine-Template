@@ -10,7 +10,7 @@
 #include <string>
 #include <map>
 
-#include "GLMemory.hpp"
+#include "VertexMemory.hpp"
 #include "Shader.hpp"
 
 typedef struct Character {

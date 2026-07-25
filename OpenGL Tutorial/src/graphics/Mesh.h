@@ -10,7 +10,7 @@
 #include "Shader.hpp"
 #include "Texture.h"
 
-#include "GLMemory.hpp"
+#include "VertexMemory.hpp"
 
 #include "models/Box.hpp"
 
@@ -43,7 +43,7 @@ public:
 	Mesh(BoundingRegion br, std::vector<Texture> textures);
 	Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec);
 
-	void loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices);
+	void loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices,bool pad = false);
 
 	void render(Shader shader, unsigned int noInstances);
 

@@ -117,6 +117,11 @@
     <None Include="Assets\skybox\skybox.fs" />
     <None Include="Assets\skybox\skybox.vs" />
     <None Include="Assets\skybox\sky.fs" />
+    <None Include="Assets\outline.fs" />
+    <None Include="Assets\outline.vs" />
+    <None Include="Assets\buffer.fs" />
+    <None Include="Assets\buffer.vs" />
+    <None Include="Assets\depth.fs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -173,7 +178,7 @@
     <ClInclude Include="src\algorithms\Bounds.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\GLMemory.hpp">
+    <ClInclude Include="src\graphics\VertexMemory.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
     <ClInclude Include="src\algorithms\States.hpp">
@@ -195,6 +200,12 @@
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\Cubemap.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\Plane.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\FrameMemory.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
   </ItemGroup>

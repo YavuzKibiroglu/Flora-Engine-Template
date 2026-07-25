@@ -31,6 +31,8 @@ Scene::Scene(int glfwVersionMajor, int glfwVersionMinor, const char* title, unsi
 	Scene::scrWidth = scrWidth;
 	Scene::scrHeight = scrHeight;
 
+	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
 	setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
 }
 
@@ -82,9 +84,16 @@ bool Scene::init()
 	rendering params
 	*/
 
+	//depth testing
 	glEnable(GL_DEPTH_TEST);
+
+	//Text Rendering
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	// stencil testing
+	glEnable(GL_STENCIL_TEST);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
@@ -116,6 +125,7 @@ bool Scene::init()
 
 	variableLog["useBlinn"] = true;
 	variableLog["useGamma"] = true;
+	variableLog["dispOutline"] = false;
 
 	return true;
 
@@ -188,13 +198,18 @@ void Scene::processInput(float dt)
 			variableLog["useGamma"] = !variableLog["useGamma"].val<bool>();
 			std::cout << variableLog["useGamma"].val<bool>() << std::endl;
 		}
+
+		if (Keyboard::keyWentDown(GLFW_KEY_O))
+		{
+			variableLog["dispOutline"] = !variableLog["dispOutline"].val<bool>();
+		}
 	}
 }
 
 void Scene::update()
 {
 	glClearColor(bg[0], bg[1], bg[2], bg[3]);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	defaultFBO.clear();
 }
 
 void Scene::newFrame(Box &box)
@@ -254,6 +269,7 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 
 void Scene::renderInstances(std::string modelId, Shader shader, float dt)
 {
+	shader.use();
 	models[modelId]->render(shader, dt, this);
 }
 

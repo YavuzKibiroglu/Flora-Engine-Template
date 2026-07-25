@@ -7,6 +7,7 @@
 #include "graphics/Shader.hpp"
 #include "graphics/Model.h"
 #include "graphics/Text.h"
+#include "graphics/FrameMemory.hpp"
 
 #include "io/Camera.h"
 #include "io/Keyboard.h"
@@ -39,6 +40,9 @@ public:
 
 	FT_Library ft;
 	trie::Trie<TextRenderer> fonts;
+
+	FramebufferObject defaultFBO;
+
 
 	//callbacks
 	static void frameBufferSizeCallBack(GLFWwindow* window, int width, int height);

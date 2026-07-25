@@ -5,7 +5,7 @@
 
 #include <vector>
 
-#include "GLMemory.hpp"
+#include "VertexMemory.hpp"
 #include "../Scene.h"
 
 

@@ -122,8 +122,16 @@ void main(){
 		result.rgb = pow(result.rgb,vec3(1.0f / gamma));
 	}
 
-	FragColor = result;
+	float near = 0.1f;
+	float far = 100.0f;
+	float z = gl_FragCoord.z * 2.0f - 1.0f;
+	float linearDepth = (2.0f * near * far) / (z * (far - near) - (far + near));
+	float factor = (near + linearDepth) / (near - far);
 
+	result.rgb *= 1 - factor;
+
+
+	FragColor = result;
 }
 
 

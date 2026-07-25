@@ -2,7 +2,7 @@
 #define BOX_HPP
 
 
-#include "../GLMemory.hpp"
+#include "../VertexMemory.hpp"
 
 #include "../Shader.hpp"
 

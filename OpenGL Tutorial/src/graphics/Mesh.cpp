@@ -36,7 +36,7 @@ Mesh::Mesh(BoundingRegion br, std::vector<Texture> textures) : br(br), textures(
 
 Mesh::Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec) : br(br),diffuse(diff),specular(spec),noTex(true) {}
 
-void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices)
+void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices, bool pad)
 {
 	this->vertices = vertices;
 	this->indices = indices;
@@ -52,7 +52,14 @@ void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indi
 	VAO["VBO"] = BufferObject(GL_ARRAY_BUFFER);
 	VAO["VBO"].generate();
 	VAO["VBO"].bind();
-	VAO["VBO"].setData<Vertex>(this->vertices.size(), &this->vertices[0], GL_STATIC_DRAW);
+
+	unsigned int size = this->vertices.size();
+	if (pad && size)
+	{
+		size++;
+	}
+
+	VAO["VBO"].setData<Vertex>(size, &this->vertices[0], GL_STATIC_DRAW);
 
 	VAO["VBO"].bind();
 
@@ -94,6 +101,9 @@ void Mesh::render(Shader shader, unsigned int noInstances)
 			case aiTextureType_SPECULAR:
 				name = "specular" + std::to_string(specularIdx++);
 				break;
+			case aiTextureType_NONE:
+				name = textures[i].name;
+				break;
 			}
 
 
@@ -129,7 +139,7 @@ void Mesh::setup()
 	VAO["VBO"].setData<Vertex>(vertices.size(), &vertices[0], GL_STATIC_DRAW);
 
 	//positions
-	VAO["VBO"].setAttPointer<GLfloat>(0, 3, GL_FLOAT, 8, 0);
+	VAO["VBO"].setAttPointer<GLfloat>(0, 3, GL_FLOAT, 8, 0); 
 	//normal
 	VAO["VBO"].setAttPointer<GLfloat>(1, 3, GL_FLOAT, 8, 3);
 	//texture coord
@@ -143,4 +153,8 @@ void Mesh::setup()
 void Mesh::cleanup()
 {
 	VAO.cleanup();
+
+	for (Texture t : textures) {
+		t.cleanup();
+	}
 }
