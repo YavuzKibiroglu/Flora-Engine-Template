@@ -160,21 +160,23 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\Downloads\sphere\scene.bin" />
-    <None Include="Assets\depth.fs" />
-    <None Include="Assets\buffer.fs" />
-    <None Include="Assets\buffer.vs" />
-    <None Include="Assets\outline.vs" />
-    <None Include="Assets\outline.fs" />
-    <None Include="Assets\instanced\box.fs" />
-    <None Include="Assets\instanced\box.vs" />
-    <None Include="Assets\instanced\instanced.vs" />
-    <None Include="Assets\lamp.fs" />
-    <None Include="Assets\fragment.fs" />
-    <None Include="Assets\skybox\sky.fs" />
-    <None Include="Assets\skybox\skybox.fs" />
-    <None Include="Assets\skybox\skybox.vs" />
-    <None Include="Assets\text.vs" />
-    <None Include="Assets\vertex.vs" />
+    <None Include="Assets\Shaders\depth.fs" />
+    <None Include="Assets\Shaders\buffer.fs" />
+    <None Include="Assets\Shaders\buffer.vs" />
+    <None Include="Assets\Shaders\outline.vs" />
+    <None Include="Assets\Shaders\outline.fs" />
+    <None Include="Assets\Shaders\instanced\box.fs" />
+    <None Include="Assets\Shaders\instanced\box.vs" />
+    <None Include="Assets\Shaders\instanced\instanced.vs" />
+    <None Include="Assets\Shaders\lamp.fs" />
+    <None Include="Assets\Shaders\fragment.fs" />
+    <None Include="Assets\Shaders\Shadows\shadow.fs" />
+    <None Include="Assets\Shaders\Shadows\directionalshadow.vs" />
+    <None Include="Assets\Shaders\skybox\sky.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.vs" />
+    <None Include="Assets\Shaders\text.vs" />
+    <None Include="Assets\Shaders\vertex.vs" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="freetype.dll" />
     <None Include="glfw3.dll" />
@@ -265,7 +267,7 @@
     <Font Include="resources\fonts\comicz.ttf" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Assets\text.fs">
+    <None Include="Assets\Shaders\text.fs">
       <FileType>Document</FileType>
     </None>
   </ItemGroup>

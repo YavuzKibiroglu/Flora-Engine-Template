@@ -32,6 +32,8 @@ Scene scene;
 void processInput(double dt);
 void launchItem();
 
+void renderScene(Shader shader);
+
 
 unsigned int SCR_WIDTH = 800;
 unsigned int SCR_HEIGHT = 600;
@@ -44,6 +46,7 @@ float lastFrame = 0.0f;
 
 
 Sphere sphere(50);
+Cube cube(10);
 
 
 float mixValue = 0.2f;
@@ -69,14 +72,15 @@ int main()
 #pragma endregion
 
 	//shaders
-	//Shader shader("Assets/vertex.vs", "Assets/fragment.fs");
-	Shader lampShader("Assets/instanced/instanced.vs", "Assets/lamp.fs");
-	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
-	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
-	Shader textShader("Assets/text.vs", "assets/text.fs");
-	Shader outlineShader("Assets/outline.vs", "Assets/outline.fs");
-	Shader bufferShader("Assets/buffer.vs", "Assets/buffer.fs");
-	//Shader skyboxShader("Assets/skybox/skybox.vs", "Assets/skybox/sky.fs");
+	//Shader shader("Assets/Shaders/vertex.vs", "Assets/Shaders/fragment.fs");
+	Shader lampShader("Assets/Shaders/instanced/instanced.vs", "Assets/Shaders/lamp.fs");
+	Shader shader("Assets/Shaders/instanced/instanced.vs", "Assets/Shaders/fragment.fs");
+	Shader boxShader("Assets/Shaders/instanced/box.vs", "Assets/Shaders/instanced/box.fs"); 
+	Shader textShader("Assets/Shaders/text.vs", "Assets/Shaders/text.fs");
+	Shader outlineShader("Assets/Shaders/outline.vs", "Assets/Shaders/outline.fs");
+	Shader bufferShader("Assets/Shaders/buffer.vs", "Assets/Shaders/buffer.fs");
+	Shader dirLightShader("Assets/Shaders/Shadows/directionalshadow.vs", "Assets/Shaders/Shadows/shadow.fs");
+	//Shader skyboxShader("Assets/Shaders/skybox/skybox.vs", "Assets/Shaders/skybox/sky.fs");
 	//skyboxShader.use();
 	//skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
 	//skyboxShader.set3Float("max", 0.945f, 1.00f, 0.682f);
@@ -88,43 +92,28 @@ int main()
 	//skybox.loadTextures("resources/skybox");
 
 	//models
-	Lamp lamp(4);
-	scene.registerModel(&lamp);
+	//Lamp lamp(4);
+	//&scene.registerModel(&lamp);
 
 	scene.registerModel(&sphere);
 
 	Box box;
 	box.init();
 
-	Cube cube(10);
+
 	scene.registerModel(&cube);
 
 
 #pragma region frame buffer object
-	const GLuint BUFFER_WIDTH = 800, BUFFER_HEIGHT = 600;
-	
-	FramebufferObject fbo(BUFFER_WIDTH, BUFFER_HEIGHT, GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
-	fbo.generate();
-	fbo.bind();
-	
-	Texture bufferTex("bufferTex");
-	bufferTex.bind();
-	bufferTex.allocate(GL_RGBA, BUFFER_WIDTH, BUFFER_HEIGHT, GL_UNSIGNED_BYTE);
-	Texture::setParams();
 
-
-	fbo.attachTexture(GL_COLOR_ATTACHMENT0, bufferTex);
-	fbo.allocateAndAttachRBO(GL_DEPTH_STENCIL_ATTACHMENT, GL_DEPTH24_STENCIL8);
-	
-	GLenum fboStatus = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-	if (fboStatus != GL_FRAMEBUFFER_COMPLETE) {
-		std::cout << "FBO incomplete: " << fboStatus << std::endl;
-	}
-
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	DirLight dirLight(glm::vec3(-0.2f, -0.9f, -0.2f),
+		glm::vec4(0.1f, 0.1f, 0.1f, 1.0f),
+		glm::vec4(0.6f, 0.6f, 0.6f, 1.0f),
+		glm::vec4(0.7f, 0.7f, 0.7f, 1.0f),
+		BoundingRegion(glm::vec3(-20.0f, -20.0f, 0.5f), glm::vec3(20.0f, 20.0f, 20.0f)));
 
 	Plane map;
-	map.init(bufferTex);
+	map.init(dirLight.shadowFBO.textures[0]);
 	scene.registerModel(&map);
 
 	scene.loadModels();
@@ -134,12 +123,11 @@ int main()
 #pragma endregion
 
 	// LIGHTS
-	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
-		glm::vec4(0.4f,0.4f,0.4f,1.0f), glm::vec4(0.5f,0.5f,0.5f,1.0f) };
+
 	scene.dirLight = &dirLight;
 
 
-	glm::vec3 pointLightPositions[] = {
+	/*glm::vec3 pointLightPositions[] = {
 		glm::vec3(0.7f,  0.2f,  2.0f),
 		glm::vec3(2.3f, -3.3f, -4.0f),
 		glm::vec3(-4.0f,  2.0f, -12.0f),
@@ -178,7 +166,7 @@ int main()
 
 	scene.spotLights.push_back(&spotLight);
 	scene.activeSpotLights = 1;
-	State::activateIndex(&scene.activeSpotLights, 0);
+	State::activateIndex(&scene.activeSpotLights, 0);*/
 
 	scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
 	glm::vec3 cubePositions[] = {
@@ -220,22 +208,11 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
-		/*
-		 Render scene to the custom frame buffer
-		*/
-
-		fbo.activate();
 
 		// Render New Color
 		scene.update();
 
-		//skyboxShader.use();
-		//skyboxShader.setFloat("time", scene.variableLog["time"].val<float>());
-		//skybox.render(skyboxShader, &scene);
 
-
-		scene.renderShader(lampShader, false);
-		scene.renderInstances(lamp.id, lampShader, deltaTime);
 
 		std::stack<unsigned int> removeObjects;
 		for (int i = 0; i < sphere.currentNoInstances;i++) {
@@ -249,35 +226,16 @@ int main()
 			glStencilMask(0x00);
 		}
 
+		//scene.renderShader(shader);
+
+		dirLight.shadowFBO.activate();
+		scene.renderDirLightShader(dirLightShader);
+		renderScene(dirLightShader);
+
+		scene.defaultFBO.activate();
 		scene.renderShader(shader);
-		if (sphere.currentNoInstances > 0)
-		{
-			scene.renderInstances(sphere.id, shader, deltaTime);
-
-		}
-
-		if (scene.variableLog["dispOutline"].val<bool>())
-		{
-			glStencilFunc(GL_ALWAYS, 1, 0XFF);
-			glStencilMask(0xFF); // write to buffer
-			scene.renderInstances(cube.id, shader, deltaTime);
-
-			glStencilFunc(GL_NOTEQUAL, 1, 0xFF); //render fragments if diffirent than what is stored
-			glStencilMask(0x00); // disable writing
-			glDisable(GL_DEPTH_TEST);
-
-			scene.renderShader(outlineShader, false);
-			scene.renderInstances(cube.id, outlineShader, deltaTime);
-
-			//reset stencil buffer
-			glStencilFunc(GL_ALWAYS, 1, 0xFF); //Every  fragment  is written to buffer
-			glStencilMask(0xFF); // write always
-			glEnable(GL_DEPTH_TEST);
-
-		}
-		else {
-			scene.renderInstances(cube.id, shader, deltaTime);
-		}
+		renderScene(shader);
+		
 
 		//scene.renderShader(boxShader,false);
 		//box.render(boxShader);
@@ -291,23 +249,25 @@ int main()
 		//scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
 
 
-		scene.defaultFBO.activate();
-
-		glDisable(GL_DEPTH_TEST);
-
-		scene.renderShader(bufferShader, false);
-		scene.renderInstances(map.id, bufferShader, deltaTime);
-
-		glEnable(GL_DEPTH_TEST);
+		//scene.defaultFBO.activate();
 
 		scene.newFrame(box);
 		scene.clearDeadInstances();
 	}
 	
 	//skybox.cleanup();
-	fbo.cleanup();
 	scene.cleanup();
 	return 0;
+}
+
+void renderScene(Shader shader)
+{
+	if (sphere.currentNoInstances > 0)
+	{
+		scene.renderInstances(sphere.id, shader, deltaTime);
+
+	}
+	scene.renderInstances(cube.id, shader, deltaTime);
 }
 
 void launchItem() {
@@ -317,6 +277,7 @@ void launchItem() {
 		rb->applyAcceleration(Environment::gravitationalAcceleration);
 	}
 }
+
 
 void processInput(double dt)
 {

@@ -81,13 +81,13 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
-    <None Include="Assets\fragment.fs">
+    <None Include="Assets\Shaders\fragment.fs">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Assets\vertex.vs">
+    <None Include="Assets\Shaders\vertex.vs">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Assets\lamp.fs" />
+    <None Include="Assets\Shaders\lamp.fs" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="x64\Debug\vc143.pdb" />
     <None Include="x64\Debug\OpenGL Tutorial.exe.recipe" />
@@ -108,20 +108,22 @@
       <Filter>Kaynak Dosyaları</Filter>
     </None>
     <None Include="resources\models\sphere\scene.gltf" />
-    <None Include="Assets\instanced\instanced.vs" />
-    <None Include="Assets\instanced\box.fs" />
-    <None Include="Assets\instanced\box.vs" />
+    <None Include="Assets\Shaders\instanced\instanced.vs" />
+    <None Include="Assets\Shaders\instanced\box.fs" />
+    <None Include="Assets\Shaders\instanced\box.vs" />
     <None Include="freetype.dll" />
-    <None Include="Assets\text.vs" />
-    <None Include="Assets\text.fs" />
-    <None Include="Assets\skybox\skybox.fs" />
-    <None Include="Assets\skybox\skybox.vs" />
-    <None Include="Assets\skybox\sky.fs" />
-    <None Include="Assets\outline.fs" />
-    <None Include="Assets\outline.vs" />
-    <None Include="Assets\buffer.fs" />
-    <None Include="Assets\buffer.vs" />
-    <None Include="Assets\depth.fs" />
+    <None Include="Assets\Shaders\text.vs" />
+    <None Include="Assets\Shaders\text.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.vs" />
+    <None Include="Assets\Shaders\skybox\sky.fs" />
+    <None Include="Assets\Shaders\outline.fs" />
+    <None Include="Assets\Shaders\outline.vs" />
+    <None Include="Assets\Shaders\buffer.fs" />
+    <None Include="Assets\Shaders\buffer.vs" />
+    <None Include="Assets\Shaders\depth.fs" />
+    <None Include="Assets\Shaders\Shadows\shadow.fs" />
+    <None Include="Assets\Shaders\Shadows\directionalshadow.vs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">

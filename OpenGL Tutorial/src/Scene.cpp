@@ -234,6 +234,11 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 
 	if (applyLighting)
 	{
+		unsigned int textureIdx = 31;
+
+		//dir light
+		dirLight->render(shader, textureIdx--);
+
 		unsigned int noLights = pointLights.size();
 		unsigned int noActiveLights = 0;
 
@@ -257,14 +262,18 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 		}
 		shader.setInt("noSpotLights", noActiveLights);
 
-		//dir light
-		dirLight->render(shader);
 
 		shader.setBool("useBlinn", variableLog["useBlinn"].val<bool>());
 		shader.setBool("useGamma", variableLog["useGamma"].val<bool>());
 
 
 	}
+}
+
+void Scene::renderDirLightShader(Shader shader)
+{
+	shader.use();
+	shader.SetMat4("lightSpaceMatrix", dirLight->lightSpaceMatrix);
 }
 
 void Scene::renderInstances(std::string modelId, Shader shader, float dt)

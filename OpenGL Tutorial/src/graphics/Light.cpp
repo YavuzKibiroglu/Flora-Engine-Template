@@ -1,5 +1,6 @@
 #include "Light.h"
 
+#pragma region PointLight
 void PointLight::render(int idx,Shader shader) {
 	std::string name = "pointLights[" + std::to_string(idx) + "]";
 
@@ -13,8 +14,23 @@ void PointLight::render(int idx,Shader shader) {
 	shader.set4Float(name + ".diffuse", diffuse);
 	shader.set4Float(name + ".specular", specular);
 }
+#pragma endregion
 
-void DirLight::render(Shader shader) {
+#pragma region DirLight
+
+DirLight::DirLight(glm::vec3 direction, glm::vec4 ambient, glm::vec4 diffuse, glm::vec4 specular, BoundingRegion br)
+	: direction(direction), ambient(ambient), diffuse(diffuse), specular(specular), br(br), shadowFBO(2048,2048,GL_DEPTH_BUFFER_BIT)
+{
+	shadowFBO.generate();
+
+	shadowFBO.bind();
+	shadowFBO.disableColorBuffer();
+	shadowFBO.allocateAndAttachTexture(GL_DEPTH_ATTACHMENT, GL_DEPTH_COMPONENT, GL_FLOAT);
+
+	updateMatrices();
+}
+
+void DirLight::render(Shader shader,unsigned int textureIdx) {
 	std::string name = "dirLight";
 
 	shader.set3Float(name + ".direction", direction);
@@ -22,8 +38,29 @@ void DirLight::render(Shader shader) {
 	shader.set4Float(name + ".ambient", ambient);
 	shader.set4Float(name + ".diffuse", diffuse);
 	shader.set4Float(name + ".specular", specular);
+
+	glActiveTexture(GL_TEXTURE0 + textureIdx);
+	shadowFBO.textures[0].bind();
+	shader.setInt("dirLight.depthBuffer", textureIdx);
+
+	shader.SetMat4("dirLight.lightSpaceMatrix", lightSpaceMatrix);
+
 }
 
+void DirLight::updateMatrices()
+{
+	glm::mat4 proj = glm::ortho(br.min.x, br.max.x, br.min.y, br.max.y, br.min.z, br.max.z);
+
+	glm::vec3 pos = -2.0f * direction;
+
+	glm::mat4 lightView = glm::lookAt(pos, glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+
+	lightSpaceMatrix = proj * lightView;
+}
+
+#pragma endregion
+
+#pragma region SpotLight
 void SpotLight::render(int idx,Shader shader) {
 	std::string name = "spotLights[" + std::to_string(idx) + "]";
 
@@ -41,3 +78,4 @@ void SpotLight::render(int idx,Shader shader) {
 	shader.set4Float(name + ".diffuse", diffuse);
 	shader.set4Float(name + ".specular", specular);
 }
+#pragma endregion

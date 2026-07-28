@@ -4,6 +4,9 @@
 #include <glm/glm.hpp>
 #include "Shader.hpp"
 
+#include "../algorithms/Bounds.h"
+#include "FrameMemory.hpp"
+
 struct PointLight {
 	glm::vec3 position;
 
@@ -26,7 +29,21 @@ struct DirLight {
 	glm::vec4 diffuse;
 	glm::vec4 specular;
 
-	void render(Shader shader);
+
+	// for calculation of shadows	
+	BoundingRegion br;
+
+	//(projection * view)
+	glm::mat4 lightSpaceMatrix;
+
+	// FOR Shadow
+	FramebufferObject shadowFBO;
+
+	DirLight(glm::vec3 direction, glm::vec4 ambient, glm::vec4 diffuse, glm::vec4 specular, BoundingRegion br);
+
+	void render(Shader shader,unsigned int textureIdx);
+
+	void updateMatrices();
 };
 
 struct SpotLight {
