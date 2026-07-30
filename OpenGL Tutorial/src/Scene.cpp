@@ -256,7 +256,7 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 		noActiveLights = 0;
 		for (unsigned int i = 0; i < noLights;i++) {
 			if (State::isIndexActive(&activeSpotLights, i)) {
-				spotLights[i]->render(noActiveLights, shader);
+				spotLights[i]->render(shader,noActiveLights,textureIdx--);
 				noActiveLights++;
 			}
 		}
@@ -274,6 +274,12 @@ void Scene::renderDirLightShader(Shader shader)
 {
 	shader.use();
 	shader.SetMat4("lightSpaceMatrix", dirLight->lightSpaceMatrix);
+}
+
+void Scene::renderSpotLightShader(Shader shader, unsigned int idx)
+{
+	shader.use();
+	shader.SetMat4("lightSpaceMatrix", spotLights[idx]->lightSpaceMatrix);
 }
 
 void Scene::renderInstances(std::string modelId, Shader shader, float dt)

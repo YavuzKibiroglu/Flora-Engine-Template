@@ -171,7 +171,7 @@
     <None Include="Assets\Shaders\lamp.fs" />
     <None Include="Assets\Shaders\fragment.fs" />
     <None Include="Assets\Shaders\Shadows\shadow.fs" />
-    <None Include="Assets\Shaders\Shadows\directionalshadow.vs" />
+    <None Include="Assets\Shaders\Shadows\shadow.vs" />
     <None Include="Assets\Shaders\skybox\sky.fs" />
     <None Include="Assets\Shaders\skybox\skybox.fs" />
     <None Include="Assets\Shaders\skybox\skybox.vs" />

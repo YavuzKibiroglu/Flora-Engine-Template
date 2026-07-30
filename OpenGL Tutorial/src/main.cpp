@@ -79,7 +79,7 @@ int main()
 	Shader textShader("Assets/Shaders/text.vs", "Assets/Shaders/text.fs");
 	Shader outlineShader("Assets/Shaders/outline.vs", "Assets/Shaders/outline.fs");
 	Shader bufferShader("Assets/Shaders/buffer.vs", "Assets/Shaders/buffer.fs");
-	Shader dirLightShader("Assets/Shaders/Shadows/directionalshadow.vs", "Assets/Shaders/Shadows/shadow.fs");
+	Shader ShadowShader("Assets/Shaders/Shadows/shadow.vs", "Assets/Shaders/Shadows/shadow.fs");
 	//Shader skyboxShader("Assets/Shaders/skybox/skybox.vs", "Assets/Shaders/skybox/sky.fs");
 	//skyboxShader.use();
 	//skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
@@ -104,25 +104,19 @@ int main()
 	scene.registerModel(&cube);
 
 
-#pragma region frame buffer object
+
+	scene.loadModels();
+
+	scene.defaultFBO.bind();
+
+
+	// LIGHTS
 
 	DirLight dirLight(glm::vec3(-0.2f, -0.9f, -0.2f),
 		glm::vec4(0.1f, 0.1f, 0.1f, 1.0f),
 		glm::vec4(0.6f, 0.6f, 0.6f, 1.0f),
 		glm::vec4(0.7f, 0.7f, 0.7f, 1.0f),
 		BoundingRegion(glm::vec3(-20.0f, -20.0f, 0.5f), glm::vec3(20.0f, 20.0f, 20.0f)));
-
-	Plane map;
-	map.init(dirLight.shadowFBO.textures[0]);
-	scene.registerModel(&map);
-
-	scene.loadModels();
-
-	scene.defaultFBO.bind();
-
-#pragma endregion
-
-	// LIGHTS
 
 	scene.dirLight = &dirLight;
 
@@ -154,19 +148,17 @@ int main()
 		scene.pointLights.push_back(&pointLights[i]);
 		State::activateIndex(&scene.activePointLights, i);
 	}
+	*/
 
-
-
-	SpotLight spotLight = {
-		cam.cameraPos, cam.cameraFront,
+	SpotLight spotLight(//glm::vec3(0.0f, 10.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f),
+		cam.cameraPos,cam.cameraFront,cam.cameraUp,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
-		1.0f, 0.14f, 0.032f,
-		glm::vec4(0.0f,0.0f,0.0f,1.0f), glm::vec4(1.0f), glm::vec4(1.0f)
-	};
+		1.0f, 0.0014f, 0.000007f,
+		glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), glm::vec4(1.0f), glm::vec4(1.0f),
+		0.1f, 100.0f);
 
 	scene.spotLights.push_back(&spotLight);
 	scene.activeSpotLights = 1;
-	State::activateIndex(&scene.activeSpotLights, 0);*/
 
 	scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
 	glm::vec3 cubePositions[] = {
@@ -177,14 +169,12 @@ int main()
 		{ 2.8f, 1.9f, -6.2f },
 		{ 3.5f, 6.3f, -1.0f },
 		{ -3.4f, 10.9f, -5.5f },
-		{ 10.0f, -2.0f, 13.2f },
-		{ 2.1f, 7.9f, -8.3f },
+		{ 0.0f, 11.0f, 0.0f },
+		{ 0.0f, 5.0f, 0.0f },
 	};
 	for (unsigned int i = 0; i < 9; i++) {
 		scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
 	}
-
-	scene.generateInstance(map.id, glm::vec3(2.0f, 2.0f, 0.0f), 0.0f, glm::vec3(0.0f));
 
 
 	scene.initInstances();
@@ -229,8 +219,16 @@ int main()
 		//scene.renderShader(shader);
 
 		dirLight.shadowFBO.activate();
-		scene.renderDirLightShader(dirLightShader);
-		renderScene(dirLightShader);
+		scene.renderDirLightShader(ShadowShader);
+		renderScene(ShadowShader);
+
+		for (unsigned int i = 0, len = scene.spotLights.size(); i < len; i++) {
+			if (State::isIndexActive(&scene.activeSpotLights, i)) {
+				scene.spotLights[i]->shadowFBO.activate();
+				scene.renderSpotLightShader(ShadowShader,i);
+				renderScene(ShadowShader);
+			}
+		}
 
 		scene.defaultFBO.activate();
 		scene.renderShader(shader);
@@ -286,6 +284,8 @@ void processInput(double dt)
 	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
 		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
 		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+		scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
+		scene.spotLights[0]->updateMatrices();
 	}
 
 	if (Keyboard::key(GLFW_KEY_ESCAPE))

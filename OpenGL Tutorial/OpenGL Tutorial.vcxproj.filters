@@ -123,7 +123,7 @@
     <None Include="Assets\Shaders\buffer.vs" />
     <None Include="Assets\Shaders\depth.fs" />
     <None Include="Assets\Shaders\Shadows\shadow.fs" />
-    <None Include="Assets\Shaders\Shadows\directionalshadow.vs" />
+    <None Include="Assets\Shaders\Shadows\shadow.vs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">

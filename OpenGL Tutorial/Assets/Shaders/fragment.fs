@@ -54,6 +54,12 @@ struct SpotLight{
 	vec4 ambient;
 	vec4 diffuse;
 	vec4 specular;
+
+	float nearPlane;
+	float farPlane;
+
+	sampler2D depthBuffer;
+	mat4 lightSpaceMatrix;
 };
 uniform SpotLight spotLights[MAX_SPOT_LIGHTS];
 uniform int noSpotLights;
@@ -246,6 +252,45 @@ vec4 calcPointLight(int idx,vec3 norm,vec3 viewDir,vec4 diffMap, vec4 specMap)
 	return vec4(ambient + diffuse + specular) * attenuation;
 }
 
+float calcSpotLightShadow(int idx, vec3 norm, vec3 lightDir){
+	vec4 fragPosLightSpace = spotLights[idx].lightSpaceMatrix * vec4(FragPos,1.0);
+
+	vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
+
+	projCoords = projCoords * 0.5 + 0.5;
+
+	if(projCoords.z > 1.0){
+		return 0.0f;
+	}
+
+	float closestDepth = texture(spotLights[idx].depthBuffer, projCoords.xy).r;
+
+	float z = closestDepth * 2.0 - 1.0;
+	closestDepth = (2.0 * spotLights[idx].nearPlane * spotLights[idx].farPlane) / (spotLights[idx].farPlane + spotLights[idx].nearPlane - z * (spotLights[idx].farPlane - spotLights[idx].nearPlane));
+	closestDepth /= spotLights[idx].farPlane;
+
+	float currentDepth = projCoords.z;
+
+	float maxBias = 0.05f;
+	float minBias = 0.005f;
+	float bias = max(maxBias * (1.0 - dot(norm,lightDir)),minBias);
+
+
+	float shadowSum = 0.0;
+	vec2 texelSize = 1.0 / textureSize(spotLights[idx].depthBuffer,0);
+	for(int y = -1; y <= 1; y++)
+	{
+		for(int x = -1; x <= 1; x++)
+		{
+			float pcfDepth = texture(spotLights[idx].depthBuffer,projCoords.xy + vec2(x,y) * texelSize).r;
+			shadowSum += currentDepth - bias > pcfDepth ? 1.0f : 0.0f;
+		}
+	}
+
+	return shadowSum / 9.0f;
+}
+
+
 vec4 calcSpotLight(int idx,vec3 norm, vec3 viewDir, vec4 diffMap, vec4 specMap)
 {
 	vec3 lightDir = normalize(spotLights[idx].position - FragPos);
@@ -289,7 +334,13 @@ vec4 calcSpotLight(int idx,vec3 norm, vec3 viewDir, vec4 diffMap, vec4 specMap)
 		float dist = length(spotLights[idx].position - FragPos);
 		float attenuation = 1.0f / (spotLights[idx].k0 + spotLights[idx].k1 * dist + spotLights[idx].k2 * (dist * dist));
 
-		return vec4(ambient + diffuse + specular) * attenuation;
+		ambient *= attenuation;
+		diffuse *= attenuation;
+		specular *= attenuation;
+
+		float shadow = calcSpotLightShadow(idx,norm,lightDir);
+
+		return vec4(ambient + (1.0 - shadow) * (diffuse + specular));
 	}
 
 	else
