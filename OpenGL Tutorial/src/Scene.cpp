@@ -228,6 +228,10 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 {
 	shader.use();
 
+	for (int i = 0; i < 20; i++) {
+		shader.setInt("pointLights[" + std::to_string(i) + "].depthBuffer", 10);
+	}
+
 	shader.SetMat4("view", view);
 	shader.SetMat4("projection", projection);
 	shader.set3Float("viewPos", cameraPos);
@@ -245,7 +249,7 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 		//point Light
 		for (unsigned int i = 0; i < noLights; i++) {
 			if (State::isIndexActive<unsigned int>(&activePointLights, i)) { // is bitwise really performant way to do it?
-				pointLights[i]->render(noActiveLights,shader); //check lamb is active, if it is render it
+				pointLights[i]->render(shader,noActiveLights,textureIdx--); //check lamb is active, if it is render it
 				noActiveLights++;
 			}
 		}
@@ -276,10 +280,28 @@ void Scene::renderDirLightShader(Shader shader)
 	shader.SetMat4("lightSpaceMatrix", dirLight->lightSpaceMatrix);
 }
 
+void Scene::renderPointLightShader(Shader shader, unsigned int idx)
+{
+	shader.use();
+
+	for (unsigned int i = 0; i < 6; i++) {
+		shader.SetMat4("lightSpaceMatrices[" + std::to_string(i) + "]", pointLights[idx]->lightSpaceMatrices[i]);
+	}
+
+	shader.set3Float("lightPos", pointLights[idx]->position);
+
+	shader.setFloat("farPlane", pointLights[idx]->farPlane);
+}
+
 void Scene::renderSpotLightShader(Shader shader, unsigned int idx)
 {
 	shader.use();
 	shader.SetMat4("lightSpaceMatrix", spotLights[idx]->lightSpaceMatrix);
+
+	shader.set3Float("lightPos", spotLights[idx]->position);
+
+	shader.setFloat("farPlane", spotLights[idx]->farPlane);
+
 }
 
 void Scene::renderInstances(std::string modelId, Shader shader, float dt)

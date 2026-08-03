@@ -47,6 +47,7 @@ float lastFrame = 0.0f;
 
 Sphere sphere(50);
 Cube cube(10);
+Lamp lamp(4);
 
 
 float mixValue = 0.2f;
@@ -73,13 +74,12 @@ int main()
 
 	//shaders
 	//Shader shader("Assets/Shaders/vertex.vs", "Assets/Shaders/fragment.fs");
-	Shader lampShader("Assets/Shaders/instanced/instanced.vs", "Assets/Shaders/lamp.fs");
 	Shader shader("Assets/Shaders/instanced/instanced.vs", "Assets/Shaders/fragment.fs");
 	Shader boxShader("Assets/Shaders/instanced/box.vs", "Assets/Shaders/instanced/box.fs"); 
-	Shader textShader("Assets/Shaders/text.vs", "Assets/Shaders/text.fs");
-	Shader outlineShader("Assets/Shaders/outline.vs", "Assets/Shaders/outline.fs");
-	Shader bufferShader("Assets/Shaders/buffer.vs", "Assets/Shaders/buffer.fs");
-	Shader ShadowShader("Assets/Shaders/Shadows/shadow.vs", "Assets/Shaders/Shadows/shadow.fs");
+	Shader dirShadowShader("Assets/Shaders/Shadows/dirSpotShadow.vs", "Assets/Shaders/Shadows/dirShadow.fs");
+	Shader spotShadowShader("Assets/Shaders/Shadows/dirSpotShadow.vs", "Assets/Shaders/Shadows/pointSpotShadow.fs");
+	Shader pointShadowShader("Assets/Shaders/Shadows/pointShadow.vs", "Assets/Shaders/Shadows/pointSpotShadow.fs", "Assets/Shaders/Shadows/pointShadow.gs");
+
 	//Shader skyboxShader("Assets/Shaders/skybox/skybox.vs", "Assets/Shaders/skybox/sky.fs");
 	//skyboxShader.use();
 	//skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
@@ -91,9 +91,7 @@ int main()
 	//skybox.init();
 	//skybox.loadTextures("resources/skybox");
 
-	//models
-	//Lamp lamp(4);
-	//&scene.registerModel(&lamp);
+	scene.registerModel(&lamp);
 
 	scene.registerModel(&sphere);
 
@@ -121,8 +119,8 @@ int main()
 	scene.dirLight = &dirLight;
 
 
-	/*glm::vec3 pointLightPositions[] = {
-		glm::vec3(0.7f,  0.2f,  2.0f),
+	glm::vec3 pointLightPositions[] = {
+		glm::vec3(0.0f,  15.0f,  0.0f),
 		glm::vec3(2.3f, -3.3f, -4.0f),
 		glm::vec3(-4.0f,  2.0f, -12.0f),
 		glm::vec3(0.0f,  0.0f, -3.0f)
@@ -139,26 +137,27 @@ int main()
 	PointLight pointLights[4];
 
 	for (unsigned int i = 0;i < 4;i++) {
-		pointLights[i] = {
+		pointLights[i] = PointLight(
 			pointLightPositions[i],
 			k0,k1,k2,
-			ambient,diffuse,specular
-		};
+			ambient,diffuse,specular,
+			0.5f,50.0f
+		);
 		scene.generateInstance(lamp.id, glm::vec3(0.25f), 0.25f, pointLightPositions[i]);
 		scene.pointLights.push_back(&pointLights[i]);
 		State::activateIndex(&scene.activePointLights, i);
 	}
-	*/
+	
 
-	SpotLight spotLight(//glm::vec3(0.0f, 10.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f),
-		cam.cameraPos,cam.cameraFront,cam.cameraUp,
+	SpotLight spotLight(glm::vec3(0.0f, 10.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f),
+		//cam.cameraPos,cam.cameraFront,cam.cameraUp,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
 		1.0f, 0.0014f, 0.000007f,
 		glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), glm::vec4(1.0f), glm::vec4(1.0f),
 		0.1f, 100.0f);
 
 	scene.spotLights.push_back(&spotLight);
-	scene.activeSpotLights = 1;
+	//scene.activeSpotLights = 1;
 
 	scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
 	glm::vec3 cubePositions[] = {
@@ -219,14 +218,22 @@ int main()
 		//scene.renderShader(shader);
 
 		dirLight.shadowFBO.activate();
-		scene.renderDirLightShader(ShadowShader);
-		renderScene(ShadowShader);
+		scene.renderDirLightShader(dirShadowShader);
+		renderScene(dirShadowShader);
+
+		for (unsigned int i = 0, len = scene.pointLights.size(); i < len; i++) {
+			if (State::isIndexActive(&scene.activePointLights, i)) {
+				scene.pointLights[i]->shadowFBO.activate();
+				scene.renderPointLightShader(pointShadowShader, i);
+				renderScene(pointShadowShader);
+			}
+		}
 
 		for (unsigned int i = 0, len = scene.spotLights.size(); i < len; i++) {
 			if (State::isIndexActive(&scene.activeSpotLights, i)) {
 				scene.spotLights[i]->shadowFBO.activate();
-				scene.renderSpotLightShader(ShadowShader,i);
-				renderScene(ShadowShader);
+				scene.renderSpotLightShader(spotShadowShader,i);
+				renderScene(spotShadowShader);
 			}
 		}
 
@@ -266,6 +273,8 @@ void renderScene(Shader shader)
 
 	}
 	scene.renderInstances(cube.id, shader, deltaTime);
+
+	scene.renderInstances(lamp.id, shader, deltaTime);
 }
 
 void launchItem() {
@@ -282,10 +291,10 @@ void processInput(double dt)
 	scene.processInput(dt);
 
 	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
-		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
-		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
-		scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
-		scene.spotLights[0]->updateMatrices();
+		//scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
+		//scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+		//scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
+		//scene.spotLights[0]->updateMatrices();
 	}
 
 	if (Keyboard::key(GLFW_KEY_ESCAPE))

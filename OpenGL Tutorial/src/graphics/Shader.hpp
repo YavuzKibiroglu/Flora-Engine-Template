@@ -18,22 +18,25 @@ public:
     unsigned int ID;
 
 
-    Shader(const char* vertexPath, const char* fragmentPath)
+    Shader(const char* vertexPath, const char* fragmentPath, const char* geoShaderPath = nullptr)
     {
-        generate(vertexPath, fragmentPath);
+        generate(vertexPath, fragmentPath,geoShaderPath);
     }
 
-    void generate(const char* vertexPath, const char* fragmentPath)
+    void generate(const char* vertexPath, const char* fragmentPath, const char* geoShaderPath = nullptr)
     {
         // 1. retrieve the vertex/fragment source code from filePath
         std::string vertexCode;
         std::string fragmentCode;
+        std::string geometryCode;
         std::ifstream vShaderFile;
         std::ifstream fShaderFile;
+        std::ifstream geoShaderFile;
 
         // ensure ifstream objects can throw exceptions:
         vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
         fShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+        geoShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
         try
         {
             // open files
@@ -49,6 +52,7 @@ public:
             // convert stream into string
             vertexCode = vShaderStream.str();
             fragmentCode = fShaderStream.str();
+
         }
         catch (std::ifstream::failure& e)
         {
@@ -59,14 +63,30 @@ public:
 
 
         // 2. compile shaders
-        unsigned int vertex, fragment;
+        unsigned int vertex,fragment,geometry;
 
         // vertex shader
         vertex = glCreateShader(GL_VERTEX_SHADER);
         glShaderSource(vertex, 1, &vShaderCode, NULL);
         glCompileShader(vertex);
         checkCompileErrors(vertex, "VERTEX");
+        
+        //if there is a gemoetry shader
+        if (geoShaderPath)
+        {
+            std::stringstream gShaderStream;
 
+            geoShaderFile.open(geoShaderPath);
+            gShaderStream << geoShaderFile.rdbuf();
+            geoShaderFile.close();
+            geometryCode = gShaderStream.str();
+
+            const char* gShaderCode = geometryCode.c_str();
+            geometry = glCreateShader(GL_GEOMETRY_SHADER);
+            glShaderSource(geometry, 1, &gShaderCode, NULL);
+            glCompileShader(geometry);
+            checkCompileErrors(geometry, "GEOMETRY");
+        }
 
         // fragment Shader
         fragment = glCreateShader(GL_FRAGMENT_SHADER);
@@ -75,10 +95,17 @@ public:
         checkCompileErrors(fragment, "FRAGMENT");
 
 
+
         // shader Program
         ID = glCreateProgram();
         glAttachShader(ID, vertex);
         glAttachShader(ID, fragment);
+
+        if (geoShaderPath)
+        {
+            glAttachShader(ID, geometry);
+        }
+
         glLinkProgram(ID);
         checkCompileErrors(ID, "PROGRAM");
 
@@ -86,6 +113,11 @@ public:
         // delete the shaders as they're linked into our program now and no longer necessary
         glDeleteShader(vertex);
         glDeleteShader(fragment);
+
+        if (geoShaderPath)
+        {
+            glDeleteShader(geometry);
+        }
     }
 
     // activate the shader

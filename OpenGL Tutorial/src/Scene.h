@@ -72,6 +72,8 @@ public:
 
 	void renderDirLightShader(Shader shader);
 
+	void renderPointLightShader(Shader shader, unsigned int idx);
+
 	void renderSpotLightShader(Shader shader,unsigned int idx);
 
 	void renderInstances(std::string modelId, Shader shader, float dt);

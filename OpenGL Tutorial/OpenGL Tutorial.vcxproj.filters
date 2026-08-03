@@ -122,8 +122,11 @@
     <None Include="Assets\Shaders\buffer.fs" />
     <None Include="Assets\Shaders\buffer.vs" />
     <None Include="Assets\Shaders\depth.fs" />
-    <None Include="Assets\Shaders\Shadows\shadow.fs" />
-    <None Include="Assets\Shaders\Shadows\shadow.vs" />
+    <None Include="Assets\Shaders\Shadows\dirShadow.fs" />
+    <None Include="Assets\Shaders\Shadows\dirSpotShadow.vs" />
+    <None Include="Assets\Shaders\Shadows\pointShadow.vs" />
+    <None Include="Assets\Shaders\Shadows\pointShadow.gs" />
+    <None Include="Assets\Shaders\Shadows\pointSpotShadow.fs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
