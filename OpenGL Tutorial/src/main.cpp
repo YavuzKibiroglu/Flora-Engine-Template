@@ -10,12 +10,14 @@
 
 #include "graphics/Texture.h"
 #include "graphics/Model.h"
-#include "graphics/models/Box.hpp"
 #include "graphics/Cubemap.h"
+#include "graphics/FrameMemory.hpp"
 
 #include "graphics/models/Cube.hpp"
+#include "graphics/models/Box.hpp"
 #include "graphics/models/Lamp.hpp"
 #include "graphics/models/Sphere.hpp"
+#include "graphics/models/Plane.hpp"
 
 
 #include "physics/environment.h"
@@ -30,6 +32,8 @@ Scene scene;
 void processInput(double dt);
 void launchItem();
 
+void renderScene(Shader shader);
+
 
 unsigned int SCR_WIDTH = 800;
 unsigned int SCR_HEIGHT = 600;
@@ -42,6 +46,8 @@ float lastFrame = 0.0f;
 
 
 Sphere sphere(50);
+Cube cube(10);
+Lamp lamp(4);
 
 
 float mixValue = 0.2f;
@@ -67,24 +73,24 @@ int main()
 #pragma endregion
 
 	//shaders
-	//Shader shader("Assets/vertex.vs", "Assets/fragment.fs");
-	Shader lampShader("Assets/instanced/instanced.vs", "Assets/lamp.fs");
-	Shader shader("Assets/instanced/instanced.vs", "Assets/fragment.fs");
-	Shader boxShader("Assets/instanced/box.vs", "Assets/instanced/box.fs"); 
-	Shader textShader("Assets/text.vs", "assets/text.fs");
-	Shader skyboxShader("Assets/skybox/skybox.vs", "Assets/skybox/sky.fs");
-	skyboxShader.use();
-	skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
-	skyboxShader.set3Float("max", 0.945f, 1.00f, 0.682f);
+	//Shader shader("Assets/Shaders/vertex.vs", "Assets/Shaders/fragment.fs");
+	Shader shader("Assets/Shaders/instanced/instanced.vs", "Assets/Shaders/fragment.fs");
+	Shader boxShader("Assets/Shaders/instanced/box.vs", "Assets/Shaders/instanced/box.fs"); 
+	Shader dirShadowShader("Assets/Shaders/Shadows/dirSpotShadow.vs", "Assets/Shaders/Shadows/dirShadow.fs");
+	Shader spotShadowShader("Assets/Shaders/Shadows/dirSpotShadow.vs", "Assets/Shaders/Shadows/pointSpotShadow.fs");
+	Shader pointShadowShader("Assets/Shaders/Shadows/pointShadow.vs", "Assets/Shaders/Shadows/pointSpotShadow.fs", "Assets/Shaders/Shadows/pointShadow.gs");
+
+	//Shader skyboxShader("Assets/Shaders/skybox/skybox.vs", "Assets/Shaders/skybox/sky.fs");
+	//skyboxShader.use();
+	//skyboxShader.set3Float("min", 0.047f, 0.016f, 0.239f);
+	//skyboxShader.set3Float("max", 0.945f, 1.00f, 0.682f);
 
 
 	//skybox
-	Cubemap skybox;
-	skybox.init();
+	//Cubemap skybox;
+	//skybox.init();
 	//skybox.loadTextures("resources/skybox");
 
-	//models
-	Lamp lamp(4);
 	scene.registerModel(&lamp);
 
 	scene.registerModel(&sphere);
@@ -92,16 +98,29 @@ int main()
 	Box box;
 	box.init();
 
+
+	scene.registerModel(&cube);
+
+
+
 	scene.loadModels();
 
+	scene.defaultFBO.bind();
+
+
 	// LIGHTS
-	DirLight dirLight = { glm::vec3(-0.2f, -1.0f, -0.3f), glm::vec4(0.1f,0.1f,0.1f,1.0f), 
-		glm::vec4(0.4f,0.4f,0.4f,1.0f), glm::vec4(0.5f,0.5f,0.5f,1.0f) };
+
+	DirLight dirLight(glm::vec3(-0.2f, -0.9f, -0.2f),
+		glm::vec4(0.1f, 0.1f, 0.1f, 1.0f),
+		glm::vec4(0.6f, 0.6f, 0.6f, 1.0f),
+		glm::vec4(0.7f, 0.7f, 0.7f, 1.0f),
+		BoundingRegion(glm::vec3(-20.0f, -20.0f, 0.5f), glm::vec3(20.0f, 20.0f, 20.0f)));
+
 	scene.dirLight = &dirLight;
 
 
 	glm::vec3 pointLightPositions[] = {
-		glm::vec3(0.7f,  0.2f,  2.0f),
+		glm::vec3(0.0f,  15.0f,  0.0f),
 		glm::vec3(2.3f, -3.3f, -4.0f),
 		glm::vec3(-4.0f,  2.0f, -12.0f),
 		glm::vec3(0.0f,  0.0f, -3.0f)
@@ -118,28 +137,44 @@ int main()
 	PointLight pointLights[4];
 
 	for (unsigned int i = 0;i < 4;i++) {
-		pointLights[i] = {
+		pointLights[i] = PointLight(
 			pointLightPositions[i],
 			k0,k1,k2,
-			ambient,diffuse,specular
-		};
+			ambient,diffuse,specular,
+			0.5f,50.0f
+		);
 		scene.generateInstance(lamp.id, glm::vec3(0.25f), 0.25f, pointLightPositions[i]);
 		scene.pointLights.push_back(&pointLights[i]);
-		State::activate(&scene.activePointLights, i);
+		State::activateIndex(&scene.activePointLights, i);
 	}
+	
 
-
-
-	SpotLight spotLight = {
-		cam.cameraPos, cam.cameraFront,
+	SpotLight spotLight(glm::vec3(0.0f, 10.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f),
+		//cam.cameraPos,cam.cameraFront,cam.cameraUp,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
-		1.0f, 0.07f, 0.032f,
-		glm::vec4(0.0f,0.0f,0.0f,1.0f), glm::vec4(1.0f), glm::vec4(1.0f)
-	};
+		1.0f, 0.0014f, 0.000007f,
+		glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), glm::vec4(1.0f), glm::vec4(1.0f),
+		0.1f, 100.0f);
 
 	scene.spotLights.push_back(&spotLight);
-	scene.activeSpotLights = 1;
-	State::activateIndex(&scene.activeSpotLights, 0);
+	//scene.activeSpotLights = 1;
+
+	scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
+	glm::vec3 cubePositions[] = {
+		{ 1.0f, 3.0f, -5.0f },
+		{ -7.25f, 2.1f, 1.5f },
+		{ -15.0f, 2.55f, 9.0f },
+		{ 4.0f, -3.5f, 5.0f },
+		{ 2.8f, 1.9f, -6.2f },
+		{ 3.5f, 6.3f, -1.0f },
+		{ -3.4f, 10.9f, -5.5f },
+		{ 0.0f, 11.0f, 0.0f },
+		{ 0.0f, 5.0f, 0.0f },
+	};
+	for (unsigned int i = 0; i < 9; i++) {
+		scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
+	}
+
 
 	scene.initInstances();
 
@@ -162,14 +197,10 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
-		//launchItem();
 
-		//Render New Color
+		// Render New Color
 		scene.update();
 
-		skyboxShader.use();
-		skyboxShader.setFloat("time", scene.variableLog["time"].val<float>());
-		skybox.render(skyboxShader, &scene);
 
 
 		std::stack<unsigned int> removeObjects;
@@ -179,54 +210,91 @@ int main()
 			}
 		}
 
-
-		if (sphere.currentNoInstances > 0)
+		if (scene.variableLog["dispOutline"].val<bool>())
 		{
-			scene.renderShader(shader);
-			scene.renderInstances(sphere.id, shader, deltaTime);
-
+			glStencilMask(0x00);
 		}
 
+		//scene.renderShader(shader);
 
-		scene.renderShader(lampShader,false);
-		scene.renderInstances(lamp.id, lampShader, deltaTime);
+		dirLight.shadowFBO.activate();
+		scene.renderDirLightShader(dirShadowShader);
+		renderScene(dirShadowShader);
 
-		scene.renderShader(boxShader,false);
-		box.render(boxShader);
+		for (unsigned int i = 0, len = scene.pointLights.size(); i < len; i++) {
+			if (State::isIndexActive(&scene.activePointLights, i)) {
+				scene.pointLights[i]->shadowFBO.activate();
+				scene.renderPointLightShader(pointShadowShader, i);
+				renderScene(pointShadowShader);
+			}
+		}
+
+		for (unsigned int i = 0, len = scene.spotLights.size(); i < len; i++) {
+			if (State::isIndexActive(&scene.activeSpotLights, i)) {
+				scene.spotLights[i]->shadowFBO.activate();
+				scene.renderSpotLightShader(spotShadowShader,i);
+				renderScene(spotShadowShader);
+			}
+		}
+
+		scene.defaultFBO.activate();
+		scene.renderShader(shader);
+		renderScene(shader);
+		
+
+		//scene.renderShader(boxShader,false);
+		//box.render(boxShader);
 
 
 
 
-		scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
+		//scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
 
-		scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
-		scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
+		//scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
+		//scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
 
+
+		//scene.defaultFBO.activate();
 
 		scene.newFrame(box);
 		scene.clearDeadInstances();
 	}
 	
-	skybox.cleanup();
+	//skybox.cleanup();
 	scene.cleanup();
 	return 0;
+}
+
+void renderScene(Shader shader)
+{
+	if (sphere.currentNoInstances > 0)
+	{
+		scene.renderInstances(sphere.id, shader, deltaTime);
+
+	}
+	scene.renderInstances(cube.id, shader, deltaTime);
+
+	scene.renderInstances(lamp.id, shader, deltaTime);
 }
 
 void launchItem() {
 	RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(0.1f), 1.0f, cam.cameraPos);
 	if (rb) {
-		rb->transferEnergy(1000.0f, cam.cameraFront);
+		rb->transferEnergy(50.0f, cam.cameraFront);
 		rb->applyAcceleration(Environment::gravitationalAcceleration);
 	}
 }
+
 
 void processInput(double dt)
 {
 	scene.processInput(dt);
 
 	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
-		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
-		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+		//scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
+		//scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+		//scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
+		//scene.spotLights[0]->updateMatrices();
 	}
 
 	if (Keyboard::key(GLFW_KEY_ESCAPE))

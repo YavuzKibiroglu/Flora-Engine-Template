@@ -31,6 +31,8 @@ Scene::Scene(int glfwVersionMajor, int glfwVersionMinor, const char* title, unsi
 	Scene::scrWidth = scrWidth;
 	Scene::scrHeight = scrHeight;
 
+	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
 	setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
 }
 
@@ -82,9 +84,16 @@ bool Scene::init()
 	rendering params
 	*/
 
+	//depth testing
 	glEnable(GL_DEPTH_TEST);
+
+	//Text Rendering
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	// stencil testing
+	glEnable(GL_STENCIL_TEST);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
@@ -113,6 +122,10 @@ bool Scene::init()
 	}
 
 	FT_Done_FreeType(ft);
+
+	variableLog["useBlinn"] = true;
+	variableLog["useGamma"] = true;
+	variableLog["dispOutline"] = false;
 
 	return true;
 
@@ -175,13 +188,28 @@ void Scene::processInput(float dt)
 
 		cameraPos = cameras[activeCamera]->cameraPos;
 
+		if (Keyboard::keyWentDown(GLFW_KEY_B)) {
+			variableLog["useBlinn"] = !variableLog["useBlinn"].val<bool>();
+			std::cout << variableLog["useBlinn"].val<bool>() << std::endl;
+		}
+
+		if (Keyboard::keyWentDown(GLFW_KEY_G))
+		{
+			variableLog["useGamma"] = !variableLog["useGamma"].val<bool>();
+			std::cout << variableLog["useGamma"].val<bool>() << std::endl;
+		}
+
+		if (Keyboard::keyWentDown(GLFW_KEY_O))
+		{
+			variableLog["dispOutline"] = !variableLog["dispOutline"].val<bool>();
+		}
 	}
 }
 
 void Scene::update()
 {
 	glClearColor(bg[0], bg[1], bg[2], bg[3]);
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	defaultFBO.clear();
 }
 
 void Scene::newFrame(Box &box)
@@ -200,19 +228,28 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 {
 	shader.use();
 
+	for (int i = 0; i < 20; i++) {
+		shader.setInt("pointLights[" + std::to_string(i) + "].depthBuffer", 10);
+	}
+
 	shader.SetMat4("view", view);
 	shader.SetMat4("projection", projection);
 	shader.set3Float("viewPos", cameraPos);
 
 	if (applyLighting)
 	{
+		unsigned int textureIdx = 31;
+
+		//dir light
+		dirLight->render(shader, textureIdx--);
+
 		unsigned int noLights = pointLights.size();
 		unsigned int noActiveLights = 0;
 
 		//point Light
 		for (unsigned int i = 0; i < noLights; i++) {
 			if (State::isIndexActive<unsigned int>(&activePointLights, i)) { // is bitwise really performant way to do it?
-				pointLights[i]->render(noActiveLights,shader); //check lamb is active, if it is render it
+				pointLights[i]->render(shader,noActiveLights,textureIdx--); //check lamb is active, if it is render it
 				noActiveLights++;
 			}
 		}
@@ -223,21 +260,53 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 		noActiveLights = 0;
 		for (unsigned int i = 0; i < noLights;i++) {
 			if (State::isIndexActive(&activeSpotLights, i)) {
-				spotLights[i]->render(noActiveLights, shader);
+				spotLights[i]->render(shader,noActiveLights,textureIdx--);
 				noActiveLights++;
 			}
 		}
 		shader.setInt("noSpotLights", noActiveLights);
 
-		//dir light
-		dirLight->render(shader);
+
+		shader.setBool("useBlinn", variableLog["useBlinn"].val<bool>());
+		shader.setBool("useGamma", variableLog["useGamma"].val<bool>());
 
 
 	}
 }
 
+void Scene::renderDirLightShader(Shader shader)
+{
+	shader.use();
+	shader.SetMat4("lightSpaceMatrix", dirLight->lightSpaceMatrix);
+}
+
+void Scene::renderPointLightShader(Shader shader, unsigned int idx)
+{
+	shader.use();
+
+	for (unsigned int i = 0; i < 6; i++) {
+		shader.SetMat4("lightSpaceMatrices[" + std::to_string(i) + "]", pointLights[idx]->lightSpaceMatrices[i]);
+	}
+
+	shader.set3Float("lightPos", pointLights[idx]->position);
+
+	shader.setFloat("farPlane", pointLights[idx]->farPlane);
+}
+
+void Scene::renderSpotLightShader(Shader shader, unsigned int idx)
+{
+	shader.use();
+	shader.SetMat4("lightSpaceMatrix", spotLights[idx]->lightSpaceMatrix);
+
+	shader.set3Float("lightPos", spotLights[idx]->position);
+
+	shader.setFloat("farPlane", spotLights[idx]->farPlane);
+
+}
+
 void Scene::renderInstances(std::string modelId, Shader shader, float dt)
 {
+	shader.use();
 	models[modelId]->render(shader, dt, this);
 }
 

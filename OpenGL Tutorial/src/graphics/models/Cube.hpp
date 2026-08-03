@@ -10,10 +10,10 @@ class Cube : public Model
 public:
 	glm::vec3 pos = glm::vec3(0.0f);
 
-    Material material;
+    Material m;
     
-    Cube(unsigned int maxNoInstances)
-        : Model("cube", BoundTypes::AABB, maxNoInstances, CONST_INSTANCES | NO_TEX) { }
+    Cube(unsigned int maxNoInstances,Material m = Material::red_plastic)
+        : Model("cube", BoundTypes::AABB, maxNoInstances, CONST_INSTANCES | NO_TEX),m(m) { }
 
 	void init()
 	{
@@ -79,7 +79,10 @@ public:
 
         BoundingRegion br(glm::vec3(-0.5f), glm::vec3(0.5f));
 
-        Mesh ret(br, {});
+        aiColor4D diff(m.diffuse.r, m.diffuse.g, m.diffuse.b,1.0f);
+        aiColor4D spec(m.specular.r, m.specular.g, m.specular.b, 1.0f);
+
+        Mesh ret(br,diff,spec);
 
         ret.loadData(Vertex::genList(vertices, noVertices), indices);
 

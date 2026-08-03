@@ -3,15 +3,23 @@
 
 #include <stb/stb_image.h>
 
-#include <vector>
+#include "VertexMemory.hpp"
+#include "Shader.hpp"
 
-#include "GLMemory.hpp"
-#include "../Scene.h"
+class Scene;
 
 
 class Cubemap {
 public:
+
+	unsigned int id;
+
 	Cubemap();
+
+	void generate();
+
+	void bind();
+
 
 	void loadTextures(std::string dir,
 		std::string right = "right.png",
@@ -21,6 +29,8 @@ public:
 		std::string front = "front.png",
 		std::string  back = "back.png");
 
+	void allocate(GLenum format, GLuint width, GLuint height, GLenum type);
+
 	void init();
 
 	void render(Shader shader,Scene* scene);
@@ -28,7 +38,6 @@ public:
 	void cleanup();
 
 private:
-	unsigned int id;
 	std::string dir;
 	std::vector<std::string> faces;
 	bool hasTextures;

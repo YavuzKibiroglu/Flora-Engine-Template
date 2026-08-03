@@ -7,6 +7,7 @@
 #include "graphics/Shader.hpp"
 #include "graphics/Model.h"
 #include "graphics/Text.h"
+#include "graphics/FrameMemory.hpp"
 
 #include "io/Camera.h"
 #include "io/Keyboard.h"
@@ -40,6 +41,9 @@ public:
 	FT_Library ft;
 	trie::Trie<TextRenderer> fonts;
 
+	FramebufferObject defaultFBO;
+
+
 	//callbacks
 	static void frameBufferSizeCallBack(GLFWwindow* window, int width, int height);
 
@@ -65,6 +69,12 @@ public:
 
 	// set uniform shader variables
 	void renderShader(Shader shader, bool applyLighting = true);
+
+	void renderDirLightShader(Shader shader);
+
+	void renderPointLightShader(Shader shader, unsigned int idx);
+
+	void renderSpotLightShader(Shader shader,unsigned int idx);
 
 	void renderInstances(std::string modelId, Shader shader, float dt);
 

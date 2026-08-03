@@ -81,13 +81,13 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="glfw3.dll" />
-    <None Include="Assets\fragment.fs">
+    <None Include="Assets\Shaders\fragment.fs">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Assets\vertex.vs">
+    <None Include="Assets\Shaders\vertex.vs">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Assets\lamp.fs" />
+    <None Include="Assets\Shaders\lamp.fs" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="x64\Debug\vc143.pdb" />
     <None Include="x64\Debug\OpenGL Tutorial.exe.recipe" />
@@ -108,15 +108,25 @@
       <Filter>Kaynak Dosyaları</Filter>
     </None>
     <None Include="resources\models\sphere\scene.gltf" />
-    <None Include="Assets\instanced\instanced.vs" />
-    <None Include="Assets\instanced\box.fs" />
-    <None Include="Assets\instanced\box.vs" />
+    <None Include="Assets\Shaders\instanced\instanced.vs" />
+    <None Include="Assets\Shaders\instanced\box.fs" />
+    <None Include="Assets\Shaders\instanced\box.vs" />
     <None Include="freetype.dll" />
-    <None Include="Assets\text.vs" />
-    <None Include="Assets\text.fs" />
-    <None Include="Assets\skybox\skybox.fs" />
-    <None Include="Assets\skybox\skybox.vs" />
-    <None Include="Assets\skybox\sky.fs" />
+    <None Include="Assets\Shaders\text.vs" />
+    <None Include="Assets\Shaders\text.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.vs" />
+    <None Include="Assets\Shaders\skybox\sky.fs" />
+    <None Include="Assets\Shaders\outline.fs" />
+    <None Include="Assets\Shaders\outline.vs" />
+    <None Include="Assets\Shaders\buffer.fs" />
+    <None Include="Assets\Shaders\buffer.vs" />
+    <None Include="Assets\Shaders\depth.fs" />
+    <None Include="Assets\Shaders\Shadows\dirShadow.fs" />
+    <None Include="Assets\Shaders\Shadows\dirSpotShadow.vs" />
+    <None Include="Assets\Shaders\Shadows\pointShadow.vs" />
+    <None Include="Assets\Shaders\Shadows\pointShadow.gs" />
+    <None Include="Assets\Shaders\Shadows\pointSpotShadow.fs" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
@@ -173,7 +183,7 @@
     <ClInclude Include="src\algorithms\Bounds.h">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\GLMemory.hpp">
+    <ClInclude Include="src\graphics\VertexMemory.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
     <ClInclude Include="src\algorithms\States.hpp">
@@ -195,6 +205,12 @@
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\Cubemap.h">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\models\Plane.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\FrameMemory.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
   </ItemGroup>

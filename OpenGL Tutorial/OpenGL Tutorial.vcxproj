@@ -160,16 +160,26 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\Downloads\sphere\scene.bin" />
-    <None Include="Assets\instanced\box.fs" />
-    <None Include="Assets\instanced\box.vs" />
-    <None Include="Assets\instanced\instanced.vs" />
-    <None Include="Assets\lamp.fs" />
-    <None Include="Assets\fragment.fs" />
-    <None Include="Assets\skybox\sky.fs" />
-    <None Include="Assets\skybox\skybox.fs" />
-    <None Include="Assets\skybox\skybox.vs" />
-    <None Include="Assets\text.vs" />
-    <None Include="Assets\vertex.vs" />
+    <None Include="Assets\Shaders\depth.fs" />
+    <None Include="Assets\Shaders\buffer.fs" />
+    <None Include="Assets\Shaders\buffer.vs" />
+    <None Include="Assets\Shaders\outline.vs" />
+    <None Include="Assets\Shaders\outline.fs" />
+    <None Include="Assets\Shaders\instanced\box.fs" />
+    <None Include="Assets\Shaders\instanced\box.vs" />
+    <None Include="Assets\Shaders\instanced\instanced.vs" />
+    <None Include="Assets\Shaders\lamp.fs" />
+    <None Include="Assets\Shaders\fragment.fs" />
+    <None Include="Assets\Shaders\Shadows\pointSpotShadow.fs" />
+    <None Include="Assets\Shaders\Shadows\pointShadow.gs" />
+    <None Include="Assets\Shaders\Shadows\pointShadow.vs" />
+    <None Include="Assets\Shaders\Shadows\dirShadow.fs" />
+    <None Include="Assets\Shaders\Shadows\dirSpotShadow.vs" />
+    <None Include="Assets\Shaders\skybox\sky.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.fs" />
+    <None Include="Assets\Shaders\skybox\skybox.vs" />
+    <None Include="Assets\Shaders\text.vs" />
+    <None Include="Assets\Shaders\vertex.vs" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="freetype.dll" />
     <None Include="glfw3.dll" />
@@ -192,13 +202,15 @@
     <ClInclude Include="src\algorithms\States.hpp" />
     <ClInclude Include="src\algorithms\trie.hpp" />
     <ClInclude Include="src\graphics\Cubemap.h" />
-    <ClInclude Include="src\graphics\GLMemory.hpp" />
+    <ClInclude Include="src\graphics\FrameMemory.hpp" />
+    <ClInclude Include="src\graphics\VertexMemory.hpp" />
     <ClInclude Include="src\graphics\Light.h" />
     <ClInclude Include="src\graphics\Material.h" />
     <ClInclude Include="src\graphics\Mesh.h" />
     <ClInclude Include="src\graphics\Model.h" />
     <ClInclude Include="src\graphics\models\Box.hpp" />
     <ClInclude Include="src\graphics\models\Cube.hpp" />
+    <ClInclude Include="src\graphics\models\Plane.hpp" />
     <ClInclude Include="src\graphics\models\Lamp.hpp" />
     <ClInclude Include="src\graphics\models\Sphere.hpp" />
     <ClInclude Include="src\graphics\Text.h" />
@@ -258,7 +270,7 @@
     <Font Include="resources\fonts\comicz.ttf" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Assets\text.fs">
+    <None Include="Assets\Shaders\text.fs">
       <FileType>Document</FileType>
     </None>
   </ItemGroup>
