@@ -160,6 +160,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\Downloads\sphere\scene.bin" />
+    <None Include="Assets\Shaders\DefaultHead.gh" />
     <None Include="Assets\Shaders\depth.fs" />
     <None Include="Assets\Shaders\buffer.fs" />
     <None Include="Assets\Shaders\buffer.vs" />

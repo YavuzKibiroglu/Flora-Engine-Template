@@ -14,85 +14,53 @@
 
 class Shader
 {
+
+
 public:
     unsigned int ID;
 
 
-    Shader(const char* vertexPath, const char* fragmentPath, const char* geoShaderPath = nullptr)
+    inline static std::stringstream defaultHeaders;
+
+    Shader(const char* vertexPath, const char* fragmentPath, const char* geoShaderPath = nullptr,bool includeDefaultHeaders = false)
     {
-        generate(vertexPath, fragmentPath,geoShaderPath);
+        generate(includeDefaultHeaders, vertexPath, fragmentPath, geoShaderPath);
     }
 
-    void generate(const char* vertexPath, const char* fragmentPath, const char* geoShaderPath = nullptr)
+    void generate(bool includeDefaultHeaders, const char* vertexPath, const char* fragmentPath, const char* geoShaderPath = nullptr)
     {
-        // 1. retrieve the vertex/fragment source code from filePath
-        std::string vertexCode;
-        std::string fragmentCode;
-        std::string geometryCode;
-        std::ifstream vShaderFile;
-        std::ifstream fShaderFile;
-        std::ifstream geoShaderFile;
 
-        // ensure ifstream objects can throw exceptions:
-        vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-        fShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-        geoShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-        try
-        {
-            // open files
-            vShaderFile.open(vertexPath);
-            fShaderFile.open(fragmentPath);
-            std::stringstream vShaderStream, fShaderStream;
-            // read file's buffer contents into streams
-            vShaderStream << vShaderFile.rdbuf();
-            fShaderStream << fShaderFile.rdbuf();
-            // close file handlers
-            vShaderFile.close();
-            fShaderFile.close();
-            // convert stream into string
-            vertexCode = vShaderStream.str();
-            fragmentCode = fShaderStream.str();
+        std::string vShaderCode = TakeShaderCodeFromThePath(includeDefaultHeaders, vertexPath);
+        std::string fShaderCode = TakeShaderCodeFromThePath(includeDefaultHeaders, fragmentPath);
 
-        }
-        catch (std::ifstream::failure& e)
-        {
-            std::cout << "ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ: " << e.what() << std::endl;
-        }
-        const char* vShaderCode = vertexCode.c_str();
-        const char* fShaderCode = fragmentCode.c_str();
-
+        const char* vShaderCodePtr = vShaderCode.c_str();
+        const char* fShaderCodePtr = fShaderCode.c_str();
 
         // 2. compile shaders
         unsigned int vertex,fragment,geometry;
 
         // vertex shader
         vertex = glCreateShader(GL_VERTEX_SHADER);
-        glShaderSource(vertex, 1, &vShaderCode, NULL);
+        glShaderSource(vertex, 1, &vShaderCodePtr, NULL);
         glCompileShader(vertex);
-        checkCompileErrors(vertex, "VERTEX");
-        
+        checkCompileErrors(vertex, "VERTEX", vertexPath);
+
         //if there is a gemoetry shader
         if (geoShaderPath)
         {
-            std::stringstream gShaderStream;
-
-            geoShaderFile.open(geoShaderPath);
-            gShaderStream << geoShaderFile.rdbuf();
-            geoShaderFile.close();
-            geometryCode = gShaderStream.str();
-
-            const char* gShaderCode = geometryCode.c_str();
+            std::string gShaderCode = TakeShaderCodeFromThePath(includeDefaultHeaders, geoShaderPath);
+            const char* gShaderCodePtr = gShaderCode.c_str();
             geometry = glCreateShader(GL_GEOMETRY_SHADER);
-            glShaderSource(geometry, 1, &gShaderCode, NULL);
+            glShaderSource(geometry, 1, &gShaderCodePtr, NULL);
             glCompileShader(geometry);
-            checkCompileErrors(geometry, "GEOMETRY");
+            checkCompileErrors(geometry, "GEOMETRY", geoShaderPath);
         }
 
         // fragment Shader
         fragment = glCreateShader(GL_FRAGMENT_SHADER);
-        glShaderSource(fragment, 1, &fShaderCode, NULL);
+        glShaderSource(fragment, 1, &fShaderCodePtr, NULL);
         glCompileShader(fragment);
-        checkCompileErrors(fragment, "FRAGMENT");
+        checkCompileErrors(fragment, "FRAGMENT", fragmentPath);
 
 
 
@@ -118,6 +86,46 @@ public:
         {
             glDeleteShader(geometry);
         }
+    }
+
+	static std::string TakeShaderCodeFromThePath(bool includeDefaultHeaders, const char* path) {
+		std::string shaderCode;
+		std::ifstream shaderFile;
+
+		// ensure ifstream objects can throw exceptions:
+		shaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+		try
+		{
+			std::stringstream shaderStream;
+			if (includeDefaultHeaders) {
+				shaderStream << defaultHeaders.str();
+				shaderStream << "\n";  // Ensure newline between headers and shader
+			}
+			// open files
+			shaderFile.open(path);
+			// read file's buffer contents into streams
+			shaderStream << shaderFile.rdbuf();
+			// close file handlers
+			shaderFile.close();
+			// convert stream into string
+			shaderCode = shaderStream.str();
+
+		}
+		catch (std::ifstream::failure& e)
+		{
+			std::cout << "ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ: " << e.what() << std::endl;
+		}
+
+		return shaderCode;
+	}
+
+	static void loadIntoDefault(const char* path) {
+		std::string fileContent = TakeShaderCodeFromThePath(false, path);
+		defaultHeaders << fileContent;
+	}
+
+    static void clearDefault() {
+        defaultHeaders.clear();
     }
 
     // activate the shader
@@ -180,7 +188,7 @@ public:
 
 
 private:
-    void checkCompileErrors(unsigned int shader, std::string type)
+    void checkCompileErrors(unsigned int shader, std::string type,const char* filePath = nullptr)
     {
         int success;
         char infoLog[1024];
@@ -190,7 +198,7 @@ private:
             if (!success)
             {
                 glGetShaderInfoLog(shader, 1024, NULL, infoLog);
-                std::cout << "ERROR::SHADER_COMPILATION_ERROR of type: " << type << "\n" << infoLog << "\n" << std::endl;
+                std::cout << "ERROR::SHADER_COMPILATION_ERROR of type: " << type << " " << filePath << "\n" << infoLog << "\n" << std::endl;
             }
         }
         else
@@ -199,7 +207,7 @@ private:
             if (!success)
             {
                 glGetProgramInfoLog(shader, 1024, NULL, infoLog);
-                std::cout << "ERROR::PROGRAM_LINKING_ERROR of type: " << type << "\n" << infoLog << "\n" << std::endl;
+                std::cout << "ERROR::PROGRAM_LINKING_ERROR of type: " << type << " " << filePath << "\n" << infoLog << "\n" << std::endl;
             }
         }
     }

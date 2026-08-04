@@ -1,4 +1,4 @@
-#version 330 core
+
 
 struct Material {
 	vec4 diffuse;
@@ -11,63 +11,15 @@ uniform sampler2D specular0;
 uniform sampler2D normal0;
 
 #define MAX_POINT_LIGHTS 20
-struct PointLight {
-	vec3 position;
 
-	//attenuation constants
-	float k0;
-	float k1;
-	float k2;	
-
-	vec4 ambient;
-	vec4 diffuse;
-	vec4 specular;
-
-	float farPlane;
-
-	samplerCube depthBuffer;
-
-};
 uniform PointLight pointLights[MAX_POINT_LIGHTS];
 uniform int noPointLights;
 
-struct DirLight{
-	vec3 direction;
 
-	vec4 ambient;
-	vec4 diffuse;
-	vec4 specular;
-
-	sampler2D depthBuffer;
-	mat4 lightSpaceMatrix;
-
-	float farPlane;
-};
 uniform DirLight dirLight;
 
 #define MAX_SPOT_LIGHTS 5
-struct SpotLight{
-	vec3 position;
-	vec3 direction;
 
-	float cutOff;
-	float outerCutOff;
-
-	//attenuation constants
-	float k0;
-	float k1;
-	float k2;
-
-	vec4 ambient;
-	vec4 diffuse;
-	vec4 specular;
-
-	float nearPlane;
-	float farPlane;
-
-	sampler2D depthBuffer;
-	mat4 lightSpaceMatrix;
-};
 uniform SpotLight spotLights[MAX_SPOT_LIGHTS];
 uniform int noSpotLights;
 
@@ -75,9 +27,11 @@ out vec4 FragColor;
 
 
 
-in vec3 FragPos;
-in vec3 Normal;
-in vec2 TexCoord;
+in VS_OUT{
+	vec3 FragPos;
+	vec3 Normal;
+	vec2 TexCoord;
+} fs_in;
 
 //uniform vec4 uniformColor;
 //uniform float visiblty;
@@ -112,15 +66,15 @@ vec3 sampleOffsetDirections[20] = vec3[]
 
 void main(){
 
-	vec3 norm = normalize(Normal);
+	vec3 norm = normalize(fs_in.Normal);
 
 	if(!noNormalMap)
 	{
-		norm = texture(normal0,TexCoord).rgb;
+		norm = texture(normal0,fs_in.TexCoord).rgb;
 		norm = normalize(norm * 2.0f - 1.0f);
 	}
 
-	vec3 viewVec = viewPos - FragPos;
+	vec3 viewVec = viewPos - fs_in.FragPos;
 	vec3 viewDir = normalize(viewVec);
 	
 	vec4 diffMap;
@@ -131,8 +85,8 @@ void main(){
 		specMap = material.specular;
 	}
 	else{
-		diffMap = texture(diffuse0, TexCoord);
-		specMap = texture(specular0, TexCoord);
+		diffMap = texture(diffuse0, fs_in.TexCoord);
+		specMap = texture(specular0, fs_in.TexCoord);
 	}
 
 	vec4 result;
@@ -167,7 +121,7 @@ void main(){
 }
 
 float calcDirLightShadow(vec3 norm,vec3 viewVec, vec3 lightDir){
-	vec4 fragPosLightSpace = dirLight.lightSpaceMatrix * vec4(FragPos,1.0f);
+	vec4 fragPosLightSpace = dirLight.lightSpaceMatrix * vec4(fs_in.FragPos,1.0f);
 
 	vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
 
@@ -235,7 +189,7 @@ vec4 calcDirLight(vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, vec4 specM
 }
 
 float calcPointLightShadow(int idx, vec3 norm, vec3 viewVec, vec3 lightDir){
-	vec3 lightToFrag = FragPos - pointLights[idx].position;
+	vec3 lightToFrag = fs_in.FragPos - pointLights[idx].position;
 
 	float closestDepth = texture(pointLights[idx].depthBuffer,lightToFrag).r;
 
@@ -269,7 +223,7 @@ vec4 calcPointLight(int idx,vec3 norm,vec3 viewVec,vec3 viewDir,vec4 diffMap, ve
 	vec4 ambient = pointLights[idx].ambient * diffMap;
 
 	// diffuse
-	vec3 lightDir = normalize(pointLights[idx].position - FragPos);
+	vec3 lightDir = normalize(pointLights[idx].position - fs_in.FragPos);
 	float diff = max(dot(norm,lightDir),0.0f);
 	vec4 diffuse = pointLights[idx].diffuse * (diff * diffMap);
 
@@ -288,7 +242,7 @@ vec4 calcPointLight(int idx,vec3 norm,vec3 viewVec,vec3 viewDir,vec4 diffMap, ve
 	}
 
 	//attenuation
-	float dist = length(pointLights[idx].position - FragPos);
+	float dist = length(pointLights[idx].position - fs_in.FragPos);
 	float attenuation = 1.0f / (pointLights[idx].k0 + pointLights[idx].k1 * dist + pointLights[idx].k2 * (dist * dist));
 
 	ambient *= attenuation;
@@ -302,7 +256,7 @@ vec4 calcPointLight(int idx,vec3 norm,vec3 viewVec,vec3 viewDir,vec4 diffMap, ve
 }
 
 float calcSpotLightShadow(int idx, vec3 norm,vec3 viewVec, vec3 lightDir){
-	vec4 fragPosLightSpace = spotLights[idx].lightSpaceMatrix * vec4(FragPos,1.0);
+	vec4 fragPosLightSpace = spotLights[idx].lightSpaceMatrix * vec4(fs_in.FragPos,1.0);
 
 	vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
 
@@ -340,7 +294,7 @@ float calcSpotLightShadow(int idx, vec3 norm,vec3 viewVec, vec3 lightDir){
 
 vec4 calcSpotLight(int idx,vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, vec4 specMap)
 {
-	vec3 lightDir = normalize(spotLights[idx].position - FragPos);
+	vec3 lightDir = normalize(spotLights[idx].position - fs_in.FragPos);
 	float theta = dot(lightDir,normalize(-spotLights[idx].direction));
 
 	//ambient
@@ -373,7 +327,7 @@ vec4 calcSpotLight(int idx,vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, v
 		specular *= intensity;
 
 		//attenuation
-		float dist = length(spotLights[idx].position - FragPos);
+		float dist = length(spotLights[idx].position - fs_in.FragPos);
 		float attenuation = 1.0f / (spotLights[idx].k0 + spotLights[idx].k1 * dist + spotLights[idx].k2 * (dist * dist));
 
 		ambient *= attenuation;

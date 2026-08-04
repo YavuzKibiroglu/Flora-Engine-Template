@@ -1,0 +1,55 @@
+#version 330 core
+
+struct PointLight {
+	vec3 position;
+
+	//attenuation constants
+	float k0;
+	float k1;
+	float k2;	
+
+	vec4 ambient;
+	vec4 diffuse;
+	vec4 specular;
+
+	float farPlane;
+
+	samplerCube depthBuffer;
+
+};
+
+struct DirLight{
+	vec3 direction;
+
+	vec4 ambient;
+	vec4 diffuse;
+	vec4 specular;
+
+	sampler2D depthBuffer;
+	mat4 lightSpaceMatrix;
+
+	float farPlane;
+};
+
+struct SpotLight{
+	vec3 position;
+	vec3 direction;
+
+	float cutOff;
+	float outerCutOff;
+
+	//attenuation constants
+	float k0;
+	float k1;
+	float k2;
+
+	vec4 ambient;
+	vec4 diffuse;
+	vec4 specular;
+
+	float nearPlane;
+	float farPlane;
+
+	sampler2D depthBuffer;
+	mat4 lightSpaceMatrix;
+};

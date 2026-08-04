@@ -75,11 +75,16 @@ int main()
 
 	//shaders
 	//Shader shader("Assets/Shaders/vertex.vs", "Assets/Shaders/fragment.fs");
-	Shader shader("Assets/Shaders/instanced/instanced.vs", "Assets/Shaders/fragment.fs");
+
+	Shader::loadIntoDefault("Assets/Shaders/DefaultHead.gh");
+
+	Shader shader("Assets/Shaders/instanced/instanced.vs", "Assets/Shaders/fragment.fs", nullptr, true);
 	Shader boxShader("Assets/Shaders/instanced/box.vs", "Assets/Shaders/instanced/box.fs"); 
 	Shader dirShadowShader("Assets/Shaders/Shadows/dirSpotShadow.vs", "Assets/Shaders/Shadows/dirShadow.fs");
 	Shader spotShadowShader("Assets/Shaders/Shadows/dirSpotShadow.vs", "Assets/Shaders/Shadows/pointSpotShadow.fs");
 	Shader pointShadowShader("Assets/Shaders/Shadows/pointShadow.vs", "Assets/Shaders/Shadows/pointSpotShadow.fs", "Assets/Shaders/Shadows/pointShadow.gs");
+
+	Shader::clearDefault();
 
 	//Shader skyboxShader("Assets/Shaders/skybox/skybox.vs", "Assets/Shaders/skybox/sky.fs");
 	//skyboxShader.use();

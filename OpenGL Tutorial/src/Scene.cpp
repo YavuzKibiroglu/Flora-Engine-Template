@@ -247,9 +247,6 @@ void Scene::renderShader(Shader shader, bool applyLighting)
 		shader.setInt("noSpotLights", noActiveLights);
 
 
-		shader.setBool("useBlinn", variableLog["useBlinn"].val<bool>());
-		shader.setBool("useGamma", variableLog["useGamma"].val<bool>());
-
 
 	}
 }

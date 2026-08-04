@@ -127,6 +127,7 @@
     <None Include="Assets\Shaders\Shadows\pointShadow.vs" />
     <None Include="Assets\Shaders\Shadows\pointShadow.gs" />
     <None Include="Assets\Shaders\Shadows\pointSpotShadow.fs" />
+    <None Include="Assets\Shaders\DefaultHead.gh" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h">
