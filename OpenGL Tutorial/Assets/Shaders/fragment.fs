@@ -8,6 +8,7 @@ struct Material {
 
 uniform sampler2D diffuse0;
 uniform sampler2D specular0;
+uniform sampler2D normal0;
 
 #define MAX_POINT_LIGHTS 20
 struct PointLight {
@@ -88,11 +89,10 @@ uniform Material material;
 uniform PointLight light;
 
 uniform vec3 viewPos;
-uniform bool useBlinn;
-uniform bool useGamma;
 
 
-uniform int noTex;
+uniform bool noTex;
+uniform bool noNormalMap;
 
 vec4 calcDirLight(vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, vec4 specMap);
 vec4 calcPointLight(int idx,vec3 norm,vec3 viewVec,vec3 viewDir,vec4 diffMap, vec4 specMap);
@@ -113,13 +113,20 @@ vec3 sampleOffsetDirections[20] = vec3[]
 void main(){
 
 	vec3 norm = normalize(Normal);
+
+	if(!noNormalMap)
+	{
+		norm = texture(normal0,TexCoord).rgb;
+		norm = normalize(norm * 2.0f - 1.0f);
+	}
+
 	vec3 viewVec = viewPos - FragPos;
 	vec3 viewDir = normalize(viewVec);
 	
 	vec4 diffMap;
 	vec4 specMap;
 
-	if(noTex == 1){
+	if(noTex){
 		diffMap = material.diffuse;
 		specMap = material.specular;
 	}
@@ -131,7 +138,7 @@ void main(){
 	vec4 result;
 
 	//directional
-	result += calcDirLight(norm,viewVec,viewDir,diffMap,specMap);
+	//result += calcDirLight(norm,viewVec,viewDir,diffMap,specMap);
 
 	//point lights
 	for(int i = 0; i < noPointLights;i++)
@@ -144,10 +151,8 @@ void main(){
 		result += calcSpotLight(i,norm,viewVec,viewDir,diffMap,specMap);
 	}
 
-	if(useGamma){
-		float gamma  = 2.2f;
-		result.rgb = pow(result.rgb,vec3(1.0f / gamma));
-	}
+	float gamma  = 2.2f;
+	result.rgb = pow(result.rgb,vec3(1.0f / gamma));
 
 	float near = 0.1f;
 	float far = 100.0f;
@@ -212,23 +217,19 @@ vec4 calcDirLight(vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, vec4 specM
 	if(diff > 0)
 	{
 		float dotProd = 0.0f;
-		if(useBlinn){
-			//blinn phobng model
-			vec3 halfwayDir = normalize(lightDir + viewDir);
-			dotProd = dot(norm,halfwayDir);
-		}
-		else{
-			//phong model
-			vec3 reflectDir = reflect(-lightDir,norm);
-			dotProd = dot(viewDir,reflectDir);
-		}
+		//blinn phobng model
+		vec3 halfwayDir = normalize(lightDir + viewDir);
+		dotProd = dot(norm,halfwayDir);
+		
+		
 
 		float spec = pow(max(dotProd,0.0f),material.shininess * 128);
 		specular = dirLight.specular * (spec * specMap);
 	}
 
 	
-	float shadow = calcDirLightShadow(norm,viewVec,lightDir);
+	//float shadow = calcDirLightShadow(norm,viewVec,lightDir);
+	float shadow = 0.0f;
 
 	return vec4(ambient + (1.0f - shadow) * (diffuse + specular));
 }
@@ -277,16 +278,10 @@ vec4 calcPointLight(int idx,vec3 norm,vec3 viewVec,vec3 viewDir,vec4 diffMap, ve
 	if(diff > 0)
 	{
 		float dotProd = 0.0f;
-		if(useBlinn){
-			//blinn phobng model
-			vec3 halfwayDir = normalize(lightDir + viewDir);
-			dotProd = dot(norm,halfwayDir);
-		}
-		else{
-			//phong model
-			vec3 reflectDir = reflect(-lightDir,norm);
-			dotProd = dot(viewDir,reflectDir);
-		}
+		//blinn phobng model
+		vec3 halfwayDir = normalize(lightDir + viewDir);
+		dotProd = dot(norm,halfwayDir);
+		
 
 		float spec = pow(max(dotProd,0.0f),material.shininess * 128);
 		specular = dirLight.specular * (spec * specMap);
@@ -300,7 +295,8 @@ vec4 calcPointLight(int idx,vec3 norm,vec3 viewVec,vec3 viewDir,vec4 diffMap, ve
 	diffuse *= attenuation;
 	specular *= attenuation;
 
-	float shadow =  calcPointLightShadow(idx,norm,viewVec,lightDir);
+	//float shadow =  calcPointLightShadow(idx,norm,viewVec,lightDir);
+	float shadow = 0.0f;
 
 	return vec4(ambient + (1.0 - shadow) * (diffuse + specular));
 }
@@ -360,20 +356,15 @@ vec4 calcSpotLight(int idx,vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, v
 		if(diff > 0)
 		{
 			float dotProd = 0.0f;
-			if(useBlinn){
-				//blinn phobng model
-				vec3 halfwayDir = normalize(lightDir + viewDir);
-				dotProd = dot(norm,halfwayDir);
-			}
-			else{
-				//phong model
-				vec3 reflectDir = reflect(-lightDir,norm);
-				dotProd = dot(viewDir,reflectDir);
+			//blinn phobng model
+			vec3 halfwayDir = normalize(lightDir + viewDir);
+			dotProd = dot(norm,halfwayDir);
+			
+			
+			float spec = pow(max(dotProd,0.0f),material.shininess * 128);
+			specular = dirLight.specular * (spec * specMap);
 		}
-
-		float spec = pow(max(dotProd,0.0f),material.shininess * 128);
-		specular = dirLight.specular * (spec * specMap);
-	}
+	
 
 		//intensity
 		float intensity = (theta - spotLights[idx].outerCutOff) / (spotLights[idx].cutOff - spotLights[idx].outerCutOff);
@@ -389,9 +380,11 @@ vec4 calcSpotLight(int idx,vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, v
 		diffuse *= attenuation;
 		specular *= attenuation;
 
-		float shadow = calcSpotLightShadow(idx,norm,viewVec,lightDir);
+		//float shadow = calcSpotLightShadow(idx,norm,viewVec,lightDir);
+		float shadow = 0.0f;
 
 		return vec4(ambient + (1.0 - shadow) * (diffuse + specular));
+	
 	}
 
 	else

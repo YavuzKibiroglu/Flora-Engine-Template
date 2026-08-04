@@ -123,10 +123,6 @@ bool Scene::init()
 
 	FT_Done_FreeType(ft);
 
-	variableLog["useBlinn"] = true;
-	variableLog["useGamma"] = true;
-	variableLog["dispOutline"] = false;
-
 	return true;
 
 }
@@ -187,22 +183,6 @@ void Scene::processInput(float dt)
 		textProjection = glm::ortho(0.0f, (float)scrWidth, 0.0f, (float)scrHeight);
 
 		cameraPos = cameras[activeCamera]->cameraPos;
-
-		if (Keyboard::keyWentDown(GLFW_KEY_B)) {
-			variableLog["useBlinn"] = !variableLog["useBlinn"].val<bool>();
-			std::cout << variableLog["useBlinn"].val<bool>() << std::endl;
-		}
-
-		if (Keyboard::keyWentDown(GLFW_KEY_G))
-		{
-			variableLog["useGamma"] = !variableLog["useGamma"].val<bool>();
-			std::cout << variableLog["useGamma"].val<bool>() << std::endl;
-		}
-
-		if (Keyboard::keyWentDown(GLFW_KEY_O))
-		{
-			variableLog["dispOutline"] = !variableLog["dispOutline"].val<bool>();
-		}
 	}
 }
 

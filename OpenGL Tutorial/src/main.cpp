@@ -18,6 +18,7 @@
 #include "graphics/models/Lamp.hpp"
 #include "graphics/models/Sphere.hpp"
 #include "graphics/models/Plane.hpp"
+#include "graphics/models/Brickwall.hpp"
 
 
 #include "physics/environment.h"
@@ -45,10 +46,10 @@ float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
 
-Sphere sphere(50);
-Cube cube(10);
+//Sphere sphere(50);
+//Cube cube(10);
 Lamp lamp(4);
-
+Brickwall wall;
 
 float mixValue = 0.2f;
 
@@ -60,7 +61,7 @@ int main()
 	std::cout <<"Hello World" << std::endl;
 	std::cout << sizeof(BoundTypes::AABB) << std::endl;
 
-	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 800, 600);
+	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
 		std::cout << "Could not open window" << std::endl;
 		glfwTerminate();
@@ -93,13 +94,15 @@ int main()
 
 	scene.registerModel(&lamp);
 
-	scene.registerModel(&sphere);
+	scene.registerModel(&wall);
+
+	//scene.registerModel(&sphere);
 
 	Box box;
 	box.init();
 
 
-	scene.registerModel(&cube);
+	//scene.registerModel(&cube);
 
 
 
@@ -120,6 +123,7 @@ int main()
 
 
 	glm::vec3 pointLightPositions[] = {
+		glm::vec3(1.0f, 1.0f, 0.0f),
 		glm::vec3(0.0f,  15.0f,  0.0f),
 		glm::vec3(2.3f, -3.3f, -4.0f),
 		glm::vec3(-4.0f,  2.0f, -12.0f),
@@ -130,13 +134,13 @@ int main()
 	glm::vec4 diffuse = glm::vec4(0.8f, 0.8f, 0.8f, 1.0f);
 	glm::vec4 specular = glm::vec4(1.0f);
 	float k0 = 1.0f;
-	float k1 = 0.09f;
-	float k2 = 0.032f;
+	float k1 = 0.0014f;
+	float k2 = 0.000007f;
 
 
 	PointLight pointLights[4];
 
-	for (unsigned int i = 0;i < 4;i++) {
+	for (unsigned int i = 0;i < 1;i++) {
 		pointLights[i] = PointLight(
 			pointLightPositions[i],
 			k0,k1,k2,
@@ -149,8 +153,8 @@ int main()
 	}
 	
 
-	SpotLight spotLight(glm::vec3(0.0f, 10.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f),
-		//cam.cameraPos,cam.cameraFront,cam.cameraUp,
+	SpotLight spotLight(//glm::vec3(0.0f, 10.0f, 0.0f), glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f),
+		cam.cameraPos,cam.cameraFront,cam.cameraUp,
 		glm::cos(glm::radians(12.5f)), glm::cos(glm::radians(20.0f)),
 		1.0f, 0.0014f, 0.000007f,
 		glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), glm::vec4(1.0f), glm::vec4(1.0f),
@@ -159,7 +163,7 @@ int main()
 	scene.spotLights.push_back(&spotLight);
 	//scene.activeSpotLights = 1;
 
-	scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
+	//scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
 	glm::vec3 cubePositions[] = {
 		{ 1.0f, 3.0f, -5.0f },
 		{ -7.25f, 2.1f, 1.5f },
@@ -172,9 +176,10 @@ int main()
 		{ 0.0f, 5.0f, 0.0f },
 	};
 	for (unsigned int i = 0; i < 9; i++) {
-		scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
+		//scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
 	}
 
+	scene.generateInstance(wall.id, glm::vec3(1.0f), 1.0f, glm::vec3(0.0f, 0.0f, -2.0f));
 
 	scene.initInstances();
 
@@ -204,38 +209,38 @@ int main()
 
 
 		std::stack<unsigned int> removeObjects;
-		for (int i = 0; i < sphere.currentNoInstances;i++) {
-			if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
-				scene.markForDeletion(sphere.instances[i]->instanceId);
-			}
-		}
+		//for (int i = 0; i < sphere.currentNoInstances;i++) {
+		//	if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
+		//		scene.markForDeletion(sphere.instances[i]->instanceId);
+		//	}
+		//}
 
-		if (scene.variableLog["dispOutline"].val<bool>())
-		{
-			glStencilMask(0x00);
-		}
+		//if (scene.variableLog["dispOutline"].val<bool>())
+		//{
+		//	glStencilMask(0x00);
+		//}
 
-		//scene.renderShader(shader);
+		////scene.renderShader(shader);
 
-		dirLight.shadowFBO.activate();
-		scene.renderDirLightShader(dirShadowShader);
-		renderScene(dirShadowShader);
+		//dirLight.shadowFBO.activate();
+		//scene.renderDirLightShader(dirShadowShader);
+		//renderScene(dirShadowShader);
 
-		for (unsigned int i = 0, len = scene.pointLights.size(); i < len; i++) {
-			if (State::isIndexActive(&scene.activePointLights, i)) {
-				scene.pointLights[i]->shadowFBO.activate();
-				scene.renderPointLightShader(pointShadowShader, i);
-				renderScene(pointShadowShader);
-			}
-		}
+		//for (unsigned int i = 0, len = scene.pointLights.size(); i < len; i++) {
+		//	if (State::isIndexActive(&scene.activePointLights, i)) {
+		//		scene.pointLights[i]->shadowFBO.activate();
+		//		scene.renderPointLightShader(pointShadowShader, i);
+		//		renderScene(pointShadowShader);
+		//	}
+		//}
 
-		for (unsigned int i = 0, len = scene.spotLights.size(); i < len; i++) {
-			if (State::isIndexActive(&scene.activeSpotLights, i)) {
-				scene.spotLights[i]->shadowFBO.activate();
-				scene.renderSpotLightShader(spotShadowShader,i);
-				renderScene(spotShadowShader);
-			}
-		}
+		//for (unsigned int i = 0, len = scene.spotLights.size(); i < len; i++) {
+		//	if (State::isIndexActive(&scene.activeSpotLights, i)) {
+		//		scene.spotLights[i]->shadowFBO.activate();
+		//		scene.renderSpotLightShader(spotShadowShader,i);
+		//		renderScene(spotShadowShader);
+		//	}
+		//}
 
 		scene.defaultFBO.activate();
 		scene.renderShader(shader);
@@ -267,22 +272,24 @@ int main()
 
 void renderScene(Shader shader)
 {
-	if (sphere.currentNoInstances > 0)
+	/*if (sphere.currentNoInstances > 0)
 	{
 		scene.renderInstances(sphere.id, shader, deltaTime);
 
-	}
-	scene.renderInstances(cube.id, shader, deltaTime);
+	}*/
+	//scene.renderInstances(cube.id, shader, deltaTime);
 
 	scene.renderInstances(lamp.id, shader, deltaTime);
+
+	scene.renderInstances(wall.id, shader, deltaTime);
 }
 
 void launchItem() {
-	RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(0.1f), 1.0f, cam.cameraPos);
+	/*RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(0.1f), 1.0f, cam.cameraPos);
 	if (rb) {
 		rb->transferEnergy(50.0f, cam.cameraFront);
 		rb->applyAcceleration(Environment::gravitationalAcceleration);
-	}
+	}*/
 }
 
 
@@ -291,10 +298,10 @@ void processInput(double dt)
 	scene.processInput(dt);
 
 	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
-		//scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
-		//scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
-		//scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
-		//scene.spotLights[0]->updateMatrices();
+		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
+		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+		scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
+		scene.spotLights[0]->updateMatrices();
 	}
 
 	if (Keyboard::key(GLFW_KEY_ESCAPE))
@@ -317,7 +324,7 @@ void processInput(double dt)
 
 	for (int i = 0; i < 4;i++) {
 		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
-			State::toggleIndex(&scene.activePointLights, i);
+			//State::toggleIndex(&scene.activePointLights, i);
 		}
 	}
 

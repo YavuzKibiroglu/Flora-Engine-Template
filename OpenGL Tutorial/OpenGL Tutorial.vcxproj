@@ -203,6 +203,7 @@
     <ClInclude Include="src\algorithms\trie.hpp" />
     <ClInclude Include="src\graphics\Cubemap.h" />
     <ClInclude Include="src\graphics\FrameMemory.hpp" />
+    <ClInclude Include="src\graphics\models\Brickwall.hpp" />
     <ClInclude Include="src\graphics\VertexMemory.hpp" />
     <ClInclude Include="src\graphics\Light.h" />
     <ClInclude Include="src\graphics\Material.h" />
@@ -242,6 +243,9 @@
     <Image Include="resources\textures\container.jpg" />
     <Image Include="resources\textures\flag.jpg" />
     <Image Include="resources\textures\flag_specular.jpg" />
+    <Image Include="resources\textures\Wall\brickwall_diffuse.jpg" />
+    <Image Include="resources\textures\Wall\brickwall_normal.jpg" />
+    <Image Include="resources\textures\Wall\brickwall_specullar.jpg" />
   </ItemGroup>
   <ItemGroup>
     <Object Include="x64\Debug\Camera.obj" />

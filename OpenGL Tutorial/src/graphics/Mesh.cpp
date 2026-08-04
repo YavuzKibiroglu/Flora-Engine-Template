@@ -75,15 +75,18 @@ void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indi
 
 void Mesh::render(Shader shader, unsigned int noInstances)
 {
+	shader.setBool("noNormalMap", true);
+
 	if (noTex) {
 		// materials
 		shader.Set4Float("material.diffuse", diffuse);
 		shader.Set4Float("material.specular", specular);
-		shader.setInt("noTex", 1);
+		shader.setBool("noTex", true);
 	}
 	else {
 		// textures
 		unsigned int diffuseIdx = 0;
+		unsigned int normalIdx = 0;
 		unsigned int specularIdx = 0;
 
 		for (unsigned int i = 0; i < textures.size(); i++) {
@@ -98,6 +101,10 @@ void Mesh::render(Shader shader, unsigned int noInstances)
 				name = "diffuse" + std::to_string(diffuseIdx++);
 				break;
 
+			case aiTextureType_NORMALS:
+				name = "normal" + std::to_string(normalIdx++);
+				shader.setBool("noNormalMap", false);
+				break;
 			case aiTextureType_SPECULAR:
 				name = "specular" + std::to_string(specularIdx++);
 				break;
@@ -114,7 +121,7 @@ void Mesh::render(Shader shader, unsigned int noInstances)
 			textures[i].bind();
 		}
 
-		shader.setInt("noTex", 0);
+		shader.setBool("noTex", false);
 	}
 
 	VAO.bind();

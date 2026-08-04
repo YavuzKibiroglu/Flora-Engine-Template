@@ -213,6 +213,9 @@
     <ClInclude Include="src\graphics\FrameMemory.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\models\Brickwall.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\textures\container.jpg">
@@ -264,6 +267,15 @@
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
     <Image Include="resources\skybox\right.png">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\textures\Wall\brickwall_diffuse.jpg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\textures\Wall\brickwall_normal.jpg">
+      <Filter>Kaynak Dosyaları</Filter>
+    </Image>
+    <Image Include="resources\textures\Wall\brickwall_specullar.jpg">
       <Filter>Kaynak Dosyaları</Filter>
     </Image>
   </ItemGroup>
