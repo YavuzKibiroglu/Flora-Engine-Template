@@ -217,6 +217,9 @@
     <ClInclude Include="src\graphics\models\Brickwall.hpp">
       <Filter>Üst Bilgi Dosyaları</Filter>
     </ClInclude>
+    <ClInclude Include="src\graphics\UniformMemory.hpp">
+      <Filter>Üst Bilgi Dosyaları</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\textures\container.jpg">

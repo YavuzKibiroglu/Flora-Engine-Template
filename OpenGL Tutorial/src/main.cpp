@@ -12,6 +12,7 @@
 #include "graphics/Model.h"
 #include "graphics/Cubemap.h"
 #include "graphics/FrameMemory.hpp"
+#include "graphics/UniformMemory.hpp"
 
 #include "graphics/models/Cube.hpp"
 #include "graphics/models/Box.hpp"
@@ -56,10 +57,16 @@ float mixValue = 0.2f;
 //Joystick mainJ(0);
 
 
+struct Color {
+	glm::vec3 c;
+};
+
 int main()
 {
 	std::cout <<"Hello World" << std::endl;
 	std::cout << sizeof(BoundTypes::AABB) << std::endl;
+
+	
 
 	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
@@ -85,6 +92,35 @@ int main()
 	Shader pointShadowShader("Assets/Shaders/Shadows/pointShadow.vs", "Assets/Shaders/Shadows/pointSpotShadow.fs", "Assets/Shaders/Shadows/pointShadow.gs");
 
 	Shader::clearDefault();
+
+	UBO::UBO ubo(0, { UBO::newColMatArray(3,4,4)});
+
+	ubo.attachToShader(shader, "Colors");
+	ubo.generate();
+	ubo.bind();
+	ubo.initNullData(GL_STATIC_DRAW);
+	ubo.clear();
+
+	ubo.bindRange();
+
+	ubo.startWrite();
+
+	Color colorArray[3] = { 
+		{{1.0f,0.0f,0.0f}},
+		{{0.0f,1.0f,0.0f}},
+		{{0.0f,0.0f,1.0f}} 
+	};
+
+	float fArr[3] = { 0.0f,0.0f,0.0f };
+
+	ubo.bind();
+	ubo.advanceArray(2 * 4);
+
+	glm::mat4 m = glm::translate(glm::mat4(1.0f), { 3.0f,0.0f,-5.0f });
+	ubo.writeArrayContainer<glm::mat4, glm::vec4>(&m, 4);
+
+	ubo.clear();
+
 
 	//Shader skyboxShader("Assets/Shaders/skybox/skybox.vs", "Assets/Shaders/skybox/sky.fs");
 	//skyboxShader.use();

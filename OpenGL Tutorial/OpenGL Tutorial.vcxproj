@@ -205,6 +205,7 @@
     <ClInclude Include="src\graphics\Cubemap.h" />
     <ClInclude Include="src\graphics\FrameMemory.hpp" />
     <ClInclude Include="src\graphics\models\Brickwall.hpp" />
+    <ClInclude Include="src\graphics\UniformMemory.hpp" />
     <ClInclude Include="src\graphics\VertexMemory.hpp" />
     <ClInclude Include="src\graphics\Light.h" />
     <ClInclude Include="src\graphics\Material.h" />

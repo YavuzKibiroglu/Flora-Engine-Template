@@ -33,11 +33,6 @@ in VS_OUT{
 	vec2 TexCoord;
 } fs_in;
 
-//uniform vec4 uniformColor;
-//uniform float visiblty;
-
-//uniform sampler2D texture1;
-//uniform sampler2D texture2;
 
 uniform Material material;
 uniform PointLight light;
@@ -63,6 +58,7 @@ vec3 sampleOffsetDirections[20] = vec3[]
    vec3(1, 0,  1), vec3(-1,  0,  1), vec3( 1,  0, -1), vec3(-1, 0, -1),
    vec3(0, 1,  1), vec3( 0, -1,  1), vec3( 0, -1, -1), vec3( 0, 0, 0)
 );
+
 
 void main(){
 
