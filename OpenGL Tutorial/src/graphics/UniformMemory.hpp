@@ -20,7 +20,7 @@ namespace UBO {
 		INVALID
 	};
 
-	unsigned int roundUpPow2(unsigned int val, unsigned char n) {
+	inline unsigned int roundUpPow2(unsigned int val, unsigned char n) {
 		unsigned int pow2n = 0b1 << n;
 		unsigned int divisor = pow2n - 1;
 

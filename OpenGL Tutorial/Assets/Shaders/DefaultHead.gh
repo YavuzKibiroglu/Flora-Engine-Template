@@ -1,5 +1,7 @@
 #version 330 core
 
+
+#define MAX_POINT_LIGHTS 20
 struct PointLight {
 	vec3 position;
 
@@ -14,8 +16,6 @@ struct PointLight {
 
 	float farPlane;
 
-	samplerCube depthBuffer;
-
 };
 
 struct DirLight{
@@ -25,12 +25,13 @@ struct DirLight{
 	vec4 diffuse;
 	vec4 specular;
 
-	sampler2D depthBuffer;
 	mat4 lightSpaceMatrix;
 
 	float farPlane;
 };
 
+
+#define MAX_SPOT_LIGHTS 5
 struct SpotLight{
 	vec3 position;
 	vec3 direction;
@@ -50,6 +51,15 @@ struct SpotLight{
 	float nearPlane;
 	float farPlane;
 
-	sampler2D depthBuffer;
 	mat4 lightSpaceMatrix;
+};
+
+layout (std140) uniform Lights{
+	DirLight dirLight;
+
+	int noPointLights;
+	PointLight pointLights[MAX_POINT_LIGHTS];
+
+	int noSpotLights;
+	SpotLight spotLights[MAX_SPOT_LIGHTS];
 };

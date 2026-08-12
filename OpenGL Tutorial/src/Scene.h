@@ -8,6 +8,7 @@
 #include "graphics/Model.h"
 #include "graphics/Text.h"
 #include "graphics/FrameMemory.hpp"
+#include "graphics/UniformMemory.hpp"
 
 #include "io/Camera.h"
 #include "io/Keyboard.h"
@@ -43,6 +44,8 @@ public:
 
 	FramebufferObject defaultFBO;
 
+	UBO::UBO lightUBO;
+
 
 	//callbacks
 	static void frameBufferSizeCallBack(GLFWwindow* window, int width, int height);
@@ -54,7 +57,7 @@ public:
 
 	bool init();
 
-	void prepare(Box &box);
+	void prepare(Box &box, std::vector<Shader> shaders);
 
 	/*
 	* main loop methods
@@ -119,10 +122,12 @@ public:
 	*/
 	
 	//Point Lights
+	unsigned int noPointLights;
 	std::vector<PointLight*> pointLights;
 	unsigned int activePointLights;
 
 	//spot lights
+	unsigned int noSpotLights;
 	std::vector<SpotLight*> spotLights;
 	unsigned int activeSpotLights;
 

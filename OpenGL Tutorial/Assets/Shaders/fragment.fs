@@ -10,18 +10,9 @@ uniform sampler2D diffuse0;
 uniform sampler2D specular0;
 uniform sampler2D normal0;
 
-#define MAX_POINT_LIGHTS 20
-
-uniform PointLight pointLights[MAX_POINT_LIGHTS];
-uniform int noPointLights;
-
-
-uniform DirLight dirLight;
-
-#define MAX_SPOT_LIGHTS 5
-
-uniform SpotLight spotLights[MAX_SPOT_LIGHTS];
-uniform int noSpotLights;
+uniform sampler2D dirLightBuffer;
+uniform samplerCube pointLightBuffers[MAX_POINT_LIGHTS];
+uniform sampler2D spotLightBuffers[MAX_SPOT_LIGHTS];
 
 out vec4 FragColor;
 
@@ -136,14 +127,14 @@ float calcDirLightShadow(vec3 norm,vec3 viewVec, vec3 lightDir){
 
 
 	float shadowSum = 0.0;
-	vec2 texelSize = 1.0 / textureSize(dirLight.depthBuffer,0);
+	vec2 texelSize = 1.0 / textureSize(dirLightBuffer,0);
 	float viewDist = length(viewVec);
 	float diskRadius = (1.0f + (viewDist / dirLight.farPlane)) / 30.0f;
 	for(int y = -1; y <= 1; y++)
 	{
 		for(int x = -1; x <= 1; x++)
 		{
-			float pcfDepth = texture(dirLight.depthBuffer,projCoords.xy + vec2(x,y) * texelSize * diskRadius).r;
+			float pcfDepth = texture(dirLightBuffer,projCoords.xy + vec2(x,y) * texelSize * diskRadius).r;
 			shadowSum += currentDepth - bias > pcfDepth ? 1.0f : 0.0f;
 		}
 	}
@@ -187,10 +178,6 @@ vec4 calcDirLight(vec3 norm,vec3 viewVec, vec3 viewDir, vec4 diffMap, vec4 specM
 float calcPointLightShadow(int idx, vec3 norm, vec3 viewVec, vec3 lightDir){
 	vec3 lightToFrag = fs_in.FragPos - pointLights[idx].position;
 
-	float closestDepth = texture(pointLights[idx].depthBuffer,lightToFrag).r;
-
-	closestDepth *= pointLights[idx].farPlane;
-
 	float currentDepth = length(lightToFrag);
 
 	float minBias = 0.005f;
@@ -201,7 +188,7 @@ float calcPointLightShadow(int idx, vec3 norm, vec3 viewVec, vec3 lightDir){
 	float viewDist = length(viewVec);
 	float diskRadius = (1.0f + (viewDist / pointLights[idx].farPlane)) / 30.0f;
 	for(int i = 0; i < NUM_SAMPLES; i++){
-		float closestDepth = texture(pointLights[idx].depthBuffer,lightToFrag + sampleOffsetDirections[i] * diskRadius).r;
+		float closestDepth = texture(pointLightBuffers[idx],lightToFrag + sampleOffsetDirections[i] * diskRadius).r;
 		closestDepth *= pointLights[idx].farPlane;
 
 		if(currentDepth - bias > closestDepth){
@@ -270,14 +257,14 @@ float calcSpotLightShadow(int idx, vec3 norm,vec3 viewVec, vec3 lightDir){
 
 
 	float shadowSum = 0.0;
-	vec2 texelSize = 1.0 / textureSize(spotLights[idx].depthBuffer,0);
+	vec2 texelSize = 1.0 / textureSize(spotLightBuffers[idx],0);
 	float viewDist = length(viewVec);
 	float diskRadius = (1.0f + (viewDist / spotLights[idx].farPlane)) / 30.0f;
 	for(int y = -1; y <= 1; y++)
 	{
 		for(int x = -1; x <= 1; x++)
 		{
-			float pcfDepth = texture(spotLights[idx].depthBuffer,projCoords.xy + vec2(x,y) * texelSize * diskRadius).r;
+			float pcfDepth = texture(spotLightBuffers[idx],projCoords.xy + vec2(x,y) * texelSize * diskRadius).r;
 			pcfDepth *= spotLights[idx].farPlane;
 
 			shadowSum += currentDepth - bias > pcfDepth ? 1.0f : 0.0f;

@@ -93,34 +93,6 @@ int main()
 
 	Shader::clearDefault();
 
-	UBO::UBO ubo(0, { UBO::newColMatArray(3,4,4)});
-
-	ubo.attachToShader(shader, "Colors");
-	ubo.generate();
-	ubo.bind();
-	ubo.initNullData(GL_STATIC_DRAW);
-	ubo.clear();
-
-	ubo.bindRange();
-
-	ubo.startWrite();
-
-	Color colorArray[3] = { 
-		{{1.0f,0.0f,0.0f}},
-		{{0.0f,1.0f,0.0f}},
-		{{0.0f,0.0f,1.0f}} 
-	};
-
-	float fArr[3] = { 0.0f,0.0f,0.0f };
-
-	ubo.bind();
-	ubo.advanceArray(2 * 4);
-
-	glm::mat4 m = glm::translate(glm::mat4(1.0f), { 3.0f,0.0f,-5.0f });
-	ubo.writeArrayContainer<glm::mat4, glm::vec4>(&m, 4);
-
-	ubo.clear();
-
 
 	//Shader skyboxShader("Assets/Shaders/skybox/skybox.vs", "Assets/Shaders/skybox/sky.fs");
 	//skyboxShader.use();
@@ -224,7 +196,7 @@ int main()
 
 	scene.initInstances();
 
-	scene.prepare(box);
+	scene.prepare(box,{shader});
 
 	scene.variableLog["time"] = (double)0.0f;
 

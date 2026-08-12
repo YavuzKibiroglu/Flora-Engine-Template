@@ -18,24 +18,10 @@ PointLight::PointLight(glm::vec3 position, float k0, float k1, float k2, glm::ve
 }
 
 void PointLight::render(Shader shader,int idx,unsigned int textureIdx) {
-	std::string name = "pointLights[" + std::to_string(idx) + "]";
-
-	shader.set3Float(name + ".position", position);
-
-	shader.setFloat(name + ".k0", k0);
-	shader.setFloat(name + ".k1", k1);
-	shader.setFloat(name + ".k2", k2);
-
-	shader.set4Float(name + ".ambient", ambient);
-	shader.set4Float(name + ".diffuse", diffuse);
-	shader.set4Float(name + ".specular", specular);
-
-	shader.setFloat(name + ".nearPlane", nearPlane);
-	shader.setFloat(name + ".farPlane", farPlane);
 
 	glActiveTexture(GL_TEXTURE0 + textureIdx);
 	shadowFBO.cubemap.bind();
-	shader.setInt(name + ".depthBuffer", textureIdx);
+	shader.setInt("pointLightBuffers[" + std::to_string(idx) + "]", textureIdx);
 }
 void PointLight::updateMatrices()
 {
@@ -83,21 +69,11 @@ DirLight::DirLight(glm::vec3 direction, glm::vec4 ambient, glm::vec4 diffuse, gl
 }
 
 void DirLight::render(Shader shader,unsigned int textureIdx) {
-	std::string name = "dirLight";
-
-	shader.set3Float(name + ".direction", direction);
-
-	shader.set4Float(name + ".ambient", ambient);
-	shader.set4Float(name + ".diffuse", diffuse);
-	shader.set4Float(name + ".specular", specular);
-
-	shader.setFloat("dirLight.farPlane", br.max.z);
 
 	glActiveTexture(GL_TEXTURE0 + textureIdx);
 	shadowFBO.textures[0].bind();
-	shader.setInt("dirLight.depthBuffer", textureIdx);
+	shader.setInt("dirLightBuffer", textureIdx);
 
-	shader.SetMat4("dirLight.lightSpaceMatrix", lightSpaceMatrix);
 
 }
 
@@ -136,27 +112,10 @@ SpotLight::SpotLight(glm::vec3 position, glm::vec3 direction, glm::vec3 up, floa
 }
 
 void SpotLight::render(Shader shader, int idx, unsigned int textureIdx) {
-	std::string name = "spotLights[" + std::to_string(idx) + "]";
-
-	shader.set3Float(name + ".position", position);
-	shader.set3Float(name + ".direction", direction);
-
-	shader.setFloat(name + ".cutOff", cutOff);
-	shader.setFloat(name + ".outerCutOff", outerCutOff);
-
-	shader.setFloat(name + ".k0", k0);
-	shader.setFloat(name + ".k1", k1);
-	shader.setFloat(name + ".k2", k2);
-
-	shader.set4Float(name + ".ambient", ambient);
-	shader.set4Float(name + ".diffuse", diffuse);
-	shader.set4Float(name + ".specular", specular);
 
 	glActiveTexture(GL_TEXTURE0 + textureIdx);
 	shadowFBO.textures[0].bind();
-
-	shader.setInt(name + ".depthBuffer", textureIdx);
-	shader.SetMat4(name + ".lightSpaceMatrix", lightSpaceMatrix);
+	shader.setInt("spotLightBuffers[" + std::to_string(idx) + "]", textureIdx);
 }
 
 void SpotLight::updateMatrices()
