@@ -11,9 +11,7 @@ public:
 		loadModel("resources/models/m4a1/scene.gltf");
 	}
 
-	void render(Shader shader, float dt, Scene* scene, bool setModel = false) {
-		glm::mat4 model = glm::mat4(1.0f);
-
+	void render(Shader shader, float dt, Scene* scene, glm::mat4 model) {
 
 		//set position
 		rb.pos = scene->getActiveCamera()->cameraPos - glm::vec3(scene->getActiveCamera()->cameraUp * 1.85f) + glm::vec3(scene->getActiveCamera()->cameraFront * 7.0f);
@@ -42,8 +40,6 @@ public:
 		//scale
 		model = glm::scale(model, size);
 
-		shader.SetMat4("model", model);
-
-		Model::render(shader,dt,scene, false);
+		Model::render(shader,dt,scene, model);
 	}
 };

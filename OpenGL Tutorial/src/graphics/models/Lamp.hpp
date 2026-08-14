@@ -17,13 +17,6 @@ public:
 	}
 
 
-	void render(Shader shader,float dt,Scene* scene,bool setModel = true)
-	{
-		//set light color
-		shader.set3Float("lightColor", lightColor);
-
-		Cube::render(shader,dt,scene,setModel);
-	}
 };
 
 

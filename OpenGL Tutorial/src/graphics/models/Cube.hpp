@@ -82,9 +82,11 @@ public:
         aiColor4D diff(m.diffuse.r, m.diffuse.g, m.diffuse.b,1.0f);
         aiColor4D spec(m.specular.r, m.specular.g, m.specular.b, 1.0f);
 
-        Mesh ret(br,diff,spec);
+        std::vector<Vertex> vertexList = Vertex::genList(vertices, noVertices);
+        Vertex::calcTanVectors(vertexList, indices);
 
-        ret.loadData(Vertex::genList(vertices, noVertices), indices);
+        Mesh ret(br,diff,spec);
+        ret.loadData(vertexList, indices);
 
         meshes.push_back(ret);
         boundingRegions.push_back(br);
