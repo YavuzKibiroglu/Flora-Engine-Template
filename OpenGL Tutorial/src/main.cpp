@@ -23,6 +23,7 @@
 
 
 #include "physics/environment.h"
+#include "physics/CollisionMesh.h"
 
 #include "algorithms/States.hpp"
 
@@ -64,9 +65,33 @@ struct Color {
 int main()
 {
 	std::cout <<"Hello World" << std::endl;
-	std::cout << sizeof(BoundTypes::AABB) << std::endl;
 
-	
+	float P[9] = {
+		0.0f,0.0f,1.0f,
+		0.0f,1.0f,0.0f,
+		1.0f,0.0f,0.0f
+	};
+
+	unsigned int Pi[3] = {
+		0,1,2
+	};
+
+	float U[9] = {
+		-1.0f,1.0f,0.0f,
+		0.0f,0.0f,0.0f,
+		1.0f,2.0f,0.5f
+	};
+
+	unsigned int Ui[3]{
+		0,1,2
+	};
+
+	CollisionMesh PF(3, P, 1, Pi);
+	CollisionMesh UF(3, U, 1, Ui);
+
+	std::cout << PF.faces[0].collidesWith(UF.faces[0]) << std::endl;
+
+	return 0;
 
 	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
