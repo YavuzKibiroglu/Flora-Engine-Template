@@ -38,7 +38,7 @@ public:
 		}
 
 		//scale
-		model = glm::scale(model, size);
+		model = glm::scale(model, rb.size);
 
 		Model::render(shader,dt,scene, model);
 	}

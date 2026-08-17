@@ -18,21 +18,30 @@ public:
 			0.5f,-0.5f,0.5f, 0.0f,0.0f,1.0f, 1.0f, 0.0f,
 		};
 
-		std::vector<unsigned int> indices = {
+		float collisionVertices[] = {
+			0.5f,0.5f,0.0f,
+			-0.5f,0.5f,0.0f,
+			-0.5f,-0.5f,0.0f,
+			0.5f,-0.5f,0.0f
+		};
+
+		unsigned int indices[] = {
 			0,1,3,
 			1,2,3
 		};
 
 		BoundingRegion br(glm::vec3(-0.5f, -0.5f, 0.0f), glm::vec3(0.5f, 0.5f, 0.0f));
+		
+		Mesh ret = processMesh(br,
+			noVertices, quadVertices,
+			6, indices,
+			true,
+			noVertices, collisionVertices,
+			2, indices);
 
-		std::vector<Vertex> vertexList = Vertex::genList(quadVertices, noVertices);
-		Vertex::calcTanVectors(vertexList, indices);
+		ret.setupTextures(textures);
 
-		Mesh ret(br, textures);
-		ret.loadData(vertexList,indices,true);
-
-		meshes.push_back(ret);
-		boundingRegions.push_back(br);
+		addMesh(&ret);
 	}
 
 

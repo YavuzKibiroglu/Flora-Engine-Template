@@ -152,6 +152,9 @@ bool Face::collidesWith(Face& face)
 
 			glm::mat<4,3, float> m(P2, P3, this->norm, intersection);
 			//glm::mat4x3 m(P2, P3, this->norm, intersection);
+
+			rref(m);
+
 			c1 = m[3][0];
 			c2 = m[3][1];
 			c3 = m[3][2];

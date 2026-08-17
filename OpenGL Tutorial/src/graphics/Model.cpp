@@ -1,15 +1,15 @@
 #include "Model.h"
 #include "../physics/environment.h"
+#include "../Scene.h"
 
 
 
 Model::Model(std::string id, BoundTypes boundType, unsigned int maxNoInstances, unsigned int flags) 
-	:id(id),boundType(boundType),switches(flags),currentNoInstances(0),maxNoInstances(maxNoInstances) {
+	:id(id),boundType(boundType),switches(flags),currentNoInstances(0),maxNoInstances(maxNoInstances),collision(nullptr) {
 	
 };
 
 void Model::init(){
-
 }
 
 RigidBody* Model::generateInstance(glm::vec3 size, float mass, glm::vec3 pos)
@@ -163,13 +163,25 @@ void Model::loadModel(std::string path)
 	processNode(scene->mRootNode, scene);
 }
 
+void Model::enableCollisionModel()
+{
+	if (!this->collision) {
+		this->collision = new CollisionModel(this);
+	}
+}
+
+void Model::addMesh(Mesh* mesh)
+{
+	meshes.push_back(*mesh);
+	boundingRegions.push_back(mesh->br);
+}
+
 void Model::processNode(aiNode* node, const aiScene* scene) {
 	// process all meshes
 	for (unsigned int i = 0; i < node->mNumMeshes; i++) {
 		aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
 		Mesh newMesh = processMesh(mesh, scene);
-		meshes.push_back(newMesh);
-		boundingRegions.push_back(newMesh.br);
+		addMesh(&newMesh);
 	}
 
 	// process all child nodes
@@ -310,6 +322,41 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	}
 
 	ret.loadData(vertices, indices);
+
+	return ret;
+}
+
+Mesh Model::processMesh(BoundingRegion br,
+	unsigned int noVertices, float* vertices,
+	unsigned int noIndices, unsigned int* indices,
+	bool calcTanVectors,
+	unsigned int noCollisionPoints, float* collisionPoints,
+	unsigned int noCollisionFaces, unsigned int* collisionIndices,
+	bool pad)
+{
+	std::vector<Vertex> vertexList = Vertex::genList(vertices, noVertices);
+
+	std::vector<unsigned int> indexList(noIndices);
+	if (indices) {
+		memcpy(indexList.data(), indices, noIndices * sizeof(unsigned int));
+	}
+	else {
+		for (unsigned int i = 0; i < noIndices;i++) {
+			indexList[i] = i;
+		}
+	}
+
+	if (calcTanVectors) {
+		Vertex::calcTanVectors(vertexList, indexList);
+	}
+
+	Mesh ret(br);
+	ret.loadData(vertexList, indexList, pad);
+
+	if (noCollisionPoints) {
+		enableCollisionModel();
+		ret.loadCollisionMesh(noCollisionPoints, collisionPoints, noCollisionFaces, collisionIndices);
+	}
 
 	return ret;
 }

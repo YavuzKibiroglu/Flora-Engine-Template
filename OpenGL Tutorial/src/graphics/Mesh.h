@@ -9,12 +9,15 @@
 
 #include "Shader.hpp"
 #include "Texture.h"
+#include "Material.h"
 
 #include "VertexMemory.hpp"
 
 #include "models/Box.hpp"
 
 #include "../algorithms/Bounds.h"
+
+#include "../physics/CollisionMesh.h"
 
 
 struct Vertex {
@@ -34,6 +37,8 @@ class Mesh {
 public:
 	BoundingRegion br;
 
+	CollisionMesh* collision;
+
 	std::vector<Vertex> vertices;
 	std::vector<unsigned int> indices;
 	ArrayObject VAO;
@@ -43,10 +48,20 @@ public:
 	aiColor4D specular;
 
 	Mesh();
+	Mesh(BoundingRegion br);
 	Mesh(BoundingRegion br, std::vector<Texture> textures);
 	Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec);
+	Mesh(BoundingRegion br, Material m);
 
 	void loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices,bool pad = false);
+
+	void loadCollisionMesh(unsigned int noPoints, float* coordinates,unsigned int noFaces,unsigned int* indices);
+
+	void setupTextures(std::vector<Texture> textures);
+
+	void setupColors(aiColor4D diff, aiColor4D spec);
+
+	void setupMaterial(Material mat);
 
 	void render(Shader shader, unsigned int noInstances);
 

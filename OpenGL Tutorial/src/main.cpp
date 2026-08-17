@@ -91,7 +91,6 @@ int main()
 
 	std::cout << PF.faces[0].collidesWith(UF.faces[0]) << std::endl;
 
-	return 0;
 
 	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {

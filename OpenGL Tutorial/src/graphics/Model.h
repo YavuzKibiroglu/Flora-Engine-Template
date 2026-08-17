@@ -11,6 +11,7 @@
 #include "Mesh.h"
 
 #include "../physics/rigidbody.h"
+#include "../physics/CollisionModel.h"
 
 #include "../Scene.h"
 
@@ -28,12 +29,14 @@ public:
 
 	std::string id;
 
-	RigidBody rb;
-	glm::vec3 size;
-
 	BoundTypes boundType;
 
+	RigidBody rb;
+
 	std::vector<Mesh> meshes;
+
+	CollisionModel* collision;
+
 	std::vector<BoundingRegion> boundingRegions;
 
 	std::vector<RigidBody*> instances;
@@ -54,6 +57,10 @@ public:
 
 	void loadModel(std::string path);
 
+	void enableCollisionModel();
+
+	void addMesh(Mesh* mesh);
+
 	virtual void render(Shader shader,float dt,Scene *scene, glm::mat4 model = glm::mat4(1.0f));
 
 	void cleanup();
@@ -72,7 +79,17 @@ protected:
 	std::vector<Texture> textures_loaded;
 
 	void processNode(aiNode* node, const aiScene* scene);
+
 	Mesh processMesh(aiMesh* mesh, const aiScene* scene);
+
+	Mesh processMesh(BoundingRegion br,
+		unsigned int noVertices, float* vertices,
+		unsigned int noIndices, unsigned int* indices,
+		bool calcTanVectors = true,
+		unsigned int noCollisionPoints = 0, float* collisionPoints = NULL,
+		unsigned int noCollisionFaces = 0, unsigned int* collisionIndices = NULL,
+		bool pad = false);
+
 	std::vector<Texture> loadTextures(aiMaterial* mat, aiTextureType type);
 
 	BufferObject posVBO;
