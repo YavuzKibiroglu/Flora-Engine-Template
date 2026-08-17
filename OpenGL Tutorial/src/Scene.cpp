@@ -454,9 +454,9 @@ void Scene::registerModel(Model* model)
 	models.insert(model->id, model);
 }
 
-RigidBody* Scene::generateInstance(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos)
+RigidBody* Scene::generateInstance(std::string modelId,float mass, glm::vec3 pos,glm::vec3 rot,glm::vec3 size)
 {
-	RigidBody* rb = models[modelId]->generateInstance(size, mass, pos);
+	RigidBody* rb = models[modelId]->generateInstance(size, mass, pos,rot);
 	if (rb) {
 		std::string id = generateId();
 		rb->instanceId = id;

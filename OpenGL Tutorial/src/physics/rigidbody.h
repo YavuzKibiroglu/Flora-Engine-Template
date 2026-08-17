@@ -21,6 +21,11 @@ public:
 
 	glm::vec3 size;
 
+	glm::vec3 rot;
+
+	glm::mat4 model;
+	glm::mat3 normalModel;
+
 	std::string modelId;
 	std::string instanceId;
 
@@ -29,7 +34,10 @@ public:
 
 	RigidBody();
 
-	RigidBody(std::string modelId,glm::vec3 size = glm::vec3(1.0f), float mass = 1.0f, glm::vec3 pos = glm::vec3(0.0f));
+	RigidBody(std::string modelId,glm::vec3 size = glm::vec3(1.0f),
+		float mass = 1.0f,
+		glm::vec3 pos = glm::vec3(0.0f),
+		glm::vec3 rot = glm::vec3(0.0f));
 
 	void update(float dt);
 

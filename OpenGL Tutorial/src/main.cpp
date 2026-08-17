@@ -184,7 +184,7 @@ int main()
 			ambient,diffuse,specular,
 			0.5f,50.0f
 		);
-		scene.generateInstance(lamp.id, glm::vec3(0.25f), 0.25f, pointLightPositions[i]);
+		scene.generateInstance(lamp.id,0.25f, pointLightPositions[i], glm::vec3(0.0f), glm::vec3(0.25f));
 		scene.pointLights.push_back(&pointLights[i]);
 		State::activateIndex(&scene.activePointLights, i);
 	}
@@ -216,7 +216,7 @@ int main()
 		//scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
 	}
 
-	scene.generateInstance(wall.id, glm::vec3(1.0f), 1.0f, glm::vec3(0.0f, 0.0f, -2.0f));
+	scene.generateInstance(wall.id, 1.0f, { 0.0f, 0.0f, 2.0f }, { -1.0f,glm::pi<float>(),0.0f }, glm::vec3(1.0f));
 
 	scene.initInstances();
 

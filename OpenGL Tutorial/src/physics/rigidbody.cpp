@@ -1,5 +1,11 @@
 #include "rigidbody.h"
 
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/quaternion.hpp>
+
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/quaternion.hpp>
+
 
 bool RigidBody::operator==(RigidBody rb) {
 	return instanceId == rb.instanceId;
@@ -11,13 +17,22 @@ bool RigidBody::operator==(std::string id) {
 
 RigidBody::RigidBody(){}
 
-RigidBody::RigidBody(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos)
-	: modelId(modelId),size(size),mass(mass),pos(pos),velocity(0.0f),acceleration(0.0f),state(0){
+RigidBody::RigidBody(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos,glm::vec3 rot)
+	: modelId(modelId),size(size),mass(mass),pos(pos), rot(rot), velocity(0.0f), acceleration(0.0f), state(0) {
+	update(0.0f);
 }
 
 void RigidBody::update(float dt) {
 	pos += velocity * dt + 0.5f * acceleration * dt * dt;
 	velocity += acceleration * dt;
+
+	glm::mat4 rotMat = glm::toMat4(glm::quat(rot));
+
+	model = glm::translate(glm::mat4(1.0f), pos);
+	model = model * rotMat;
+	model = glm::scale(model, size);
+
+	normalModel = glm::transpose(glm::inverse(glm::mat3(model))); // buna bak
 }
 
 void RigidBody::applyForce(glm::vec3 force) {

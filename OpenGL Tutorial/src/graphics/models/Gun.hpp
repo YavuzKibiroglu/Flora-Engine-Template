@@ -11,6 +11,7 @@ public:
 		loadModel("resources/models/m4a1/scene.gltf");
 	}
 
+	/*
 	void render(Shader shader, float dt, Scene* scene, glm::mat4 model) {
 
 		//set position
@@ -42,4 +43,5 @@ public:
 
 		Model::render(shader,dt,scene, model);
 	}
+	*/
 };

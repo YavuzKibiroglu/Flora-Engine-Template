@@ -51,7 +51,7 @@ public:
 
 	virtual void init();
 
-	RigidBody* generateInstance(glm::vec3 size, float mass, glm::vec3 pos);
+	RigidBody* generateInstance(glm::vec3 size, float mass, glm::vec3 pos,glm::vec3 rot);
 
 	void initInstances();
 
@@ -61,7 +61,7 @@ public:
 
 	void addMesh(Mesh* mesh);
 
-	virtual void render(Shader shader,float dt,Scene *scene, glm::mat4 model = glm::mat4(1.0f));
+	virtual void render(Shader shader,float dt,Scene *scene);
 
 	void cleanup();
 
@@ -91,9 +91,9 @@ protected:
 		bool pad = false);
 
 	std::vector<Texture> loadTextures(aiMaterial* mat, aiTextureType type);
-
-	BufferObject posVBO;
-	BufferObject sizeVBO;
+	
+	BufferObject modelVBO;
+	BufferObject normalModelVBO;
 		
 };
 
