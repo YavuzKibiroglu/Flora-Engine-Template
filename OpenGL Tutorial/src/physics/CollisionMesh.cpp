@@ -2,6 +2,8 @@
 #include "CollisionModel.h"
 #include "rigidbody.h"
 
+#include <limits>
+
 #define CASE0 (char)0
 #define CASE1 (char)1
 #define CASE2 (char)2
@@ -222,9 +224,41 @@ bool Face::collidesWithSphere(RigidBody* thisRB, BoundingRegion& br)
 
 CollisionMesh::CollisionMesh(unsigned int noPoints, float* coordinates, unsigned int noFaces, unsigned int* indices)
 	: points(noPoints),faces(noFaces){
+
+	glm::vec3 min(std::numeric_limits<float>::infinity());
+	glm::vec3 max = -1.0f * min;
+
 	for (unsigned int i = 0; i < noPoints;i++) {
 		points[i] = { coordinates[i * 3 + 0], coordinates[i * 3 + 1], coordinates[i * 3 + 2] };
+
+		for (int j = 0; j < 3; j++) {
+			if (points[i][j] < min[j]) {
+				min[j] = points[i][j];
+			}
+			if (points[i][j] > max[j]) {
+				max[j] = points[i][j];
+			}
+		}
 	}
+
+	glm::vec3 center = (min + max) / 2.0f;
+
+	float maxRadiusSquared = 0.0f;
+
+	for (unsigned int i = 0; i < noPoints; i++) {
+		float radiusSquared = 0.0f;
+		for (int j = 0; j < 3; j++) {
+			radiusSquared += (points[i][j] - center[j]) * (points[i][j] - center[j]);
+		}
+
+		if (radiusSquared > maxRadiusSquared) {
+			maxRadiusSquared = radiusSquared;
+		}
+	}
+
+	this->br = BoundingRegion(center, sqrt(maxRadiusSquared));
+	this->br.collisionMesh = this;
+
 
 	for (unsigned int i = 0; i < noFaces;i++) {
 		unsigned int i1 = indices[i * 3 + 0];

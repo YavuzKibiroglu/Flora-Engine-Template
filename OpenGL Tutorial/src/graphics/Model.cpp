@@ -4,8 +4,8 @@
 
 
 
-Model::Model(std::string id, BoundTypes boundType, unsigned int maxNoInstances, unsigned int flags) 
-	:id(id),boundType(boundType),switches(flags),currentNoInstances(0),maxNoInstances(maxNoInstances),collision(nullptr) {
+Model::Model(std::string id, unsigned int maxNoInstances, unsigned int flags) 
+	:id(id),switches(flags),currentNoInstances(0),maxNoInstances(maxNoInstances),collision(nullptr) {
 	
 };
 
@@ -198,7 +198,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	std::vector<unsigned int> indices;
 	std::vector<Texture> textures;
 
-	BoundingRegion br(boundType);
+	BoundingRegion br(BoundTypes::SPHERE);
 	glm::vec3 min((float)(~0)); //maximum float
 	glm::vec3 max(-(float)(~0)); //minimum float
 
@@ -240,44 +240,45 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 		}
 
 		// tangent
-		vertex.tangent = {
-			mesh->mTangents[i].x,
-			mesh->mTangents[i].y,
-			mesh->mTangents[i].z
-		};
+		if (mesh->mTangents) {
+			vertex.tangent = glm::vec3(
+				mesh->mTangents[i].x,
+				mesh->mTangents[i].y,
+				mesh->mTangents[i].z
+				);
+		} 
+		else {
+			vertex.tangent = glm::vec3(0.0f);  // or use a default tangent
+		}
+
 
 		vertices.push_back(vertex);
 	}
 
 	//process min/max for BR
-	if (boundType == BoundTypes::AABB) {
-		// assign max and min
-		br.ogMax = max;
-		br.max = max;
+	
+	//calculate max distance from the center
+	br.center = (min + max) / 2.0f;
+	br.ogCenter = br.center;
 
-		br.ogMin = min;
-		br.min = min;
-	}
-	else {
-		//calculate max distance from the center
-		br.center = BoundingRegion(min, max).calculateCenter();
-		br.ogCenter = br.center;
-		float maxRadiusSquared = 0.0f;
+	br.collisionMesh = NULL;
 
-		for (unsigned int i = 0; i < mesh->mNumVertices;i++) {
-			float radiusSquared = 0.0f; //distance for this vertex
-				for (int j = 0; j < 3;j++) {
-					radiusSquared += (vertices[i].pos[j] - br.center[j]) * (vertices[i].pos[j] - br.center[j]);
+	float maxRadiusSquared = 0.0f;
+
+	for (unsigned int i = 0; i < mesh->mNumVertices;i++) {
+		float radiusSquared = 0.0f; //distance for this vertex
+			for (int j = 0; j < 3;j++) {
+				radiusSquared += (vertices[i].pos[j] - br.center[j]) * (vertices[i].pos[j] - br.center[j]);
 			}
-				if (radiusSquared > maxRadiusSquared) {
-					// found new squared radius
-					maxRadiusSquared = radiusSquared;
+			if (radiusSquared > maxRadiusSquared) {
+				// found new squared radius
+				maxRadiusSquared = radiusSquared;
 			}
-		}
-
-		br.radius = sqrt(maxRadiusSquared);
-		br.ogRadius = br.radius;
 	}
+
+	br.radius = sqrt(maxRadiusSquared);
+	br.ogRadius = br.radius;
+	
 
 	// process indices
 	for (unsigned int i = 0; i < mesh->mNumFaces; i++)

@@ -48,7 +48,7 @@ float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
 
-//Sphere sphere(50);
+Sphere sphere(50);
 //Cube cube(10);
 Lamp lamp(4);
 Brickwall wall;
@@ -104,8 +104,6 @@ int main()
 	};
 	CollisionMesh VF(3, V, 1, Vi);
 	RigidBody vrb;
-	vrb.pos = { 0.0f, 10.0f, 0.0f };
-	vrb.update(0.0f);
 
 	//vrb.pos = { 0.0f,10.0f,0.0f };
 	//vrb.update(0.0f);
@@ -118,7 +116,6 @@ int main()
 
 	std::cout << VF.faces[0].collidesWithSphere(&vrb, br);
 
-	return 0;
 
 	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
@@ -161,7 +158,7 @@ int main()
 
 	scene.registerModel(&wall);
 
-	//scene.registerModel(&sphere);
+	scene.registerModel(&sphere);
 
 	Box box;
 	box.init();
@@ -267,6 +264,8 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
+		//launchItem();	
+
 
 		// Render New Color
 		scene.update();
@@ -274,38 +273,11 @@ int main()
 
 
 		std::stack<unsigned int> removeObjects;
-		//for (int i = 0; i < sphere.currentNoInstances;i++) {
-		//	if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
-		//		scene.markForDeletion(sphere.instances[i]->instanceId);
-		//	}
-		//}
-
-		//if (scene.variableLog["dispOutline"].val<bool>())
-		//{
-		//	glStencilMask(0x00);
-		//}
-
-		////scene.renderShader(shader);
-
-		//dirLight.shadowFBO.activate();
-		//scene.renderDirLightShader(dirShadowShader);
-		//renderScene(dirShadowShader);
-
-		//for (unsigned int i = 0, len = scene.pointLights.size(); i < len; i++) {
-		//	if (State::isIndexActive(&scene.activePointLights, i)) {
-		//		scene.pointLights[i]->shadowFBO.activate();
-		//		scene.renderPointLightShader(pointShadowShader, i);
-		//		renderScene(pointShadowShader);
-		//	}
-		//}
-
-		//for (unsigned int i = 0, len = scene.spotLights.size(); i < len; i++) {
-		//	if (State::isIndexActive(&scene.activeSpotLights, i)) {
-		//		scene.spotLights[i]->shadowFBO.activate();
-		//		scene.renderSpotLightShader(spotShadowShader,i);
-		//		renderScene(spotShadowShader);
-		//	}
-		//}
+		for (int i = 0; i < sphere.currentNoInstances;i++) {
+			if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
+				scene.markForDeletion(sphere.instances[i]->instanceId);
+			}
+		}
 
 		scene.defaultFBO.activate();
 		scene.renderShader(shader);
@@ -337,11 +309,11 @@ int main()
 
 void renderScene(Shader shader)
 {
-	/*if (sphere.currentNoInstances > 0)
+	if (sphere.currentNoInstances > 0)
 	{
 		scene.renderInstances(sphere.id, shader, deltaTime);
 
-	}*/
+	}
 	//scene.renderInstances(cube.id, shader, deltaTime);
 
 	scene.renderInstances(lamp.id, shader, deltaTime);
@@ -350,11 +322,11 @@ void renderScene(Shader shader)
 }
 
 void launchItem() {
-	/*RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(0.1f), 1.0f, cam.cameraPos);
+	RigidBody* rb = scene.generateInstance(sphere.id,1.0f,cam.cameraPos,glm::vec3(0.0f),glm::vec3(0.5f));
 	if (rb) {
 		rb->transferEnergy(50.0f, cam.cameraFront);
 		rb->applyAcceleration(Environment::gravitationalAcceleration);
-	}*/
+	}
 }
 
 

@@ -29,8 +29,6 @@ public:
 
 	std::string id;
 
-	BoundTypes boundType;
-
 	RigidBody rb;
 
 	std::vector<Mesh> meshes;
@@ -47,7 +45,7 @@ public:
 	unsigned int switches;
 
 
-	Model(std::string id, BoundTypes boundType,unsigned int maxNoInstances, unsigned int flags = 0);
+	Model(std::string id, unsigned int maxNoInstances, unsigned int flags = 0);
 
 	virtual void init();
 

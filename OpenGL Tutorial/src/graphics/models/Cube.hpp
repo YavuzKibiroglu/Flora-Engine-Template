@@ -13,7 +13,7 @@ public:
     Material m;
     
     Cube(unsigned int maxNoInstances,Material m = Material::red_plastic)
-        : Model("cube", BoundTypes::AABB, maxNoInstances, CONST_INSTANCES | NO_TEX),m(m) { }
+        : Model("cube", maxNoInstances, CONST_INSTANCES | NO_TEX),m(m) { }
 
 	void init()
 	{
@@ -96,7 +96,9 @@ public:
 
         };
 
-        BoundingRegion br(glm::vec3(-0.5f), glm::vec3(0.5f));
+        //BoundingRegion br(glm::vec3(-0.5f), glm::vec3(0.5f));
+
+        BoundingRegion br(glm::vec3(0.0f), sqrt(3.0f) / 2.0f);
 
         Mesh ret = processMesh(br,
             noVertices, vertices,
