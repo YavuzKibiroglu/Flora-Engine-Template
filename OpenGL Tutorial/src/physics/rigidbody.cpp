@@ -17,7 +17,7 @@ bool RigidBody::operator==(std::string id) {
 
 
 RigidBody::RigidBody(std::string modelId, glm::vec3 size, float mass, glm::vec3 pos,glm::vec3 rot)
-	: modelId(modelId),size(size),mass(mass),pos(pos), rot(rot), velocity(0.0f), acceleration(0.0f), state(0) {
+	: modelId(modelId),size(size),mass(mass),pos(pos), rot(rot), velocity(0.0f), acceleration(0.0f), state(0),lastCollision(COLLISION_THRESHOLD),lastCollisionID("") {
 	update(0.0f);
 }
 
@@ -32,6 +32,8 @@ void RigidBody::update(float dt) {
 	model = glm::scale(model, size);
 
 	normalModel = glm::transpose(glm::inverse(glm::mat3(model))); // buna bak
+
+	lastCollision += dt;
 }
 
 void RigidBody::applyForce(glm::vec3 force) {
@@ -73,4 +75,15 @@ void RigidBody::transferEnergy(float joules,glm::vec3 direction)
 
 	//how we add float to the vec3
 	velocity += joules > 0 ? deltaV : -deltaV;
+}
+
+void RigidBody::handleCollision(RigidBody* inst, glm::vec3 norm)
+{
+	if (lastCollision >= COLLISION_THRESHOLD || lastCollisionID != inst->instanceId) {
+		this->velocity = glm::reflect(this->velocity, glm::normalize(norm));
+		lastCollision = 0.0f;
+	}
+
+	lastCollisionID = inst->instanceId;
+
 }

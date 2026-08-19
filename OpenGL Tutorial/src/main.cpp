@@ -49,7 +49,7 @@ float lastFrame = 0.0f;
 
 
 Sphere sphere(50);
-//Cube cube(10);
+Cube cube(10);
 Lamp lamp(4);
 Brickwall wall;
 
@@ -65,56 +65,6 @@ struct Color {
 int main()
 {
 	std::cout <<"Hello World" << std::endl;
-
-	float P[9] = {
-		0.0f,0.0f,1.0f,
-		0.0f,1.0f,0.0f,
-		1.0f,0.0f,0.0f
-	};
-
-	unsigned int Pi[3] = {
-		0,1,2
-	};
-
-	float U[9] = {
-		-1.0f,1.0f,0.0f,
-		0.0f,0.0f,0.0f,
-		1.0f,2.0f,0.5f
-	};
-
-	unsigned int Ui[3]{
-		0,1,2
-	};
-
-	CollisionMesh PF(3, P, 1, Pi);
-	CollisionMesh UF(3, U, 1, Ui);
-
-	RigidBody prb;
-	RigidBody urb;
-
-	std::cout << PF.faces[0].collidesWithFace(&prb, UF.faces[0], &urb) << std::endl;
-
-	float V[9] = {
-		0.0f,0.0f,0.0f,
-		3.0f,1.0f,sqrt(3.0f),
-		-3.0f,0.6f,-sqrt(3.0f)
-	};
-	unsigned int Vi[3] = {
-		0,1,2
-	};
-	CollisionMesh VF(3, V, 1, Vi);
-	RigidBody vrb;
-
-	//vrb.pos = { 0.0f,10.0f,0.0f };
-	//vrb.update(0.0f);
-
-	BoundingRegion br({ 1.0f,0.0f,-1.0f }, 2.0f);
-	RigidBody rb2;
-	br.instance = &rb2;
-	br.transform();
-
-
-	std::cout << VF.faces[0].collidesWithSphere(&vrb, br);
 
 
 	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
@@ -164,7 +114,7 @@ int main()
 	box.init();
 
 
-	//scene.registerModel(&cube);
+	scene.registerModel(&cube);
 
 
 
@@ -209,7 +159,7 @@ int main()
 			ambient,diffuse,specular,
 			0.5f,50.0f
 		);
-		scene.generateInstance(lamp.id,0.25f, pointLightPositions[i], glm::vec3(0.0f), glm::vec3(0.25f));
+		scene.generateInstance(lamp.id,0.25f, pointLightPositions[i], glm::vec3(0.0f), glm::vec3(10.0f,1.0f,10.0f));
 		scene.pointLights.push_back(&pointLights[i]);
 		State::activateIndex(&scene.activePointLights, i);
 	}
@@ -225,7 +175,6 @@ int main()
 	scene.spotLights.push_back(&spotLight);
 	//scene.activeSpotLights = 1;
 
-	//scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
 	glm::vec3 cubePositions[] = {
 		{ 1.0f, 3.0f, -5.0f },
 		{ -7.25f, 2.1f, 1.5f },
@@ -238,7 +187,7 @@ int main()
 		{ 0.0f, 5.0f, 0.0f },
 	};
 	for (unsigned int i = 0; i < 9; i++) {
-		//scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
+		scene.generateInstance(cube.id, 1.0f, cubePositions[i], glm::vec3(0.0f), glm::vec3(0.5f));
 	}
 
 	scene.generateInstance(wall.id, 1.0f, { 0.0f, 0.0f, 2.0f }, { -1.0f,glm::pi<float>(),0.0f }, glm::vec3(1.0f));
@@ -284,8 +233,8 @@ int main()
 		renderScene(shader);
 		
 
-		//scene.renderShader(boxShader,false);
-		//box.render(boxShader);
+		scene.renderShader(boxShader,false);
+		box.render(boxShader);
 
 
 
@@ -314,7 +263,7 @@ void renderScene(Shader shader)
 		scene.renderInstances(sphere.id, shader, deltaTime);
 
 	}
-	//scene.renderInstances(cube.id, shader, deltaTime);
+	scene.renderInstances(cube.id, shader, deltaTime);
 
 	scene.renderInstances(lamp.id, shader, deltaTime);
 
@@ -322,9 +271,9 @@ void renderScene(Shader shader)
 }
 
 void launchItem() {
-	RigidBody* rb = scene.generateInstance(sphere.id,1.0f,cam.cameraPos,glm::vec3(0.0f),glm::vec3(0.5f));
+	RigidBody* rb = scene.generateInstance(sphere.id,1.0f,cam.cameraPos,glm::vec3(0.0f),glm::vec3(0.1f));
 	if (rb) {
-		rb->transferEnergy(50.0f, cam.cameraFront);
+		rb->transferEnergy(20.0f, cam.cameraFront);
 		rb->applyAcceleration(Environment::gravitationalAcceleration);
 	}
 }

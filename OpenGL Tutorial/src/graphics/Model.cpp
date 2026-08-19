@@ -248,7 +248,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 				);
 		} 
 		else {
-			vertex.tangent = glm::vec3(0.0f);  // or use a default tangent
+			vertex.tangent = glm::vec3(0.0f);
 		}
 
 
