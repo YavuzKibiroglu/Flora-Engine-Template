@@ -23,6 +23,7 @@
 
 
 #include "physics/environment.h"
+#include "physics/CollisionMesh.h"
 
 #include "algorithms/States.hpp"
 
@@ -47,8 +48,8 @@ float deltaTime = 0.0f;
 float lastFrame = 0.0f;
 
 
-//Sphere sphere(50);
-//Cube cube(10);
+Sphere sphere(50);
+Cube cube(10);
 Lamp lamp(4);
 Brickwall wall;
 
@@ -64,9 +65,7 @@ struct Color {
 int main()
 {
 	std::cout <<"Hello World" << std::endl;
-	std::cout << sizeof(BoundTypes::AABB) << std::endl;
 
-	
 
 	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
@@ -109,13 +108,13 @@ int main()
 
 	scene.registerModel(&wall);
 
-	//scene.registerModel(&sphere);
+	scene.registerModel(&sphere);
 
 	Box box;
 	box.init();
 
 
-	//scene.registerModel(&cube);
+	scene.registerModel(&cube);
 
 
 
@@ -160,7 +159,7 @@ int main()
 			ambient,diffuse,specular,
 			0.5f,50.0f
 		);
-		scene.generateInstance(lamp.id, glm::vec3(0.25f), 0.25f, pointLightPositions[i]);
+		scene.generateInstance(lamp.id,0.25f, pointLightPositions[i], glm::vec3(0.0f), glm::vec3(10.0f,1.0f,10.0f));
 		scene.pointLights.push_back(&pointLights[i]);
 		State::activateIndex(&scene.activePointLights, i);
 	}
@@ -176,7 +175,6 @@ int main()
 	scene.spotLights.push_back(&spotLight);
 	//scene.activeSpotLights = 1;
 
-	//scene.generateInstance(cube.id, glm::vec3(20.0f, 0.1f, 20.0f), 100.0f, glm::vec3(0.0f, -3.0f, 0.0f));
 	glm::vec3 cubePositions[] = {
 		{ 1.0f, 3.0f, -5.0f },
 		{ -7.25f, 2.1f, 1.5f },
@@ -189,10 +187,10 @@ int main()
 		{ 0.0f, 5.0f, 0.0f },
 	};
 	for (unsigned int i = 0; i < 9; i++) {
-		//scene.generateInstance(cube.id, glm::vec3(0.5f), 1.0f, cubePositions[i]);
+		scene.generateInstance(cube.id, 1.0f, cubePositions[i], glm::vec3(0.0f), glm::vec3(0.5f));
 	}
 
-	scene.generateInstance(wall.id, glm::vec3(1.0f), 1.0f, glm::vec3(0.0f, 0.0f, -2.0f));
+	scene.generateInstance(wall.id, 1.0f, { 0.0f, 0.0f, 2.0f }, { -1.0f,glm::pi<float>(),0.0f }, glm::vec3(1.0f));
 
 	scene.initInstances();
 
@@ -215,6 +213,8 @@ int main()
 		//Process Input
 		processInput(deltaTime);
 
+		//launchItem();	
+
 
 		// Render New Color
 		scene.update();
@@ -222,46 +222,19 @@ int main()
 
 
 		std::stack<unsigned int> removeObjects;
-		//for (int i = 0; i < sphere.currentNoInstances;i++) {
-		//	if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
-		//		scene.markForDeletion(sphere.instances[i]->instanceId);
-		//	}
-		//}
-
-		//if (scene.variableLog["dispOutline"].val<bool>())
-		//{
-		//	glStencilMask(0x00);
-		//}
-
-		////scene.renderShader(shader);
-
-		//dirLight.shadowFBO.activate();
-		//scene.renderDirLightShader(dirShadowShader);
-		//renderScene(dirShadowShader);
-
-		//for (unsigned int i = 0, len = scene.pointLights.size(); i < len; i++) {
-		//	if (State::isIndexActive(&scene.activePointLights, i)) {
-		//		scene.pointLights[i]->shadowFBO.activate();
-		//		scene.renderPointLightShader(pointShadowShader, i);
-		//		renderScene(pointShadowShader);
-		//	}
-		//}
-
-		//for (unsigned int i = 0, len = scene.spotLights.size(); i < len; i++) {
-		//	if (State::isIndexActive(&scene.activeSpotLights, i)) {
-		//		scene.spotLights[i]->shadowFBO.activate();
-		//		scene.renderSpotLightShader(spotShadowShader,i);
-		//		renderScene(spotShadowShader);
-		//	}
-		//}
+		for (int i = 0; i < sphere.currentNoInstances;i++) {
+			if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
+				scene.markForDeletion(sphere.instances[i]->instanceId);
+			}
+		}
 
 		scene.defaultFBO.activate();
 		scene.renderShader(shader);
 		renderScene(shader);
 		
 
-		//scene.renderShader(boxShader,false);
-		//box.render(boxShader);
+		scene.renderShader(boxShader,false);
+		box.render(boxShader);
 
 
 
@@ -285,12 +258,12 @@ int main()
 
 void renderScene(Shader shader)
 {
-	/*if (sphere.currentNoInstances > 0)
+	if (sphere.currentNoInstances > 0)
 	{
 		scene.renderInstances(sphere.id, shader, deltaTime);
 
-	}*/
-	//scene.renderInstances(cube.id, shader, deltaTime);
+	}
+	scene.renderInstances(cube.id, shader, deltaTime);
 
 	scene.renderInstances(lamp.id, shader, deltaTime);
 
@@ -298,11 +271,11 @@ void renderScene(Shader shader)
 }
 
 void launchItem() {
-	/*RigidBody* rb = scene.generateInstance(sphere.id, glm::vec3(0.1f), 1.0f, cam.cameraPos);
+	RigidBody* rb = scene.generateInstance(sphere.id,1.0f,cam.cameraPos,glm::vec3(0.0f),glm::vec3(0.1f));
 	if (rb) {
-		rb->transferEnergy(50.0f, cam.cameraFront);
+		rb->transferEnergy(20.0f, cam.cameraFront);
 		rb->applyAcceleration(Environment::gravitationalAcceleration);
-	}*/
+	}
 }
 
 

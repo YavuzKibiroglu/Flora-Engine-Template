@@ -327,12 +327,68 @@ void Octree::node::checkCollisionSelf(BoundingRegion obj)
 {
     for (BoundingRegion br : objects)
     {
+        if (br.instance->instanceId == obj.instance->instanceId) continue;
+
         if (br.intersectsWith(obj))
         {
-            if (br.instance->instanceId != obj.instance->instanceId)
-            {
-				std::cout << "Collision detected between " << br.instance->instanceId << " and " << obj.instance->instanceId << std::endl;
+            unsigned int noFacesBr = br.collisionMesh ? br.collisionMesh->faces.size() : 0;
+            unsigned int noFacesObj = obj.collisionMesh ? obj.collisionMesh->faces.size() : 0;
+
+            glm::vec3 norm;
+
+            if (noFacesBr) {
+                unsigned int noFacesBr = br.collisionMesh->faces.size();
+                if (noFacesObj) {
+                    unsigned int noFacesObj = obj.collisionMesh->faces.size();
+
+                    for (unsigned int i = 0; i < noFacesBr;i++) {
+                        for (unsigned int j = 0; j < noFacesObj;j++) {
+                            if (br.collisionMesh->faces[i].collidesWithFace(br.instance, obj.collisionMesh->faces[j], obj.instance,norm)) {
+                                std::cout << "Case 1: Instance " << br.instance->instanceId << "(" << br.instance->modelId << ") collides with instance " << obj.instance->instanceId << "(" << obj.instance->modelId << ")" << std::endl;
+                                
+                                obj.instance->handleCollision(br.instance, norm);
+
+                                break;
+                            }
+                        }
+                    }
+                }
+                else {
+                    for (int i = 0; i < noFacesBr; i++) {
+                        if (br.collisionMesh->faces[i].collidesWithSphere(br.instance, obj,norm)) {
+                            std::cout << "Case 2: Instance " << br.instance->instanceId << "(" << br.instance->modelId << ") collides with instance " << obj.instance->instanceId << "(" << obj.instance->modelId << ")" << std::endl;
+                            
+                            obj.instance->handleCollision(br.instance, norm);
+                            
+                            break;
+                        }
+                    }
+                }
             }
+            else {
+                if (noFacesObj) {
+                    unsigned int noFacesObj = obj.collisionMesh->faces.size();
+
+                    for (int i = 0; i < noFacesObj;i++) {
+                        if (obj.collisionMesh->faces[i].collidesWithSphere(obj.instance, br,norm)) {
+                            std::cout << "Case 3: Instance " << br.instance->instanceId << "(" << br.instance->modelId << ") collides with instance " << obj.instance->instanceId << "(" << obj.instance->modelId << ")" << std::endl;
+                            
+                            obj.instance->handleCollision(br.instance, norm);
+                            
+                            break;
+                        }
+                    }
+                }
+                else {
+                    std::cout << "Case 4: Instance " << br.instance->instanceId << "(" << br.instance->modelId << ") collides with instance " << obj.instance->instanceId << "(" << obj.instance->modelId << ")" << std::endl;
+                    
+                    norm = obj.center - br.center;
+                    obj.instance->handleCollision(br.instance, norm);
+                    
+                    break;
+                }
+            }
+
         }
     }
 }

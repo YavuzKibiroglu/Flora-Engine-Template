@@ -73,11 +73,15 @@ void Vertex::calcTanVectors(std::vector<Vertex>& list, std::vector<unsigned int>
 	}
 }
 
-Mesh::Mesh() {}
+Mesh::Mesh() : collision(NULL) {}
 
-Mesh::Mesh(BoundingRegion br, std::vector<Texture> textures) : br(br), textures(textures), noTex(false) {}
+Mesh::Mesh(BoundingRegion br) : br(br), collision(NULL) {}
 
-Mesh::Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec) : br(br),diffuse(diff),specular(spec),noTex(true) {}
+Mesh::Mesh(BoundingRegion br, std::vector<Texture> textures) : Mesh(br) {setupTextures(textures);}
+
+Mesh::Mesh(BoundingRegion br, aiColor4D diff, aiColor4D spec) : Mesh(br) { setupColors(diff, spec); }
+
+Mesh::Mesh(BoundingRegion br, Material m) : Mesh(br) { setupMaterial(m); }
 
 void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indices, bool pad)
 {
@@ -119,6 +123,32 @@ void Mesh::loadData(std::vector<Vertex> vertices, std::vector<unsigned int> indi
 
 	ArrayObject::clear();
 
+}
+
+void Mesh::loadCollisionMesh(unsigned int noPoints, float* coordinates, unsigned int noFaces, unsigned int* indices)
+{
+	this->collision = new CollisionMesh(noPoints, coordinates, noFaces, indices);
+	this->br = this->collision->br;
+}
+
+void Mesh::setupTextures(std::vector<Texture> textures)
+{
+	this->noTex = false;
+	this->textures.insert(this->textures.end(), textures.begin(), textures.end());
+}
+
+void Mesh::setupColors(aiColor4D diff, aiColor4D spec)
+{
+	this->noTex = true;
+	this->diffuse = diff;
+	this->specular = spec;
+}
+
+void Mesh::setupMaterial(Material mat)
+{
+	this->noTex = true;
+	this->diffuse = { mat.diffuse.r,mat.diffuse.g,mat.diffuse.b,1.0f };
+	this->specular = { mat.specular.r,mat.specular.g,mat.specular.b,1.0f };
 }
 
 void Mesh::render(Shader shader, unsigned int noInstances)

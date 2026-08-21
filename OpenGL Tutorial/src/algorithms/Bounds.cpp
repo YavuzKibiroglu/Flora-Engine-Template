@@ -1,5 +1,6 @@
 #include "Bounds.h"
 #include "Octree.h"
+#include "../physics/CollisionMesh.h"
 
 BoundingRegion::BoundingRegion(BoundTypes type) : type(type){}
 

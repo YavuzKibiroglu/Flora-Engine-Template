@@ -1,75 +1,78 @@
 #include "Model.h"
 #include "../physics/environment.h"
+#include "../Scene.h"
 
 
 
-Model::Model(std::string id, BoundTypes boundType, unsigned int maxNoInstances, unsigned int flags) 
-	:id(id),boundType(boundType),switches(flags),currentNoInstances(0),maxNoInstances(maxNoInstances) {
+Model::Model(std::string id, unsigned int maxNoInstances, unsigned int flags) 
+	:id(id),switches(flags),currentNoInstances(0),maxNoInstances(maxNoInstances),collision(nullptr) {
 	
 };
 
 void Model::init(){
-
 }
 
-RigidBody* Model::generateInstance(glm::vec3 size, float mass, glm::vec3 pos)
+RigidBody* Model::generateInstance(glm::vec3 size, float mass, glm::vec3 pos,glm::vec3 rot)
 {
 	if (currentNoInstances >= maxNoInstances) {
 		return nullptr;
 	}
 
-	instances.push_back(new RigidBody(id, size, mass, pos));
+	instances.push_back(new RigidBody(id, size, mass, pos,rot));
 	return instances[currentNoInstances++]; // sphere current number of instances artmıyor
 }
 
 void Model::initInstances()
 {
-	glm::vec3* posData = nullptr;
-	glm::vec3* sizeData = nullptr;
 
 	GLenum usage = GL_DYNAMIC_DRAW;
+	glm::mat4* modelData = nullptr;
+	glm::mat3* normalModelData = nullptr;
 
-	std::vector<glm::vec3> positions, sizes;
+	std::vector<glm::mat4> models(currentNoInstances);
+	std::vector<glm::mat3> normalModels(currentNoInstances);
 
 	if (State::isActive(&switches, CONST_INSTANCES)) {
 		
 		for (unsigned int i = 0; i < currentNoInstances;i++) {
-			positions.push_back(instances[i]->pos);
-			sizes.push_back(instances[i]->size);
+			models[i] = instances[i]->model;
+			normalModels[i] = instances[i]->normalModel;
 		}
 
-		if (positions.size() > 0) {
-			posData = &positions[0];
-			sizeData = &sizes[0];
+		if (currentNoInstances) {
+			modelData = &models[0];
+			normalModelData = &normalModels[0];
 		}
 
 		usage = GL_STATIC_DRAW;
 	}
 
-	// generate positions VBO
-	posVBO = BufferObject(GL_ARRAY_BUFFER);
-	posVBO.generate();
-	posVBO.bind();
-	posVBO.setData<glm::vec3>(UPPER_BOUND, posData, GL_DYNAMIC_DRAW);
+	modelVBO = BufferObject(GL_ARRAY_BUFFER);
+	modelVBO.generate();
+	modelVBO.bind();
+	modelVBO.setData<glm::mat4>(UPPER_BOUND, modelData, usage);
 
-	// generate size VBO
-	sizeVBO = BufferObject(GL_ARRAY_BUFFER);
-	sizeVBO.generate();
-	sizeVBO.bind();
-	sizeVBO.setData<glm::vec3>(UPPER_BOUND, sizeData, GL_DYNAMIC_DRAW);
+	normalModelVBO = BufferObject(GL_ARRAY_BUFFER);
+	normalModelVBO.generate();
+	normalModelVBO.bind();
+	normalModelVBO.setData<glm::mat3>(UPPER_BOUND, normalModelData, usage);
+
 
 	// set attribute pointers for each mesh
 	for (unsigned int i = 0, size = meshes.size(); i < size; i++) {
 
 		meshes[i].VAO.bind();
+		
+		modelVBO.bind();
+		modelVBO.setAttPointer<glm::vec4>(4, 4, GL_FLOAT, 4, 0, 1);
+		modelVBO.setAttPointer<glm::vec4>(5, 4, GL_FLOAT, 4, 1, 1);
+		modelVBO.setAttPointer<glm::vec4>(6, 4, GL_FLOAT, 4, 2, 1);
+		modelVBO.setAttPointer<glm::vec4>(7, 4, GL_FLOAT, 4, 3, 1);
 
-		//positions
-		posVBO.bind();
-		posVBO.setAttPointer<glm::vec3>(4, 3, GL_FLOAT, 1, 0, 1);
-
-		//size
-		sizeVBO.bind();
-		sizeVBO.setAttPointer<glm::vec3>(5, 3, GL_FLOAT, 1, 0, 1);
+		normalModelVBO.bind();
+		normalModelVBO.setAttPointer<glm::vec3>(8, 3, GL_FLOAT, 3, 0, 1);
+		normalModelVBO.setAttPointer<glm::vec3>(9, 3, GL_FLOAT, 3, 1, 1);
+		normalModelVBO.setAttPointer<glm::vec3>(10, 3, GL_FLOAT, 3, 2, 1);
 
 		ArrayObject::clear();
 	}
@@ -100,13 +103,11 @@ unsigned int Model::getIdx(std::string id) {
 }
 
 
-void Model::render(Shader shader,float dt,Scene* scene,glm::mat4 model) {
+void Model::render(Shader shader,float dt,Scene* scene) {
 			
-	shader.SetMat4("model", model);
-	shader.setMat3("normalModel", glm::transpose(glm::inverse(glm::mat3(model))));
-
 	if (!State::isActive<unsigned int>(&switches, CONST_INSTANCES)) {
-		std::vector<glm::vec3> positions, sizes;
+		std::vector<glm::mat4> models(currentNoInstances);
+		std::vector<glm::mat3> normalModels(currentNoInstances);
 
 		bool doUpdate = State::isActive(&switches, DYNAMIC);
 
@@ -120,15 +121,17 @@ void Model::render(Shader shader,float dt,Scene* scene,glm::mat4 model) {
 				State::deactivate(&instances[i]->state, INSTANCE_MOVED);
 			}
 
-			positions.push_back(instances[i]->pos);
-			sizes.push_back(instances[i]->size);
+			models[i] = instances[i]->model;
+			normalModels[i] = instances[i]->normalModel;
 		}
 
-		posVBO.bind();
-		posVBO.updateData<glm::vec3>(0, currentNoInstances, &positions[0]);
+		if (currentNoInstances) {
+			modelVBO.bind();
+			modelVBO.updateData<glm::mat4>(0, currentNoInstances, &models[0]);
 
-		sizeVBO.bind();
-		sizeVBO.updateData<glm::vec3>(0, currentNoInstances, &sizes[0]);
+			normalModelVBO.bind();
+			normalModelVBO.updateData<glm::mat3>(0, currentNoInstances, &normalModels[0]);
+		}
 	}
 
 	shader.setFloat("material.shininess", 0.5f);
@@ -145,8 +148,8 @@ void Model::cleanup()
 		mesh.cleanup();
 	}
 
-	posVBO.cleanup();
-	sizeVBO.cleanup();
+	modelVBO.cleanup();
+	normalModelVBO.cleanup();
 }
 
 void Model::loadModel(std::string path)
@@ -163,13 +166,25 @@ void Model::loadModel(std::string path)
 	processNode(scene->mRootNode, scene);
 }
 
+void Model::enableCollisionModel()
+{
+	if (!this->collision) {
+		this->collision = new CollisionModel(this);
+	}
+}
+
+void Model::addMesh(Mesh* mesh)
+{
+	meshes.push_back(*mesh);
+	boundingRegions.push_back(mesh->br);
+}
+
 void Model::processNode(aiNode* node, const aiScene* scene) {
 	// process all meshes
 	for (unsigned int i = 0; i < node->mNumMeshes; i++) {
 		aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
 		Mesh newMesh = processMesh(mesh, scene);
-		meshes.push_back(newMesh);
-		boundingRegions.push_back(newMesh.br);
+		addMesh(&newMesh);
 	}
 
 	// process all child nodes
@@ -183,7 +198,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	std::vector<unsigned int> indices;
 	std::vector<Texture> textures;
 
-	BoundingRegion br(boundType);
+	BoundingRegion br(BoundTypes::SPHERE);
 	glm::vec3 min((float)(~0)); //maximum float
 	glm::vec3 max(-(float)(~0)); //minimum float
 
@@ -225,44 +240,45 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 		}
 
 		// tangent
-		vertex.tangent = {
-			mesh->mTangents[i].x,
-			mesh->mTangents[i].y,
-			mesh->mTangents[i].z
-		};
+		if (mesh->mTangents) {
+			vertex.tangent = glm::vec3(
+				mesh->mTangents[i].x,
+				mesh->mTangents[i].y,
+				mesh->mTangents[i].z
+				);
+		} 
+		else {
+			vertex.tangent = glm::vec3(0.0f);
+		}
+
 
 		vertices.push_back(vertex);
 	}
 
 	//process min/max for BR
-	if (boundType == BoundTypes::AABB) {
-		// assign max and min
-		br.ogMax = max;
-		br.max = max;
+	
+	//calculate max distance from the center
+	br.center = (min + max) / 2.0f;
+	br.ogCenter = br.center;
 
-		br.ogMin = min;
-		br.min = min;
-	}
-	else {
-		//calculate max distance from the center
-		br.center = BoundingRegion(min, max).calculateCenter();
-		br.ogCenter = br.center;
-		float maxRadiusSquared = 0.0f;
+	br.collisionMesh = NULL;
 
-		for (unsigned int i = 0; i < mesh->mNumVertices;i++) {
-			float radiusSquared = 0.0f; //distance for this vertex
-				for (int j = 0; j < 3;j++) {
-					radiusSquared += (vertices[i].pos[j] - br.center[j]) * (vertices[i].pos[j] - br.center[j]);
+	float maxRadiusSquared = 0.0f;
+
+	for (unsigned int i = 0; i < mesh->mNumVertices;i++) {
+		float radiusSquared = 0.0f; //distance for this vertex
+			for (int j = 0; j < 3;j++) {
+				radiusSquared += (vertices[i].pos[j] - br.center[j]) * (vertices[i].pos[j] - br.center[j]);
 			}
-				if (radiusSquared > maxRadiusSquared) {
-					// found new squared radius
-					maxRadiusSquared = radiusSquared;
+			if (radiusSquared > maxRadiusSquared) {
+				// found new squared radius
+				maxRadiusSquared = radiusSquared;
 			}
-		}
-
-		br.radius = sqrt(maxRadiusSquared);
-		br.ogRadius = br.radius;
 	}
+
+	br.radius = sqrt(maxRadiusSquared);
+	br.ogRadius = br.radius;
+	
 
 	// process indices
 	for (unsigned int i = 0; i < mesh->mNumFaces; i++)
@@ -310,6 +326,41 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene) {
 	}
 
 	ret.loadData(vertices, indices);
+
+	return ret;
+}
+
+Mesh Model::processMesh(BoundingRegion br,
+	unsigned int noVertices, float* vertices,
+	unsigned int noIndices, unsigned int* indices,
+	bool calcTanVectors,
+	unsigned int noCollisionPoints, float* collisionPoints,
+	unsigned int noCollisionFaces, unsigned int* collisionIndices,
+	bool pad)
+{
+	std::vector<Vertex> vertexList = Vertex::genList(vertices, noVertices);
+
+	std::vector<unsigned int> indexList(noIndices);
+	if (indices) {
+		memcpy(indexList.data(), indices, noIndices * sizeof(unsigned int));
+	}
+	else {
+		for (unsigned int i = 0; i < noIndices;i++) {
+			indexList[i] = i;
+		}
+	}
+
+	if (calcTanVectors) {
+		Vertex::calcTanVectors(vertexList, indexList);
+	}
+
+	Mesh ret(br);
+	ret.loadData(vertexList, indexList, pad);
+
+	if (noCollisionPoints) {
+		enableCollisionModel();
+		ret.loadCollisionMesh(noCollisionPoints, collisionPoints, noCollisionFaces, collisionIndices);
+	}
 
 	return ret;
 }

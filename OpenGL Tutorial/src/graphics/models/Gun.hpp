@@ -5,12 +5,13 @@
 
 class Gun : public Model {
 public:
-	Gun(unsigned int maxNoInstances) : Model("m4a1", BoundTypes::AABB, maxNoInstances, CONST_INSTANCES | NO_TEX) {}
+	Gun(unsigned int maxNoInstances) : Model("m4a1", maxNoInstances, CONST_INSTANCES | NO_TEX) {}
 
 	void init() {
 		loadModel("resources/models/m4a1/scene.gltf");
 	}
 
+	/*
 	void render(Shader shader, float dt, Scene* scene, glm::mat4 model) {
 
 		//set position
@@ -38,8 +39,9 @@ public:
 		}
 
 		//scale
-		model = glm::scale(model, size);
+		model = glm::scale(model, rb.size);
 
 		Model::render(shader,dt,scene, model);
 	}
+	*/
 };
