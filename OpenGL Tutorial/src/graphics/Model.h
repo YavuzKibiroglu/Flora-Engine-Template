@@ -10,8 +10,8 @@
 
 #include "Mesh.h"
 
-#include "../physics/rigidbody.h"
-#include "../physics/CollisionModel.h"
+#include "physics/rigidbody.h"
+#include "physics/CollisionModel.h"
 
 #include "../Scene.h"
 

@@ -100,7 +100,6 @@ bool Scene::init()
 
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-
 	//init octree
 	octree = new Octree::node(BoundingRegion(glm::vec3(-16.0f), glm::vec3(16.0f)));
 
@@ -299,7 +298,6 @@ void Scene::processInput(float dt)
 
 void Scene::update()
 {
-	glClearColor(bg[0], bg[1], bg[2], bg[3]);
 	defaultFBO.clear();
 }
 
@@ -311,6 +309,7 @@ void Scene::newFrame(Box &box)
 	octree->processPending();
 	octree->update(box);
 
+	glClearColor(bg[0], bg[1], bg[2], bg[3]);
 	glfwSwapBuffers(window);
 	glfwPollEvents();
 }

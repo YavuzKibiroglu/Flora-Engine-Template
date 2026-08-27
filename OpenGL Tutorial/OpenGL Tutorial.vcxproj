@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -87,6 +87,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -101,6 +102,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -114,6 +116,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -129,6 +132,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -139,8 +143,6 @@
   <ItemGroup>
     <ClCompile Include="lib\stb.cpp" />
     <ClCompile Include="lib\glad.c" />
-    <ClCompile Include="src\algorithms\Bounds.cpp" />
-    <ClCompile Include="src\algorithms\Octree.cpp" />
     <ClCompile Include="src\graphics\Cubemap.cpp" />
     <ClCompile Include="src\graphics\Light.cpp" />
     <ClCompile Include="src\graphics\Material.cpp" />
@@ -154,10 +156,6 @@
     <ClCompile Include="src\io\Keyboard.cpp" />
     <ClCompile Include="src\io\Mouse.cpp" />
     <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\physics\CollisionMesh.cpp" />
-    <ClCompile Include="src\physics\CollisionModel.cpp" />
-    <ClCompile Include="src\physics\environment.cpp" />
-    <ClCompile Include="src\physics\rigidbody.cpp" />
     <ClCompile Include="src\Scene.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -185,7 +183,6 @@
     <None Include="Assets\Shaders\vertex.vs" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="freetype.dll" />
-    <None Include="glfw3.dll" />
     <None Include="resources\models\lotr_troll\scene.bin" />
     <None Include="resources\models\lotr_troll\scene.gltf" />
     <None Include="resources\models\m4a1\scene.bin" />
@@ -199,11 +196,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h" />
-    <ClInclude Include="src\algorithms\Bounds.h" />
-    <ClInclude Include="src\algorithms\List.hpp" />
-    <ClInclude Include="src\algorithms\Octree.h" />
-    <ClInclude Include="src\algorithms\States.hpp" />
-    <ClInclude Include="src\algorithms\trie.hpp" />
     <ClInclude Include="src\graphics\Cubemap.h" />
     <ClInclude Include="src\graphics\FrameMemory.hpp" />
     <ClInclude Include="src\graphics\models\Brickwall.hpp" />
@@ -225,10 +217,6 @@
     <ClInclude Include="src\io\Keyboard.h" />
     <ClInclude Include="src\io\Mouse.h" />
     <ClInclude Include="src\graphics\Shader.hpp" />
-    <ClInclude Include="src\physics\CollisionMesh.h" />
-    <ClInclude Include="src\physics\CollisionModel.h" />
-    <ClInclude Include="src\physics\environment.h" />
-    <ClInclude Include="src\physics\rigidbody.h" />
     <ClInclude Include="src\Scene.h" />
   </ItemGroup>
   <ItemGroup>
@@ -253,20 +241,7 @@
     <Image Include="resources\textures\Wall\brickwall_normal.jpg" />
     <Image Include="resources\textures\Wall\brickwall_specullar.jpg" />
   </ItemGroup>
-  <ItemGroup>
-    <Object Include="x64\Debug\Camera.obj" />
-    <Object Include="x64\Debug\glad.obj" />
-    <Object Include="x64\Debug\Joystick.obj" />
-    <Object Include="x64\Debug\Keyboard.obj" />
-    <Object Include="x64\Debug\Light.obj" />
-    <Object Include="x64\Debug\main.obj" />
-    <Object Include="x64\Debug\Material.obj" />
-    <Object Include="x64\Debug\Mesh.obj" />
-    <Object Include="x64\Debug\Model.obj" />
-    <Object Include="x64\Debug\Mouse.obj" />
-    <Object Include="x64\Debug\stb.obj" />
-    <Object Include="x64\Debug\Texture.obj" />
-  </ItemGroup>
+
   <ItemGroup>
     <Text Include="resources\models\lotr_troll\license.txt" />
     <Text Include="resources\models\m4a1\license.txt" />
@@ -284,7 +259,14 @@
       <FileType>Document</FileType>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Flora_Core\Flora_Core.vcxproj">
+      <Project>{6784870d-724f-410b-878b-b95df9995eab}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
+
+

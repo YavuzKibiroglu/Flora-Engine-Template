@@ -6,7 +6,7 @@
 
 #include "../Shader.hpp"
 
-#include "../../algorithms/Bounds.h"
+#include "algorithms/Bounds.h"
 
 #define UPPER_BOUND 100
 
