@@ -19,90 +19,36 @@ std::string Scene::generateId() {
 	return currentId;
 }
 
-void Scene::frameBufferSizeCallBack(GLFWwindow* window, int width, int height)
-{
-	glViewport(0, 0, width, height);
-	Scene::scrWidth = width;
-	Scene::scrHeight = height;
-}
 
 Scene::Scene() : currentId("aaaaaaaa"),lightUBO(0) {}
 
-Scene::Scene(int glfwVersionMajor, int glfwVersionMinor, const char* title, unsigned int scrWidth, unsigned int scrHeight)
-	:glfwVersionMajor(glfwVersionMajor), glfwVersionMinor(glfwVersionMinor), title(title), activeCamera(-1), activePointLights(0), activeSpotLights(0), currentId("aaaaaaaa"), lightUBO(0)
+Scene::Scene(FloraWindow* window, const char* title) 
+	: FWindow(window),title(title),activeCamera(-1),activePointLights(0),activeSpotLights(0),currentId("aaaaaaaa"),lightUBO(0)
 {
-	Scene::scrWidth = scrWidth;
-	Scene::scrHeight = scrHeight;
+	Scene::scrWidth = FWindow->getWidth();
+	Scene::scrHeight = FWindow->getHeight();
 
 	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-	setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
+	FWindow->setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
 }
 
 
 bool Scene::init()
 {
-	glfwInit();
-
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, glfwVersionMajor);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, glfwVersionMinor);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-#ifdef __APPLE__
-	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
-
-	window = glfwCreateWindow(scrWidth, scrHeight, title, NULL, NULL);
-	if (window == NULL) {
-		return false;
-	}
-	glfwMakeContextCurrent(window);
-
-	//set glad
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-		std::cout << "Failed to initialize GLAD" << std::endl;
-		return false;
-	}
-
-	//setup screen
-	glViewport(0, 0, scrWidth, scrHeight);
-
-	/*
-	callbacks
-	*/
-
-	// frame size
-	glfwSetFramebufferSizeCallback(window,frameBufferSizeCallBack);
+	FWindow->Initialize();
 
 	//key pressed
-	glfwSetKeyCallback(window, Keyboard::keyCallBack);
+	//glfwSetKeyCallback(window, Keyboard::keyCallBack);
 	// cursor moved
-	glfwSetCursorPosCallback(window, Mouse::cursorPosCallback);
+	//glfwSetCursorPosCallback(window, Mouse::cursorPosCallback);
 	//mouse btn pressed
-	glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
+	//glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
 	//mouse scroll
-	glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
-
-	/*
-	rendering params
-	*/
-
-	//depth testing
-	glEnable(GL_DEPTH_TEST);
-
-	//Text Rendering
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	// stencil testing
-	glEnable(GL_STENCIL_TEST);
-	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	//glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
 
 	//init octree
 	octree = new Octree::node(BoundingRegion(glm::vec3(-16.0f), glm::vec3(16.0f)));
-
 
 	/* 
 	
@@ -301,16 +247,15 @@ void Scene::update()
 	defaultFBO.clear();
 }
 
-void Scene::newFrame(Box &box)
+void Scene::newFrame()
 {
-	box.positions.clear();
-	box.sizes.clear();
+	//box.positions.clear();
+	//box.sizes.clear();
 
-	octree->processPending();
-	octree->update(box);
+	//octree->processPending();
+	//octree->update(box);
 
-	glClearColor(bg[0], bg[1], bg[2], bg[3]);
-	glfwSwapBuffers(window);
+	FWindow->update();
 	glfwPollEvents();
 }
 
@@ -422,12 +367,12 @@ void Scene::cleanup()
 
 	octree->destroy();
 
-	glfwTerminate();
+	FWindow->cleanup();
 }
 
 bool Scene::shouldClose()
 {
-	return glfwWindowShouldClose(window);
+	return FWindow->shouldCloseWindow();
 }
 
 Camera* Scene::getActiveCamera()
@@ -435,17 +380,19 @@ Camera* Scene::getActiveCamera()
 	return (activeCamera < cameras.size() && activeCamera >= 0) ? cameras[activeCamera] : nullptr;
 }
 
+FloraWindow* Scene::getWindow()
+{
+	return FWindow;
+}
+
 void Scene::setShouldClose(bool shouldClose)
 {
-	glfwSetWindowShouldClose(window, shouldClose);
+	FWindow->setShouldCloseWindow(shouldClose);
 }
 
 void Scene::setWindowColor(float r, float g, float b, float a)
 {
-	bg[0] = r;
-	bg[1] = g;
-	bg[2] = b;
-	bg[3] = a;
+	FWindow->setWindowColor(r, g, b, a);
 }
 
 void Scene::registerModel(Model* model)

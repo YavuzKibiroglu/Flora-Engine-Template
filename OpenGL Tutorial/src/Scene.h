@@ -18,6 +18,8 @@
 #include "algorithms/trie.hpp"
 #include "algorithms/Octree.h"
 
+#include "PAL/Window/FloraWindow.h"
+
 #include <jsoncpp/json.hpp>
 
 namespace Octree {
@@ -52,8 +54,7 @@ public:
 
 	//constructer
 	Scene();
-	Scene(int glfwVersionMajor, int glfwVertsionMinor, const char* title, unsigned int scrWidth, unsigned int scrHeight);
-
+	Scene(FloraWindow* window, const char* title);
 
 	bool init();
 
@@ -68,7 +69,7 @@ public:
 	void update();
 
 	//update screen after frame
-	void newFrame(Box &box);
+	void newFrame();
 
 	// set uniform shader variables
 	void renderShader(Shader shader, bool applyLighting = true);
@@ -91,6 +92,7 @@ public:
 
 	Camera* getActiveCamera();
 
+	FloraWindow* getWindow();
 
 	void setShouldClose(bool shouldClose);
 
@@ -149,6 +151,7 @@ public:
 
 protected:
 	GLFWwindow* window;
+	FloraWindow* FWindow;
 
 	//window vals
 	const char* title;

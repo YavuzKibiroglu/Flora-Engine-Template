@@ -8,15 +8,15 @@ class FloraWindow {
 public:
 	virtual ~FloraWindow() = default;
 
-	virtual bool Initialize(unsigned int width, unsigned int height) = 0;
+	virtual bool Initialize() = 0;
 	virtual void update() = 0;
 	virtual void cleanup() = 0;
 
 
-	virtual bool shouldClose() = 0;
-	virtual void setShouldClose(bool shouldClose) = 0;
+	virtual bool shouldCloseWindow() = 0;
+	virtual void setShouldCloseWindow(bool shouldClose) = 0;
 
-
+	
 
 	virtual void setWindowColor(float r, float g, float b, float a) = 0;
 
@@ -24,11 +24,13 @@ public:
 	unsigned int getWidth() { return scrWidth; }
 	unsigned int getHeight() { return scrHeight; }
 
-protected:
-	static unsigned int scrWidth;
-	static unsigned int scrHeight;
+	static FloraWindow* createWindow(unsigned int width,unsigned int height);
 
-	float bg[4];
+protected:
+	static  unsigned int scrWidth;
+	static  unsigned int scrHeight;
+
+	float bg[4] = {1.0f,1.0f,1.0f,1.0f};
 
 };
 

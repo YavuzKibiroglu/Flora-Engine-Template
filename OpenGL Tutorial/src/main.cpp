@@ -7,6 +7,7 @@
 
 #include "io/Joystick.h"
 
+#define FLORA_PLATFORM_PC
 
 #include "graphics/Texture.h"
 #include "graphics/Model.h"
@@ -26,6 +27,8 @@
 #include "physics/CollisionMesh.h"
 
 #include "algorithms/States.hpp"
+
+#include "PAL/Window/FloraWindowFactory.hpp"
 
 #include <ft2build.h>
 
@@ -66,13 +69,16 @@ int main()
 {
 	std::cout <<"Hello World" << std::endl;
 
+	scene = Scene(FloraWindow::createWindow(1200, 720), "Flora Engine");
 
-	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
+	//scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
 		std::cout << "Could not open window" << std::endl;
-		glfwTerminate();
+		scene.getWindow()->cleanup();
 		return -1;
 	}
+
+	/*
 
 	scene.cameras.push_back(&cam);
 	scene.activeCamera = 0;
@@ -197,36 +203,35 @@ int main()
 	scene.prepare(box,{shader});
 
 	scene.variableLog["time"] = (double)0.0f;
+	*/
 
 	while (!scene.shouldClose())
 	{
 
-		double currentTime = glfwGetTime();
+		/*double currentTime = glfwGetTime();
 		deltaTime = currentTime - lastFrame;
 		lastFrame = currentTime;
 
 		scene.variableLog["time"] += deltaTime;
-		scene.variableLog["fps"] = 1 / deltaTime;
+		scene.variableLog["fps"] = 1 / deltaTime;*/
 
 
 
 		//Process Input
-		processInput(deltaTime);
-
-		//launchItem();	
-
+		//processInput(deltaTime);
 
 		// Render New Color
 		scene.update();
 
 
-
+		/*
 		std::stack<unsigned int> removeObjects;
 		for (int i = 0; i < sphere.currentNoInstances;i++) {
 			if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
 				scene.markForDeletion(sphere.instances[i]->instanceId);
 			}
 		}
+
 
 		scene.defaultFBO.activate();
 		scene.renderShader(shader);
@@ -235,23 +240,12 @@ int main()
 
 		scene.renderShader(boxShader,false);
 		box.render(boxShader);
+		*/
 
-
-
-
-		//scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
-
-		//scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
-		//scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
-
-
-		//scene.defaultFBO.activate();
-
-		scene.newFrame(box);
+		scene.newFrame();
 		scene.clearDeadInstances();
 	}
 	
-	//skybox.cleanup();
 	scene.cleanup();
 	return 0;
 }

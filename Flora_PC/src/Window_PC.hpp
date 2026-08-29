@@ -1,37 +1,44 @@
 #ifndef WINDOW_PC
 #define WINDOW_PC
 
-#include <GLFW/glfw3.h>
 #include <glad/glad.h>
-#include "../../Flora_Core/src/PAL/FloraWindow.h"
+#include <GLFW/glfw3.h>
+#include "../../Flora_Core/src/PAL/Window/FloraWindow.h"
 
 class Window_PC : public FloraWindow {
 public:
 
-	Window_PC();
-	~Window_PC() override;
-
 	GLFWwindow* window;
+
+	Window_PC(unsigned int width, unsigned int height) {
+		FloraWindow::scrWidth = width;
+		FloraWindow::scrHeight = height;
+		window = nullptr;
+	}
+
+	~Window_PC() override = default;
+
 
 	static void frameBufferSizeCallback(GLFWwindow* window,int width,int height) {
 		glViewport(0, 0, width, height);
-		FloraWindow::scrWidth = width;
-		FloraWindow::scrHeight = height;
+		scrWidth = width;
+		scrHeight = height;
+
 	}
 
 
-	bool Initialize(unsigned int width, unsigned int height) override {
+bool Initialize() override {
 		glfwInit();
 
-		glfwWindowHint(GLFW_VERSION_MAJOR, 3);
-		glfwWindowHint(GLFW_VERSION_MINOR, 3);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
 #ifdef __APPLE__
 		glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-		window = glfwCreateWindow(width, height, "Flora Engine", NULL, NULL);
+		window = glfwCreateWindow(scrWidth, scrHeight, "Flora Engine", NULL, NULL);
 		glfwMakeContextCurrent(window);
 
 		if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
@@ -39,7 +46,7 @@ public:
 			return false;
 		}
 
-		glViewport(0, 0, width, height);
+		glViewport(0, 0, scrWidth, scrHeight);
 		glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
 
 		// depth testing
@@ -55,31 +62,31 @@ public:
 
 		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-	}
+}
 
-	void update() override {
+void update() override {
 		glClearColor(bg[0], bg[1], bg[2], bg[3]);
 		glfwSwapBuffers(window);
-	}
+}
 
-	void cleanup() override {
+void cleanup() override {
 		glfwTerminate();
-	}
+}
 
-	bool shouldClose() override {
+bool shouldCloseWindow() override {
 		return glfwWindowShouldClose(window);
-	}
+}
 
-	void setShouldClose(bool shouldClose) override {
+void setShouldCloseWindow(bool shouldClose) override {
 		glfwSetWindowShouldClose(window, shouldClose);
-	}
+}
 
-	void setWindowColor(float r, float g, float b, float a) {
+void setWindowColor(float r, float g, float b, float a) {
 		bg[0] = r;
 		bg[1] = g;
 		bg[2] = b;
 		bg[3] = a;
-	}
+}
 
 };
 

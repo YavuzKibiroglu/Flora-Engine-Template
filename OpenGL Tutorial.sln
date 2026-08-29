@@ -1,13 +1,15 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.9.12112.369 stable
+VisualStudioVersion = 18.9.12112.369
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Flora_Core", "Flora_Core\Flora_Core.vcxproj", "{6784870D-724F-410B-878B-B95DF9995EAB}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Flora_PC", "Flora_PC\Flora_PC.vcxproj", "{2B4F79C8-C14D-4E64-BC6B-F8C4940F0A95}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "OpenGL Tutorial", "OpenGL Tutorial\OpenGL Tutorial.vcxproj", "{75BCB6C4-F35F-4610-9A1F-ECFBB4FD042E}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Flora_XBOX", "Flora_XBOX\Flora_XBOX.vcxproj", "{358A77CF-7856-426F-8248-BD67228D3D40}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Flora_Core", "Flora_Core\Flora_Core.vcxproj", "{6784870D-724F-410B-878B-B95DF9995EAB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,14 +19,6 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x64.ActiveCfg = Debug|x64
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x64.Build.0 = Debug|x64
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x86.ActiveCfg = Debug|Win32
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x86.Build.0 = Debug|Win32
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x64.ActiveCfg = Release|x64
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x64.Build.0 = Release|x64
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x86.ActiveCfg = Release|Win32
-		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x86.Build.0 = Release|Win32
 		{2B4F79C8-C14D-4E64-BC6B-F8C4940F0A95}.Debug|x64.ActiveCfg = Debug|x64
 		{2B4F79C8-C14D-4E64-BC6B-F8C4940F0A95}.Debug|x64.Build.0 = Debug|x64
 		{2B4F79C8-C14D-4E64-BC6B-F8C4940F0A95}.Debug|x86.ActiveCfg = Debug|Win32
@@ -41,6 +35,22 @@ Global
 		{75BCB6C4-F35F-4610-9A1F-ECFBB4FD042E}.Release|x64.Build.0 = Release|x64
 		{75BCB6C4-F35F-4610-9A1F-ECFBB4FD042E}.Release|x86.ActiveCfg = Release|Win32
 		{75BCB6C4-F35F-4610-9A1F-ECFBB4FD042E}.Release|x86.Build.0 = Release|Win32
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Debug|x64.ActiveCfg = Debug|x64
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Debug|x64.Build.0 = Debug|x64
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Debug|x86.ActiveCfg = Debug|Win32
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Debug|x86.Build.0 = Debug|Win32
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Release|x64.ActiveCfg = Release|x64
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Release|x64.Build.0 = Release|x64
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Release|x86.ActiveCfg = Release|Win32
+		{358A77CF-7856-426F-8248-BD67228D3D40}.Release|x86.Build.0 = Release|Win32
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x64.ActiveCfg = Debug|x64
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x64.Build.0 = Debug|x64
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x86.ActiveCfg = Debug|Win32
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Debug|x86.Build.0 = Debug|Win32
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x64.ActiveCfg = Release|x64
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x64.Build.0 = Release|x64
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x86.ActiveCfg = Release|Win32
+		{6784870D-724F-410B-878B-B95DF9995EAB}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

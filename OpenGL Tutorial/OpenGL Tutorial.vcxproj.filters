@@ -250,20 +250,6 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
-    <Object Include="x64\Debug\Camera.obj" />
-    <Object Include="x64\Debug\glad.obj" />
-    <Object Include="x64\Debug\Joystick.obj" />
-    <Object Include="x64\Debug\Keyboard.obj" />
-    <Object Include="x64\Debug\Light.obj" />
-    <Object Include="x64\Debug\main.obj" />
-    <Object Include="x64\Debug\Material.obj" />
-    <Object Include="x64\Debug\Mesh.obj" />
-    <Object Include="x64\Debug\Model.obj" />
-    <Object Include="x64\Debug\Mouse.obj" />
-    <Object Include="x64\Debug\stb.obj" />
-    <Object Include="x64\Debug\Texture.obj" />
-  </ItemGroup>
-  <ItemGroup>
     <Text Include="x64\Debug\OpenGL Tutorial.log" />
     <Text Include="resources\models\lotr_troll\license.txt" />
     <Text Include="resources\models\m4a1\license.txt" />
