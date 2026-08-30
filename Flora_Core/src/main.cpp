@@ -69,7 +69,7 @@ int main()
 {
 	std::cout <<"Hello World" << std::endl;
 
-	scene = Scene(FloraWindow::createWindow(1200, 720), "Flora Engine");
+	scene = Scene(FloraWindowFactory::createWindow(1200, 720), "Flora Engine");
 
 	//scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {

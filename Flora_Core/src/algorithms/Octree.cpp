@@ -1,5 +1,5 @@
 #include "Octree.h"
-#include "graphics/models/Box.hpp"
+#include "../graphics/models/Box.hpp"
 
 
 void Octree::calculateBounds(BoundingRegion &out, Octant octant, BoundingRegion parentRegion) {

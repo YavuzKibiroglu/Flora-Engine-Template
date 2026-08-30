@@ -3,7 +3,7 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include "../../Flora_Core/src/PAL/Window/FloraWindow.h"
+#include "PAL/Window/FloraWindow.h"
 
 class Window_PC : public FloraWindow {
 public:

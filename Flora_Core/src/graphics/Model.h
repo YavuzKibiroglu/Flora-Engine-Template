@@ -10,10 +10,11 @@
 
 #include "Mesh.h"
 
-#include "physics/rigidbody.h"
-#include "physics/CollisionModel.h"
+#include "../physics/rigidbody.h"
+#include "../physics/CollisionModel.h"
 
 #include "../Scene.h"
+
 
 
 #define DYNAMIC					(unsigned int) 1

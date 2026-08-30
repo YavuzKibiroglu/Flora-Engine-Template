@@ -24,8 +24,6 @@ public:
 	unsigned int getWidth() { return scrWidth; }
 	unsigned int getHeight() { return scrHeight; }
 
-	static FloraWindow* createWindow(unsigned int width,unsigned int height);
-
 protected:
 	static  unsigned int scrWidth;
 	static  unsigned int scrHeight;

@@ -21,11 +21,24 @@
   <ItemGroup>
     <ClCompile Include="src\algorithms\Bounds.cpp" />
     <ClCompile Include="src\algorithms\Octree.cpp" />
+    <ClCompile Include="src\graphics\Cubemap.cpp" />
+    <ClCompile Include="src\graphics\Light.cpp" />
+    <ClCompile Include="src\graphics\Material.cpp" />
+    <ClCompile Include="src\graphics\Mesh.cpp" />
+    <ClCompile Include="src\graphics\Model.cpp" />
+    <ClCompile Include="src\graphics\Text.cpp" />
+    <ClCompile Include="src\graphics\Texture.cpp" />
+    <ClCompile Include="src\io\Camera.cpp" />
+    <ClCompile Include="src\io\Joystick.cpp" />
+    <ClCompile Include="src\io\Keyboard.cpp" />
+    <ClCompile Include="src\io\Mouse.cpp" />
+    <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\PAL\Window\FloraWindow.cpp" />
     <ClCompile Include="src\physics\CollisionMesh.cpp" />
     <ClCompile Include="src\physics\CollisionModel.cpp" />
     <ClCompile Include="src\physics\environment.cpp" />
     <ClCompile Include="src\physics\rigidbody.cpp" />
+    <ClCompile Include="src\Scene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\algorithms\Bounds.h" />
@@ -33,6 +46,28 @@
     <ClInclude Include="src\algorithms\Octree.h" />
     <ClInclude Include="src\algorithms\States.hpp" />
     <ClInclude Include="src\algorithms\trie.hpp" />
+    <ClInclude Include="src\graphics\Cubemap.h" />
+    <ClInclude Include="src\graphics\FrameMemory.hpp" />
+    <ClInclude Include="src\graphics\Light.h" />
+    <ClInclude Include="src\graphics\Material.h" />
+    <ClInclude Include="src\graphics\Mesh.h" />
+    <ClInclude Include="src\graphics\Model.h" />
+    <ClInclude Include="src\graphics\models\Box.hpp" />
+    <ClInclude Include="src\graphics\models\Brickwall.hpp" />
+    <ClInclude Include="src\graphics\models\Cube.hpp" />
+    <ClInclude Include="src\graphics\models\Gun.hpp" />
+    <ClInclude Include="src\graphics\models\Lamp.hpp" />
+    <ClInclude Include="src\graphics\models\Plane.hpp" />
+    <ClInclude Include="src\graphics\models\Sphere.hpp" />
+    <ClInclude Include="src\graphics\Shader.hpp" />
+    <ClInclude Include="src\graphics\Text.h" />
+    <ClInclude Include="src\graphics\Texture.h" />
+    <ClInclude Include="src\graphics\UniformMemory.hpp" />
+    <ClInclude Include="src\graphics\VertexMemory.hpp" />
+    <ClInclude Include="src\io\Camera.h" />
+    <ClInclude Include="src\io\Joystick.h" />
+    <ClInclude Include="src\io\Keyboard.h" />
+    <ClInclude Include="src\io\Mouse.h" />
     <ClInclude Include="src\PAL\Game Loop\FloraGameLoop.h" />
     <ClInclude Include="src\PAL\Window\FloraWindow.h" />
     <ClInclude Include="src\PAL\Window\FloraWindowFactory.hpp" />
@@ -40,6 +75,7 @@
     <ClInclude Include="src\physics\CollisionModel.h" />
     <ClInclude Include="src\physics\environment.h" />
     <ClInclude Include="src\physics\rigidbody.h" />
+    <ClInclude Include="src\Scene.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
@@ -100,10 +136,12 @@
     <OutDir>$(SolutionDir)\Linking\lib\Flora_Core</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(SolutionDir)\Linking\lib\Flora_Core</OutDir>
+    <OutDir>$(SolutionDir)Linking\lib\Flora_Core</OutDir>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(SolutionDir)\Linking\lib\Flora_Core</OutDir>
+    <OutDir>$(SolutionDir)Linking\lib\Flora_Core</OutDir>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -112,7 +150,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_PC;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -128,7 +166,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_PC;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -142,7 +180,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_PC;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -158,7 +196,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_Core\src;$(SolutionDir)Flora_PC\src;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)OpenGL Tutorial\src;$(SolutionDir)Flora_PC;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>

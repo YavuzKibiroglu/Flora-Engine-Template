@@ -55,21 +55,21 @@ bool Scene::init()
 	free tpye library
 
 	*/
-	if (FT_Init_FreeType(&ft))
+	/*if (FT_Init_FreeType(&ft))
 	{
 		std::cout << "Could not init FreeType Library" << std::endl;
 		return false;
-	}
+	}*/
 
 	//insert font
-	fonts.insert("comic", TextRenderer(32));
+	/*fonts.insert("comic", TextRenderer(32));
 	if (!fonts["comic"].loadFont(ft, "resources/fonts/comic.ttf"))
 	{
 		std::cout << "Could not load font" << std::endl;
 		return false;
 	}
 
-	FT_Done_FreeType(ft);
+	FT_Done_FreeType(ft);*/
 
 	return true;
 

@@ -149,20 +149,6 @@
   <ItemGroup>
     <ClCompile Include="lib\stb.cpp" />
     <ClCompile Include="lib\glad.c" />
-    <ClCompile Include="src\graphics\Cubemap.cpp" />
-    <ClCompile Include="src\graphics\Light.cpp" />
-    <ClCompile Include="src\graphics\Material.cpp" />
-    <ClCompile Include="src\graphics\Mesh.cpp" />
-    <ClCompile Include="src\graphics\Model.cpp" />
-    <ClCompile Include="src\graphics\models\Gun.hpp" />
-    <ClCompile Include="src\graphics\Text.cpp" />
-    <ClCompile Include="src\graphics\Texture.cpp" />
-    <ClCompile Include="src\io\Camera.cpp" />
-    <ClCompile Include="src\io\Joystick.cpp" />
-    <ClCompile Include="src\io\Keyboard.cpp" />
-    <ClCompile Include="src\io\Mouse.cpp" />
-    <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\Scene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\..\Downloads\sphere\scene.bin" />
@@ -187,8 +173,6 @@
     <None Include="Assets\Shaders\skybox\skybox.vs" />
     <None Include="Assets\Shaders\text.vs" />
     <None Include="Assets\Shaders\vertex.vs" />
-    <None Include="assimp-vc143-mtd.dll" />
-    <None Include="freetype.dll" />
     <None Include="resources\models\lotr_troll\scene.bin" />
     <None Include="resources\models\lotr_troll\scene.gltf" />
     <None Include="resources\models\m4a1\scene.bin" />
@@ -202,28 +186,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="lib\Shader.h" />
-    <ClInclude Include="src\graphics\Cubemap.h" />
-    <ClInclude Include="src\graphics\FrameMemory.hpp" />
-    <ClInclude Include="src\graphics\models\Brickwall.hpp" />
-    <ClInclude Include="src\graphics\UniformMemory.hpp" />
-    <ClInclude Include="src\graphics\VertexMemory.hpp" />
-    <ClInclude Include="src\graphics\Light.h" />
-    <ClInclude Include="src\graphics\Material.h" />
-    <ClInclude Include="src\graphics\Mesh.h" />
-    <ClInclude Include="src\graphics\Model.h" />
-    <ClInclude Include="src\graphics\models\Box.hpp" />
-    <ClInclude Include="src\graphics\models\Cube.hpp" />
-    <ClInclude Include="src\graphics\models\Plane.hpp" />
-    <ClInclude Include="src\graphics\models\Lamp.hpp" />
-    <ClInclude Include="src\graphics\models\Sphere.hpp" />
-    <ClInclude Include="src\graphics\Text.h" />
-    <ClInclude Include="src\graphics\Texture.h" />
-    <ClInclude Include="src\io\Camera.h" />
-    <ClInclude Include="src\io\Joystick.h" />
-    <ClInclude Include="src\io\Keyboard.h" />
-    <ClInclude Include="src\io\Mouse.h" />
-    <ClInclude Include="src\graphics\Shader.hpp" />
-    <ClInclude Include="src\Scene.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="resources\models\lotr_troll\textures\TEX_pants_baseColor.png" />
