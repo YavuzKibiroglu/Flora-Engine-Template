@@ -5,14 +5,83 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tga;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{caa5f476-89f6-416e-a0f7-a521e529633e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Launch Module">
+      <UniqueIdentifier>{b1281278-16ae-41da-b2f7-6c73e3b8b053}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Helpers">
+      <UniqueIdentifier>{84fa47e1-55a1-4513-baca-cbf2f7d3a67d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\PAL">
+      <UniqueIdentifier>{6d905d18-2523-43d9-9ae2-e50121c39319}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\PAL\Window">
+      <UniqueIdentifier>{731de5a3-cb5e-432c-af64-5b0bffbf310f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Flora_XBOX.cpp" />
-    <ClCompile Include="pch.cpp" />
+    <ClCompile Include="pch.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="XboxMain.cpp">
+      <Filter>src\Launch Module</Filter>
+    </ClCompile>
+    <ClCompile Include="App.cpp">
+      <Filter>src\Launch Module</Filter>
+    </ClCompile>
+    <ClCompile Include="DeviceResources.cpp">
+      <Filter>src\Helpers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Flora_XBOX.h" />
-    <ClInclude Include="pch.h" />
-    <ClInclude Include="targetver.h" />
+    <ClInclude Include="targetver.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="XboxMain.h">
+      <Filter>src\Launch Module</Filter>
+    </ClInclude>
+    <ClInclude Include="App.h">
+      <Filter>src\Launch Module</Filter>
+    </ClInclude>
+    <ClInclude Include="DeviceResources.h">
+      <Filter>src\Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="Window_Xbox.hpp">
+      <Filter>src\PAL\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXHelper.h">
+      <Filter>src\Helpers</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\LockScreenLogo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\SplashScreen.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Square44x44Logo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Square150x150Logo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\StoreLogo.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Wide310x150Logo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

@@ -1,0 +1,107 @@
+#include "pch.h"
+#include "App.h"
+#include <ppltasks.h>
+
+using namespace concurrency;
+using namespace Windows::ApplicationModel;
+using namespace Windows::ApplicationModel::Core;
+using namespace Windows::ApplicationModel::Activation;
+using namespace Windows::UI::Core;
+using namespace Windows::UI::Input;
+using namespace Windows::System;
+using namespace Windows::Foundation;
+using namespace Windows::Graphics::Display;
+
+
+[Platform::MTAThread]
+int main(Platform::Array<Platform::String^>^) {
+	auto applicationSource = ref new ApplicationSource();
+	CoreApplication::Run(applicationSource);
+	return 0;
+}
+
+
+Windows::ApplicationModel::Core::IFrameworkView^ ApplicationSource::CreateView()
+{
+	return ref new App();
+}
+
+App::App() : m_windowClosed(false), m_windowVisible(true)
+{}
+
+void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ applicationView)
+{
+	applicationView->Activated +=
+		ref new TypedEventHandler<CoreApplicationView^, IActivatedEventArgs^>(this, &App::OnActivated);
+
+	CoreApplication::Suspending +=
+		ref new EventHandler<SuspendingEventArgs^>(this, &App::OnSuspending);
+
+	CoreApplication::Resuming +=
+		ref new EventHandler<Platform::Object^>(this, &App::OnResuming);
+}
+
+void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
+{
+	window->Closed +=
+		ref new TypedEventHandler<CoreWindow^, CoreWindowEventArgs^>(this, &App::OnWindowClosed);
+}
+
+void App::Load(Platform::String^ entryPoint)
+{
+	if (m_main == nullptr) {
+		m_main = std::unique_ptr<XboxMain>();
+	}
+}
+
+void App::Run()
+{
+	while (!m_windowClosed) {
+		if (m_windowVisible) {
+
+			CoreWindow::GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+
+			m_main->update();
+		}
+		else {
+			CoreWindow::GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
+		}
+	}
+}
+
+void App::Uninitialize()
+{
+	
+}
+
+void App::OnActivated(Windows::ApplicationModel::Core::CoreApplicationView^ applicationView, Windows::ApplicationModel::Activation::IActivatedEventArgs^ args)
+{
+	CoreWindow::GetForCurrentThread()->Activate();
+}
+
+void App::OnSuspending(Platform::Object^ sender, Windows::ApplicationModel::SuspendingEventArgs^ args)
+{
+	SuspendingDeferral^ deferral = args->SuspendingOperation->GetDeferral();
+
+	create_task([this, deferral]()
+		{
+			deferral->Complete();
+		});
+}
+
+void App::OnResuming(Platform::Object^ sender, Platform::Object^ args)
+{
+}
+
+
+
+void App::OnVisibilityChanged(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::VisibilityChangedEventArgs^ args)
+{
+	m_windowVisible = args->Visible;
+}
+
+void App::OnWindowClosed(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::CoreWindowEventArgs^ args)
+{
+	m_windowClosed = true;
+}
+
