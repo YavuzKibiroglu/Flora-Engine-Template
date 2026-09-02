@@ -208,30 +208,30 @@ void Scene::processInput(float dt)
 		}
 		
 
-		//camera pos
-		if (Keyboard::key(GLFW_KEY_W)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::FORWARD, dt);
-		}
+		////camera pos
+		//if (Keyboard::key(GLFW_KEY_W)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::FORWARD, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_S)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::BACKWARD, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_S)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::BACKWARD, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_A)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::LEFT, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_A)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::LEFT, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_D)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::RIGHT, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_D)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::RIGHT, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_SPACE)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::UP, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_SPACE)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::UP, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::DOWN, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::DOWN, dt);
+		//}
 
 		//matrice set
 		view = cameras[activeCamera]->getViewMatrix();

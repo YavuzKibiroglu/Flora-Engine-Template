@@ -31,6 +31,7 @@ protected:
 
 private:
 	std::unique_ptr<XboxMain> m_main;
+	std::shared_ptr<DX::DeviceResources> m_deviceResources;
 	bool m_windowVisible;
 	bool m_windowClosed;
 };

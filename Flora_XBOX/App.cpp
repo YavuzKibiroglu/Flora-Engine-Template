@@ -39,18 +39,25 @@ void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ appli
 
 	CoreApplication::Resuming +=
 		ref new EventHandler<Platform::Object^>(this, &App::OnResuming);
+
+	m_deviceResources = std::make_shared<DX::DeviceResources>();
 }
 
 void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 {
 	window->Closed +=
 		ref new TypedEventHandler<CoreWindow^, CoreWindowEventArgs^>(this, &App::OnWindowClosed);
+
+	window->VisibilityChanged +=
+		ref new TypedEventHandler<CoreWindow^,VisibilityChangedEventArgs^>(this, &App::OnVisibilityChanged);
+
+	m_deviceResources->SetWindow(window);
 }
 
 void App::Load(Platform::String^ entryPoint)
 {
 	if (m_main == nullptr) {
-		m_main = std::unique_ptr<XboxMain>();
+		m_main = std::unique_ptr<XboxMain>(new XboxMain(m_deviceResources));
 	}
 }
 
@@ -62,6 +69,11 @@ void App::Run()
 			CoreWindow::GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
 
 			m_main->update();
+
+			if (m_main->Render()) {
+				m_deviceResources->Present();
+			}
+
 		}
 		else {
 			CoreWindow::GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);

@@ -273,40 +273,40 @@ void launchItem() {
 }
 
 
-void processInput(double dt)
-{
-	scene.processInput(dt);
-
-	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
-		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
-		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
-		scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
-		scene.spotLights[0]->updateMatrices();
-	}
-
-	if (Keyboard::key(GLFW_KEY_ESCAPE))
-	{
-		scene.setShouldClose(true);
-	}
-
-	if (Keyboard::keyWentDown(GLFW_KEY_L)) {
-		State::toggleIndex(&scene.activeSpotLights, 0);
-	}
-
-	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
-		launchItem();
-	}
-
-	if (Keyboard::keyWentDown(GLFW_KEY_P))
-	{
-		std::cout << scene.variableLog["time"].val<double>() << std::endl;
-	}
-
-	for (int i = 0; i < 4;i++) {
-		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
-			//State::toggleIndex(&scene.activePointLights, i);
-		}
-	}
+//void processInput(double dt)
+//{
+//	scene.processInput(dt);
+//
+//	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
+//		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
+//		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+//		scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
+//		scene.spotLights[0]->updateMatrices();
+//	}
+//
+//	if (Keyboard::key(GLFW_KEY_ESCAPE))
+//	{
+//		scene.setShouldClose(true);
+//	}
+//
+//	if (Keyboard::keyWentDown(GLFW_KEY_L)) {
+//		State::toggleIndex(&scene.activeSpotLights, 0);
+//	}
+//
+//	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
+//		launchItem();
+//	}
+//
+//	if (Keyboard::keyWentDown(GLFW_KEY_P))
+//	{
+//		std::cout << scene.variableLog["time"].val<double>() << std::endl;
+//	}
+//
+//	for (int i = 0; i < 4;i++) {
+//		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
+//			//State::toggleIndex(&scene.activePointLights, i);
+//		}
+//	}
 
 	
 

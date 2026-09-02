@@ -8,7 +8,7 @@
 class XboxMain : public DX::IDeviceNotify {
 
 public:
-	XboxMain();
+	XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources);
 	~XboxMain();
 
 
@@ -17,6 +17,7 @@ public:
 
 
 	void update();
+	bool Render();
 
 private:
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
