@@ -16,11 +16,15 @@ int main() {
 
 	if (!scene.init()) {
 		std::cout << "Could not open window" << std::endl;
-		scene.getWindow()->cleanup();
+		if (scene.getWindow() != nullptr) {
+			scene.getWindow()->cleanup();
+		}
 		return -1;
 	}
 
+	std::cout << "entering loop" << std::endl;
 	while (!scene.shouldClose()) {
+		std::cout << "update" << std::endl;
 		scene.update();
 
 		scene.newFrame();

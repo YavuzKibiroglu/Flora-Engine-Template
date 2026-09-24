@@ -16,7 +16,7 @@
 
 #include "algorithms/States.hpp"
 #include "algorithms/trie.hpp"
-#include "algorithms/Octree.h"
+//#include "algorithms/Octree.h"
 
 #include "PAL/Window/FloraWindow.h"
 
@@ -37,7 +37,7 @@ public:
 
 	std::vector<RigidBody*> instancesToDelete;
 
-	Octree::node* octree;
+	//Octree::node* octree;
 
 	jsoncpp::json variableLog;
 

@@ -4,7 +4,7 @@
 #include <glm/glm.hpp>
 #include "Shader.hpp"
 
-#include "../algorithms/Bounds.h"
+#include "algorithms/Bounds.h"
 #include "FrameMemory.hpp"
 
 struct PointLight {

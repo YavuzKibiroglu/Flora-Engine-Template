@@ -13,8 +13,10 @@ public:
 	virtual void cleanup() = 0;
 
 
-	virtual bool shouldCloseWindow() = 0;
-	virtual void setShouldCloseWindow(bool shouldClose) = 0;
+	//virtual bool shouldCloseWindow() = 0;
+	//virtual void setShouldCloseWindow(bool shouldClose) = 0;
+
+	virtual bool isWindowClosed() = 0;
 
 	
 
@@ -25,8 +27,11 @@ public:
 	unsigned int getHeight() { return scrHeight; }
 
 protected:
-	static  unsigned int scrWidth;
-	static  unsigned int scrHeight;
+	 static unsigned int scrWidth;
+	 static unsigned int scrHeight;
+
+	//bool m_WindowVisible = true;
+	//bool m_WindowClosed = false;
 
 	float bg[4] = {1.0f,1.0f,1.0f,1.0f};
 

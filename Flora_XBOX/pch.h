@@ -20,3 +20,5 @@
 #include <memory>
 #include <agile.h>
 #include <concrt.h>
+
+#include "Window_Xbox.hpp"

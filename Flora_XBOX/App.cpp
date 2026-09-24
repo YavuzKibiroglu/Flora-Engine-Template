@@ -2,6 +2,8 @@
 #include "App.h"
 #include <ppltasks.h>
 
+#define FLORA_PLATFORM_XBOX
+
 using namespace concurrency;
 using namespace Windows::ApplicationModel;
 using namespace Windows::ApplicationModel::Core;
@@ -26,8 +28,12 @@ Windows::ApplicationModel::Core::IFrameworkView^ ApplicationSource::CreateView()
 	return ref new App();
 }
 
-App::App() : m_windowClosed(false), m_windowVisible(true)
-{}
+App::App()
+{
+	m_window = static_cast<Window_Xbox*>(FloraWindowFactory::createWindow(1280, 720));
+	m_window->setWindowClosed(false);
+	m_window->setWindowVisible(true);
+}
 
 void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ applicationView)
 {
@@ -41,6 +47,7 @@ void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ appli
 		ref new EventHandler<Platform::Object^>(this, &App::OnResuming);
 
 	m_deviceResources = std::make_shared<DX::DeviceResources>();
+
 }
 
 void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
@@ -63,8 +70,8 @@ void App::Load(Platform::String^ entryPoint)
 
 void App::Run()
 {
-	while (!m_windowClosed) {
-		if (m_windowVisible) {
+	while (!m_window->isWindowClosed()) {
+		if (m_window->isWindowVisible()) {
 
 			CoreWindow::GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
 
@@ -106,14 +113,15 @@ void App::OnResuming(Platform::Object^ sender, Platform::Object^ args)
 }
 
 
-
+//delete this
 void App::OnVisibilityChanged(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::VisibilityChangedEventArgs^ args)
 {
-	m_windowVisible = args->Visible;
+	m_window->setWindowVisible(args->Visible);
 }
 
+//delete this
 void App::OnWindowClosed(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::CoreWindowEventArgs^ args)
 {
-	m_windowClosed = true;
+	m_window->setWindowClosed(true);
 }
 

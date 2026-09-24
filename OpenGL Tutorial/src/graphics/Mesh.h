@@ -15,9 +15,9 @@
 
 #include "models/Box.hpp"
 
-#include "../algorithms/Bounds.h"
+#include "algorithms/Bounds.h"
 
-#include "../physics/CollisionMesh.h"
+#include "physics/CollisionMesh.h"
 
 
 struct Vertex {

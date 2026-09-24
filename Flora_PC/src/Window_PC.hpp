@@ -21,8 +21,8 @@ public:
 
 	static void frameBufferSizeCallback(GLFWwindow* window,int width,int height) {
 		glViewport(0, 0, width, height);
-		scrWidth = width;
-		scrHeight = height;
+		FloraWindow::scrWidth = width;
+		FloraWindow::scrHeight = height;
 
 	}
 
@@ -39,6 +39,11 @@ bool Initialize() override {
 #endif
 
 		window = glfwCreateWindow(scrWidth, scrHeight, "Flora Engine", NULL, NULL);
+		if (window == NULL) {
+			std::cout << "Failed to create GLFW window" << std::endl;
+			glfwTerminate();
+			return false;
+		}
 		glfwMakeContextCurrent(window);
 
 		if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
@@ -62,6 +67,7 @@ bool Initialize() override {
 
 		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
+		return true;
 }
 
 void update() override {
@@ -73,11 +79,12 @@ void cleanup() override {
 		glfwTerminate();
 }
 
-bool shouldCloseWindow() override {
-		return glfwWindowShouldClose(window);
+bool isWindowClosed() override {
+	return glfwWindowShouldClose(window);
 }
 
-void setShouldCloseWindow(bool shouldClose) override {
+
+void setShouldCloseWindow(bool shouldClose) {
 		glfwSetWindowShouldClose(window, shouldClose);
 }
 

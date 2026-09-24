@@ -13,9 +13,6 @@
 #include "Bounds.h"
 #include "trie.hpp"
 
-#include "../graphics/Model.h"
-#include "../graphics/models/Box.hpp"
-
 
 
 class Model;

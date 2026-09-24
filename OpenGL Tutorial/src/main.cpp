@@ -7,8 +7,6 @@
 
 #include "io/Joystick.h"
 
-#define FLORA_PLATFORM_PC
-
 #include "graphics/Texture.h"
 #include "graphics/Model.h"
 #include "graphics/Cubemap.h"
@@ -27,8 +25,6 @@
 #include "physics/CollisionMesh.h"
 
 #include "algorithms/States.hpp"
-
-#include "PAL/Window/FloraWindowFactory.hpp"
 
 #include <ft2build.h>
 
@@ -69,7 +65,7 @@ int main()
 {
 	std::cout <<"Hello World" << std::endl;
 
-	scene = Scene(FloraWindowFactory::createWindow(1200, 720), "Flora Engine");
+	/*scene = Scene(FloraWindowFactory::createWindow(1200, 720), "Flora Engine");*/
 
 	//scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
@@ -310,5 +306,5 @@ void launchItem() {
 
 	
 
-}
+
 

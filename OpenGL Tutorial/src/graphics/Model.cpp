@@ -1,5 +1,5 @@
 #include "Model.h"
-#include "../physics/environment.h"
+#include "physics/environment.h"
 #include "../Scene.h"
 
 

@@ -20,15 +20,18 @@ std::string Scene::generateId() {
 }
 
 
-Scene::Scene() : currentId("aaaaaaaa"),lightUBO(0) {}
+Scene::Scene() : currentId("aaaaaaaa"),lightUBO(0), dirLight(nullptr) {}
 
 Scene::Scene(FloraWindow* window, const char* title) 
-	: FWindow(window),title(title),activeCamera(-1),activePointLights(0),activeSpotLights(0),currentId("aaaaaaaa"),lightUBO(0)
+	: FWindow(window),title(title),activeCamera(-1),activePointLights(0),activeSpotLights(0),currentId("aaaaaaaa"),lightUBO(0), dirLight(nullptr)
 {
+	if (FWindow == nullptr) {
+		std::cerr << "Error: Window pointer is null in Scene constructor" << std::endl;
+		return;
+	}
+
 	Scene::scrWidth = FWindow->getWidth();
 	Scene::scrHeight = FWindow->getHeight();
-
-	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	FWindow->setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
 }
@@ -36,7 +39,12 @@ Scene::Scene(FloraWindow* window, const char* title)
 
 bool Scene::init()
 {
-	FWindow->Initialize();
+	if (!FWindow->Initialize()) {
+		return false;
+	}
+
+	// Initialize FBO here, after GLAD/OpenGL has been loaded
+	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	//key pressed
 	//glfwSetKeyCallback(window, Keyboard::keyCallBack);
@@ -48,7 +56,7 @@ bool Scene::init()
 	//glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
 
 	//init octree
-	octree = new Octree::node(BoundingRegion(glm::vec3(-16.0f), glm::vec3(16.0f)));
+	//octree = new Octree::node(BoundingRegion(glm::vec3(-16.0f), glm::vec3(16.0f)));
 
 	/* 
 	
@@ -77,7 +85,7 @@ bool Scene::init()
 
 void Scene::prepare(Box &box,std::vector<Shader> shaders)
 {
-	octree->update(box);
+	//octree->update(box);
 
 	lightUBO = UBO::UBO(0, {
 		UBO::newStruct({ // dir light
@@ -365,14 +373,14 @@ void Scene::cleanup()
 
 	fonts.cleanup();
 
-	octree->destroy();
+	//octree->destroy();
 
 	FWindow->cleanup();
 }
 
 bool Scene::shouldClose()
 {
-	return FWindow->shouldCloseWindow();
+	return FWindow->isWindowClosed();
 }
 
 Camera* Scene::getActiveCamera()
@@ -385,10 +393,6 @@ FloraWindow* Scene::getWindow()
 	return FWindow;
 }
 
-void Scene::setShouldClose(bool shouldClose)
-{
-	FWindow->setShouldCloseWindow(shouldClose);
-}
 
 void Scene::setWindowColor(float r, float g, float b, float a)
 {
@@ -407,7 +411,7 @@ RigidBody* Scene::generateInstance(std::string modelId,float mass, glm::vec3 pos
 		std::string id = generateId();
 		rb->instanceId = id;
 		instances.insert(id, rb);
-		octree->addToPending(rb, models);
+		//octree->addToPending(rb, models);
 		return rb;
 	}
 
