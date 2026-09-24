@@ -15,12 +15,14 @@ public:
 	virtual void OnDeviceLost();
 	virtual void OnDeviceRestored();
 
-
+	void changeBackgroundColor(float r, float g, float b, float a);
 	void update();
 	bool Render();
 
 private:
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
+
+	float bg[4];
 
 };
 

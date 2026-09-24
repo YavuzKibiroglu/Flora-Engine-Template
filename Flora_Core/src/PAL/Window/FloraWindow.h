@@ -21,6 +21,7 @@ public:
 	
 
 	virtual void setWindowColor(float r, float g, float b, float a) = 0;
+	float* getWindowColor() { return bg; }
 
 
 	unsigned int getWidth() { return scrWidth; }

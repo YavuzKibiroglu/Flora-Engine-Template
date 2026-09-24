@@ -31,6 +31,7 @@ Windows::ApplicationModel::Core::IFrameworkView^ ApplicationSource::CreateView()
 App::App()
 {
 	m_window = static_cast<Window_Xbox*>(FloraWindowFactory::createWindow(1280, 720));
+	m_window->setWindowColor(1.0f, 1.0f, 0.0f, 1.0f);
 	m_window->setWindowClosed(false);
 	m_window->setWindowVisible(true);
 }
@@ -65,6 +66,10 @@ void App::Load(Platform::String^ entryPoint)
 {
 	if (m_main == nullptr) {
 		m_main = std::unique_ptr<XboxMain>(new XboxMain(m_deviceResources));
+		m_main->changeBackgroundColor(m_window->getWindowColor()[0], 
+			m_window->getWindowColor()[1], 
+			m_window->getWindowColor()[2], 
+			m_window->getWindowColor()[3]);
 	}
 }
 
