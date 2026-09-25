@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "XboxMain.h"
+#include "Input_Xbox.hpp"
 
 XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	Input_Xbox* input) : m_deviceResources(deviceResources), m_input(input)
@@ -55,7 +56,7 @@ bool XboxMain::Render()
 	context->OMSetRenderTargets(1, targets, m_deviceResources->GetDepthStencilView());
 
 	context->ClearRenderTargetView(m_deviceResources->GetBackBufferRenderTargetView(), bg);
-	context->ClearDepthStencilView(m_deviceResources->GetDepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,0.0f);
+	context->ClearDepthStencilView(m_deviceResources->GetDepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
 
 	return true;
 }

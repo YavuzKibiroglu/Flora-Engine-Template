@@ -5,6 +5,8 @@
 #include "DeviceResources.h"
 #include <iostream>
 
+class Input_Xbox;
+
 class XboxMain : public DX::IDeviceNotify {
 
 public:

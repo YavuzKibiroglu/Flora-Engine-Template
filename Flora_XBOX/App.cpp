@@ -2,8 +2,6 @@
 #include "App.h"
 #include <ppltasks.h>
 
-#define FLORA_PLATFORM_XBOX
-
 using namespace concurrency;
 using namespace Windows::ApplicationModel;
 using namespace Windows::ApplicationModel::Core;
@@ -56,6 +54,8 @@ void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ appli
 void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 {
 	m_window->setCoreWindow(window);
+
+	m_input->setupInput(window);
 
 	window->Closed +=
 		ref new TypedEventHandler<CoreWindow^, CoreWindowEventArgs^>(this, &App::OnWindowClosed);

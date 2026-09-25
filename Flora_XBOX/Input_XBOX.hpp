@@ -4,9 +4,6 @@
 #include "PAL/IO/FloraInput.h"
 #include "Keyboard_XBOX.hpp"
 
-using namespace Windows::UI::Core;
-using namespace Windows::Foundation;
-
 class Input_Xbox : public FloraInput {
 public:
 
@@ -15,15 +12,15 @@ public:
 		m_keyboard->initialize();
 	}
 
-	void setupInput(CoreWindow^ window) {
-		window->KeyDown += ref new TypedEventHandler<CoreWindow^, KeyEventArgs^>(
-			[](CoreWindow^ window, KeyEventArgs^ args) {
+	void setupInput(Windows::UI::Core::CoreWindow^ window) {
+		window->KeyDown += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::KeyEventArgs^>(
+			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::KeyEventArgs^ args) {
 				Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, true, args->KeyStatus.WasKeyDown);
 			}
 		);
 
-		window->KeyUp += ref new TypedEventHandler<CoreWindow^, KeyEventArgs^>(
-			[](CoreWindow^ window, KeyEventArgs^ args) {
+		window->KeyUp += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::KeyEventArgs^>(
+			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::KeyEventArgs^ args) {
 				Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, false, true);
 			}
 		);

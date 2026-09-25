@@ -7,16 +7,12 @@
 
 #include "PAL/IO/FloraKeyboard.h"
 
-using namespace std;
-using namespace Windows::System;
-
 class Keyboard_Xbox : public FloraKeyboard {
-protected:
-	static const unordered_map<int, FloraKey> keyMapUWP;
 public:
     static FloraKey TranslateVirtualKey(int vKey)
     {
-        static const unordered_map<int, FloraKey> keyMapUWP = {
+        using Windows::System::VirtualKey;
+        static const std::unordered_map<int, FloraKey> keyMapUWP = {
             // Alphabet
             {(int)VirtualKey::A, FloraKey::A}, {(int)VirtualKey::B, FloraKey::B},
             {(int)VirtualKey::C, FloraKey::C}, {(int)VirtualKey::D, FloraKey::D},
@@ -64,13 +60,12 @@ public:
     }
 
     void initialize() override {
-        fill(begin(FloraKeyboard::keys), end(FloraKeyboard::keys), false);
-        fill(begin(FloraKeyboard::keysChanged), end(FloraKeyboard::keysChanged), false);
+        std::fill(std::begin(FloraKeyboard::keys), std::end(FloraKeyboard::keys), false);
+        std::fill(std::begin(FloraKeyboard::keysChanged), std::end(FloraKeyboard::keysChanged), false);
     }
 
     static void ProcessKeyEvent(int vKey, bool isDown, bool wasDown) {
-        auto it = keyMapUWP.find(vKey);
-        FloraKey currentKey = (it != keyMapUWP.end()) ? it->second : FloraKey::UNKNOWN;
+        FloraKey currentKey = TranslateVirtualKey(vKey);
 
         unsigned int keyIndex = static_cast<unsigned int>(currentKey);
 

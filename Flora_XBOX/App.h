@@ -5,6 +5,8 @@
 #include "XboxMain.h"
 #include "PAL/Window/FloraWindowFactory.hpp"
 #include "PAL/IO/FloraInputFactory.hpp"
+#include "Window_Xbox.hpp"
+#include "Input_Xbox.hpp"
 
 
 ref class App sealed : public Windows::ApplicationModel::Core::IFrameworkView

@@ -9,7 +9,7 @@
 #include "Window_Xbox.hpp"
 #endif
 
-static class FloraWindowFactory {
+class FloraWindowFactory {
 public:
 static FloraWindow* createWindow(unsigned int width, unsigned int height)
 {

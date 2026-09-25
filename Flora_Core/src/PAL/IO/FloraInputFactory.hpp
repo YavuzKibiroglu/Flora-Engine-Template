@@ -10,7 +10,7 @@
 #include "Keyboard_Xbox.hpp"
 #endif
 
-static class FloraInputFactory {
+class FloraInputFactory {
 public:
 	static FloraKeyboard* createKeyboard()
 	{
@@ -19,7 +19,7 @@ public:
 #endif
 
 #ifdef FLORA_PLATFORM_XBOX
-		return new Keyboard_XBOX();
+		return new Keyboard_Xbox();
 #endif
 	}
 };

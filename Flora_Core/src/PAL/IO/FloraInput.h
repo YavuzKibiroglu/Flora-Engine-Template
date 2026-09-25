@@ -1,4 +1,5 @@
 #ifndef FLORA_INPUT_H
+#define FLORA_INPUT_H
 
 #include "FloraKeyboard.h"
 

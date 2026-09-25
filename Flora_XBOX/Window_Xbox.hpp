@@ -1,15 +1,8 @@
 #ifndef WINDOW_XBOX_HPP
 #define WINDOW_XBOX_HPP
 
-#include "pch.h"
 #include "PAL/Window/FloraWindow.h"
 #include <ppltasks.h>
-
-using namespace concurrency;
-using namespace Windows::UI::Core;
-using namespace Windows::ApplicationModel;
-using namespace Windows::ApplicationModel::Core;
-using namespace Windows::Foundation;
 
 class Window_Xbox : public FloraWindow {
 public:
@@ -22,15 +15,15 @@ public:
 	~Window_Xbox() override = default;
 
 	bool Initialize() override {
-		CoreApplication::Suspending +=
-			ref new EventHandler<SuspendingEventArgs^>([this](Platform::Object^ sender, SuspendingEventArgs^ args) {
+		Windows::ApplicationModel::Core::CoreApplication::Suspending +=
+			ref new Windows::Foundation::EventHandler<Windows::ApplicationModel::SuspendingEventArgs^>([this](Platform::Object^ sender, Windows::ApplicationModel::SuspendingEventArgs^ args) {
 				this->OnSuspending(sender, args);
 			});
 
-		CoreApplication::Resuming +=
-			ref new EventHandler<Platform::Object^>([this](Platform::Object^ sender, Platform::Object^ args) {
-			this->OnResuming(sender, args);
-				});
+		Windows::ApplicationModel::Core::CoreApplication::Resuming +=
+			ref new Windows::Foundation::EventHandler<Platform::Object^>([this](Platform::Object^ sender, Platform::Object^ args) {
+				this->OnResuming(sender, args);
+			});
 
 		return true;
 	}
@@ -44,15 +37,12 @@ public:
 	}
 
 	void update() override {
-		//CoreWindow^ window = CoreWindow::GetForCurrentThread();
-		//SetWindow(window);
 	}
 
 	void cleanup() override {
-		// Cleanup code if needed
 	}
 
-	void  setWindowColor(float r, float g, float b, float a) override {
+	void setWindowColor(float r, float g, float b, float a) override {
 		bg[0] = r;
 		bg[1] = g;
 		bg[2] = b;
@@ -67,12 +57,12 @@ public:
 		m_WindowVisible = visible;
 	}
 
-	void setCoreWindow(CoreWindow^ window) {
+	void setCoreWindow(Windows::UI::Core::CoreWindow^ window) {
 		m_CoreWindow = window;
 	}
 
-	CoreWindow^ getCoreWindow() {
-		return m_CoreWindow;
+	Windows::UI::Core::CoreWindow^ getCoreWindow() {
+		return m_CoreWindow.Get();
 	}
 
 private:
@@ -80,40 +70,38 @@ private:
 	bool m_WindowVisible = true;
 	bool m_WindowClosed = false;
 
-	CoreWindow^ m_CoreWindow;
+	Platform::Agile<Windows::UI::Core::CoreWindow> m_CoreWindow;
 	
-	void OnSuspending(Platform::Object^ sender, SuspendingEventArgs^ args) {
-		SuspendingDeferral^ deferral = args->SuspendingOperation->GetDeferral();
+	void OnSuspending(Platform::Object^ sender, Windows::ApplicationModel::SuspendingEventArgs^ args) {
+		Windows::ApplicationModel::SuspendingDeferral^ deferral = args->SuspendingOperation->GetDeferral();
 
-		create_task([this, deferral]() {
-
+		concurrency::create_task([this, deferral]() {
 			//here comes the saving of the game state and other stuff
-
 			deferral->Complete();
-			});
+		});
 	}
 
 	void OnResuming(Platform::Object^ sender, Platform::Object^ args) {
 		//here comes the code to restore the game state and other stuff
 	}
 
-	void SetWindow(CoreWindow^ window) {
+	void SetWindow(Windows::UI::Core::CoreWindow^ window) {
 		window->Closed +=
-			ref new TypedEventHandler<CoreWindow^, CoreWindowEventArgs^>([this](CoreWindow^ sender, CoreWindowEventArgs^ args) {
-			this->OnWindowClosed(sender, args);
-				});
+			ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::CoreWindowEventArgs^>([this](Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::CoreWindowEventArgs^ args) {
+				this->OnWindowClosed(sender, args);
+			});
 
 		window->VisibilityChanged +=
-			ref new TypedEventHandler<CoreWindow^, VisibilityChangedEventArgs^>([this](CoreWindow^ sender, VisibilityChangedEventArgs^ args) {
-			this->OnVisibilityChanged(sender, args);
-				});
+			ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::VisibilityChangedEventArgs^>([this](Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::VisibilityChangedEventArgs^ args) {
+				this->OnVisibilityChanged(sender, args);
+			});
 	}
 
-	void OnWindowClosed(CoreWindow^ sender, CoreWindowEventArgs^ args) {
+	void OnWindowClosed(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::CoreWindowEventArgs^ args) {
 		m_WindowClosed = true;
 	}
 
-	void OnVisibilityChanged(CoreWindow^ sender, VisibilityChangedEventArgs^ args) {
+	void OnVisibilityChanged(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::VisibilityChangedEventArgs^ args) {
 		m_WindowVisible = args->Visible;
 	}
 };

@@ -15,8 +15,8 @@ public:
 	virtual bool keyWentDown(FloraKey key) = 0;
 
 protected:
-	inline static bool keys[static_cast<int>(FloraKey::COUNT)];
-	inline static bool keysChanged[static_cast<int>(FloraKey::COUNT)];
+	static bool keys[static_cast<int>(FloraKey::COUNT)];
+	static bool keysChanged[static_cast<int>(FloraKey::COUNT)];
 };
 
 #endif // !FLORA_KEYBOARD_H

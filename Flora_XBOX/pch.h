@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "targetver.h"
 
@@ -20,6 +20,3 @@
 #include <memory>
 #include <agile.h>
 #include <concrt.h>
-
-#include "Window_Xbox.hpp"
-#include "Input_Xbox.hpp"
