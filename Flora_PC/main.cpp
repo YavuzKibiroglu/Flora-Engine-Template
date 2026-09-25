@@ -1,18 +1,26 @@
 #include <iostream>
-
 #include <string>
 #include <stack>
 
 #include "graphics/Model.h"
 #include "PAL/Window/FloraWindowFactory.hpp"
+#include "PAL/IO/FloraInputFactory.hpp"
+
+#include "src/IO/Keyboard_PC.hpp"
 
 Scene scene;
+
+Keyboard_PC* keyboard;
 
 Camera cam;
 
 int main() {
 	std::cout << "Hello World" << std::endl;
-	scene = Scene(FloraWindowFactory::createWindow(1200, 720), "Flora Engine");
+	scene = Scene(FloraWindowFactory::createWindow(1200, 720),
+		new FloraInput(FloraInputFactory::createKeyboard()),
+		"Flora Engine");
+		
+	keyboard = static_cast<Keyboard_PC*>(scene.getInput()->getKeyboard());
 
 	if (!scene.init()) {
 		std::cout << "Could not open window" << std::endl;
@@ -22,10 +30,25 @@ int main() {
 		return -1;
 	}
 
+	if (scene.getWindow() != nullptr) {
+		glfwSetKeyCallback(static_cast<Window_PC*>(scene.getWindow())->window, Keyboard_PC::keyCallBack);
+	}
+	if (keyboard != nullptr) {
+		keyboard->initialize();
+	}
+
 	std::cout << "entering loop" << std::endl;
 	while (!scene.shouldClose()) {
-		std::cout << "update" << std::endl;
 		scene.update();
+
+		if (keyboard != nullptr) {
+			if (keyboard->keyWentDown(FloraKey::Space)) {
+				std::cout << "Space key pressed!" << std::endl;
+			}
+			if (keyboard->keyWentDown(FloraKey::Escape)) {
+				std::cout << "Escape key pressed!" << std::endl;
+			}
+		}
 
 		scene.newFrame();
 		scene.clearDeadInstances();

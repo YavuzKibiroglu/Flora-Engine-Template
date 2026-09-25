@@ -22,8 +22,16 @@ std::string Scene::generateId() {
 
 Scene::Scene() : currentId("aaaaaaaa"),lightUBO(0), dirLight(nullptr) {}
 
-Scene::Scene(FloraWindow* window, const char* title) 
-	: FWindow(window),title(title),activeCamera(-1),activePointLights(0),activeSpotLights(0),currentId("aaaaaaaa"),lightUBO(0), dirLight(nullptr)
+Scene::Scene(FloraWindow* window, FloraInput* input, const char* title) 
+	: FWindow(window),
+	FInput(input),
+	title(title),
+	activeCamera(-1),
+	activePointLights(0),
+	activeSpotLights(0),
+	currentId("aaaaaaaa"),
+	lightUBO(0),
+	dirLight(nullptr)
 {
 	if (FWindow == nullptr) {
 		std::cerr << "Error: Window pointer is null in Scene constructor" << std::endl;
@@ -391,6 +399,11 @@ Camera* Scene::getActiveCamera()
 FloraWindow* Scene::getWindow()
 {
 	return FWindow;
+}
+
+FloraInput* Scene::getInput()
+{
+	return FInput;
 }
 
 

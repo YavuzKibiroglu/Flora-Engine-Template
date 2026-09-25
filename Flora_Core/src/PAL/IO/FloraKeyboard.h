@@ -4,7 +4,8 @@
 #include "FloraKey.h"
 
 class FloraKeyboard {
-
+public:
+	virtual ~FloraKeyboard() = default;
 
 	virtual void initialize() = 0;
 

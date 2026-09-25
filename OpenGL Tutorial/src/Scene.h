@@ -19,7 +19,8 @@
 //#include "algorithms/Octree.h"
 
 #include "PAL/Window/FloraWindow.h"
-#include "PAL/IO/FloraKeyboard.h"
+#include "PAL/IO/FloraInput.h"
+#include "PAL/IO/FloraInputFactory.hpp"	
 
 #include <jsoncpp/json.hpp>
 
@@ -55,7 +56,7 @@ public:
 
 	//constructer
 	Scene();
-	Scene(FloraWindow* window, const char* title);
+	Scene(FloraWindow* window, FloraInput* input, const char* title);
 
 	bool init();
 
@@ -94,6 +95,8 @@ public:
 	Camera* getActiveCamera();
 
 	FloraWindow* getWindow();
+
+	FloraInput* getInput();
 
 	void setShouldClose(bool shouldClose);
 
@@ -153,7 +156,7 @@ public:
 protected:
 	GLFWwindow* window;
 	FloraWindow* FWindow;
-	FloraKeyboard* FKeyboard;
+	FloraInput* FInput;
 
 	//window vals
 	const char* title;
