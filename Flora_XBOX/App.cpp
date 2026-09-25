@@ -69,7 +69,7 @@ void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 void App::Load(Platform::String^ entryPoint)
 {
 	if (m_main == nullptr) {
-		m_main = std::unique_ptr<XboxMain>(new XboxMain(m_deviceResources, m_input));
+		m_main = std::unique_ptr<XboxMain>(new XboxMain(m_deviceResources, m_input,m_window));
 		m_main->changeBackgroundColor(m_window->getWindowColor()[0], 
 			m_window->getWindowColor()[1], 
 			m_window->getWindowColor()[2], 

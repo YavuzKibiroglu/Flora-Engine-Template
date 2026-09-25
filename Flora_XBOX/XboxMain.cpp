@@ -1,9 +1,11 @@
 #include "pch.h"
 #include "XboxMain.h"
 #include "Input_Xbox.hpp"
+#include "Window_Xbox.hpp"
 
 XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
-	Input_Xbox* input) : m_deviceResources(deviceResources), m_input(input)
+	Input_Xbox* input,
+	Window_Xbox* window) : m_deviceResources(deviceResources), m_input(input), m_window(window)
 {
 }
 
@@ -35,7 +37,7 @@ void XboxMain::update()
 				std::cout << "Space key pressed!" << std::endl;
 			}
 			if (m_input->getKeyboard()->keyWentDown(FloraKey::Escape)) {
-				//window->setShouldCloseWindow(true);
+				m_window->setWindowClosed(true);
 			}
 			if (m_input->getKeyboard()->keyWentDown(FloraKey::A))
 			{

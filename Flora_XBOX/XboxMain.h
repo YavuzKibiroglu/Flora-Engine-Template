@@ -6,11 +6,14 @@
 #include <iostream>
 
 class Input_Xbox;
+class Window_Xbox;
 
 class XboxMain : public DX::IDeviceNotify {
 
 public:
-	XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources, Input_Xbox* input);
+	XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
+		Input_Xbox* input,
+		Window_Xbox* window);
 	~XboxMain();
 
 
@@ -24,6 +27,7 @@ public:
 private:
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
 	Input_Xbox* m_input;
+	Window_Xbox* m_window;
 
 	float bg[4];
 
