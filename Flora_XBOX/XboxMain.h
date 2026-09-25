@@ -8,7 +8,7 @@
 class XboxMain : public DX::IDeviceNotify {
 
 public:
-	XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources);
+	XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources, Input_Xbox* input);
 	~XboxMain();
 
 
@@ -21,6 +21,7 @@ public:
 
 private:
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
+	Input_Xbox* m_input;
 
 	float bg[4];
 

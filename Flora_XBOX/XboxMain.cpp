@@ -1,7 +1,8 @@
 #include "pch.h"
 #include "XboxMain.h"
 
-XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources) : m_deviceResources(deviceResources)
+XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
+	Input_Xbox* input) : m_deviceResources(deviceResources), m_input(input)
 {
 }
 
@@ -27,7 +28,20 @@ void XboxMain::changeBackgroundColor(float r, float g, float b, float a)
 
 void XboxMain::update()
 {
-	//std::cout << "Hello World" << std::endl;
+	if (m_input != nullptr) {
+		if (m_input->getKeyboard() != nullptr) {
+			if (m_input->getKeyboard()->keyWentDown(FloraKey::Space)) {
+				std::cout << "Space key pressed!" << std::endl;
+			}
+			if (m_input->getKeyboard()->keyWentDown(FloraKey::Escape)) {
+				//window->setShouldCloseWindow(true);
+			}
+			if (m_input->getKeyboard()->keyWentDown(FloraKey::A))
+			{
+				std::cout << "A key pressed!" << std::endl;
+			}
+		}
+	}
 }
 
 bool XboxMain::Render()

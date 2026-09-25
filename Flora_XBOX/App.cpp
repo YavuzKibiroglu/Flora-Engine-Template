@@ -34,6 +34,8 @@ App::App()
 	m_window->setWindowColor(1.0f, 1.0f, 0.0f, 1.0f);
 	m_window->setWindowClosed(false);
 	m_window->setWindowVisible(true);
+
+	m_input = new Input_Xbox(static_cast<Keyboard_Xbox*>(FloraInputFactory::createKeyboard()));
 }
 
 void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ applicationView)
@@ -67,7 +69,7 @@ void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 void App::Load(Platform::String^ entryPoint)
 {
 	if (m_main == nullptr) {
-		m_main = std::unique_ptr<XboxMain>(new XboxMain(m_deviceResources));
+		m_main = std::unique_ptr<XboxMain>(new XboxMain(m_deviceResources, m_input));
 		m_main->changeBackgroundColor(m_window->getWindowColor()[0], 
 			m_window->getWindowColor()[1], 
 			m_window->getWindowColor()[2], 

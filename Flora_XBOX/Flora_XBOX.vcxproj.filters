@@ -20,6 +20,9 @@
     <Filter Include="src\PAL\Window">
       <UniqueIdentifier>{731de5a3-cb5e-432c-af64-5b0bffbf310f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\PAL\IO">
+      <UniqueIdentifier>{5771c62f-0499-4824-8721-abdbdc2fcf32}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -56,6 +59,12 @@
     </ClInclude>
     <ClInclude Include="DirectXHelper.h">
       <Filter>src\Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="Keyboard_XBOX.hpp">
+      <Filter>src\PAL\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Input_XBOX.hpp">
+      <Filter>src\PAL\IO</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

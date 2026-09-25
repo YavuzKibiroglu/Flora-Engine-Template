@@ -8,12 +8,12 @@
 class Window_PC : public FloraWindow {
 public:
 
-	GLFWwindow* window;
+	GLFWwindow* windowPC;
 
 	Window_PC(unsigned int width, unsigned int height) {
 		FloraWindow::scrWidth = width;
 		FloraWindow::scrHeight = height;
-		window = nullptr;
+		windowPC = nullptr;
 	}
 
 	~Window_PC() override = default;
@@ -38,13 +38,13 @@ bool Initialize() override {
 		glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-		window = glfwCreateWindow(scrWidth, scrHeight, "Flora Engine", NULL, NULL);
-		if (window == NULL) {
+		windowPC = glfwCreateWindow(scrWidth, scrHeight, "Flora Engine", NULL, NULL);
+		if (windowPC == NULL) {
 			std::cout << "Failed to create GLFW window" << std::endl;
 			glfwTerminate();
 			return false;
 		}
-		glfwMakeContextCurrent(window);
+		glfwMakeContextCurrent(windowPC);
 
 		if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
 			std::cout << "Failed to initialize GLAD" << std::endl;
@@ -52,7 +52,7 @@ bool Initialize() override {
 		}
 
 		glViewport(0, 0, scrWidth, scrHeight);
-		glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
+		glfwSetFramebufferSizeCallback(windowPC, frameBufferSizeCallback);
 
 		// depth testing
 		glEnable(GL_DEPTH_TEST);
@@ -65,14 +65,14 @@ bool Initialize() override {
 		glEnable(GL_STENCIL_TEST);
 		glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
-		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+		glfwSetInputMode(windowPC, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 		return true;
 }
 
 void update() override {
 		glClearColor(bg[0], bg[1], bg[2], bg[3]);
-		glfwSwapBuffers(window);
+		glfwSwapBuffers(windowPC);
 }
 
 void cleanup() override {
@@ -80,12 +80,12 @@ void cleanup() override {
 }
 
 bool isWindowClosed() override {
-	return glfwWindowShouldClose(window);
+	return glfwWindowShouldClose(windowPC);
 }
 
 
 void setShouldCloseWindow(bool shouldClose) {
-		glfwSetWindowShouldClose(window, shouldClose);
+		glfwSetWindowShouldClose(windowPC, shouldClose);
 }
 
 void setWindowColor(float r, float g, float b, float a) {

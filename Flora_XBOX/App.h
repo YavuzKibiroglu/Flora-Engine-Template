@@ -4,6 +4,7 @@
 #include "pch.h"
 #include "XboxMain.h"
 #include "PAL/Window/FloraWindowFactory.hpp"
+#include "PAL/IO/FloraInputFactory.hpp"
 
 
 ref class App sealed : public Windows::ApplicationModel::Core::IFrameworkView
@@ -33,7 +34,9 @@ protected:
 private:
 	std::unique_ptr<XboxMain> m_main;
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
+
 	Window_Xbox* m_window;
+	Input_Xbox* m_input;
 };
 
 

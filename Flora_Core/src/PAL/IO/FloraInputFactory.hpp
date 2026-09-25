@@ -7,7 +7,7 @@
 #include "src/IO/Keyboard_PC.hpp"
 #endif
 #ifdef FLORA_PLATFORM_XBOX
-// #include "Keyboard_Xbox.hpp"
+#include "Keyboard_Xbox.hpp"
 #endif
 
 static class FloraInputFactory {
@@ -19,7 +19,7 @@ public:
 #endif
 
 #ifdef FLORA_PLATFORM_XBOX
-		return nullptr;
+		return new Keyboard_XBOX();
 #endif
 	}
 };

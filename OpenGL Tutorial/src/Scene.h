@@ -154,7 +154,6 @@ public:
 	glm::vec3 cameraPos;
 
 protected:
-	GLFWwindow* window;
 	FloraWindow* FWindow;
 	FloraInput* FInput;
 

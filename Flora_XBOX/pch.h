@@ -22,3 +22,4 @@
 #include <concrt.h>
 
 #include "Window_Xbox.hpp"
+#include "Input_Xbox.hpp"

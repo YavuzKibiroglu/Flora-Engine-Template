@@ -10,6 +10,7 @@
 
 Scene scene;
 
+Window_PC* window;
 Keyboard_PC* keyboard;
 
 Camera cam;
@@ -19,7 +20,8 @@ int main() {
 	scene = Scene(FloraWindowFactory::createWindow(1200, 720),
 		new FloraInput(FloraInputFactory::createKeyboard()),
 		"Flora Engine");
-		
+	
+	window = static_cast<Window_PC*>(scene.getWindow());
 	keyboard = static_cast<Keyboard_PC*>(scene.getInput()->getKeyboard());
 
 	if (!scene.init()) {
@@ -31,7 +33,7 @@ int main() {
 	}
 
 	if (scene.getWindow() != nullptr) {
-		glfwSetKeyCallback(static_cast<Window_PC*>(scene.getWindow())->window, Keyboard_PC::keyCallBack);
+		glfwSetKeyCallback(window->windowPC, Keyboard_PC::keyCallBack);
 	}
 	if (keyboard != nullptr) {
 		keyboard->initialize();
@@ -46,7 +48,11 @@ int main() {
 				std::cout << "Space key pressed!" << std::endl;
 			}
 			if (keyboard->keyWentDown(FloraKey::Escape)) {
-				std::cout << "Escape key pressed!" << std::endl;
+				window->setShouldCloseWindow(true);
+			}
+			if (keyboard->keyWentDown(FloraKey::A))
+			{
+				std::cout << "A key pressed!" << std::endl;
 			}
 		}
 

@@ -42,6 +42,8 @@ Scene::Scene(FloraWindow* window, FloraInput* input, const char* title)
 	Scene::scrHeight = FWindow->getHeight();
 
 	FWindow->setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
+
+	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 }
 
 
@@ -52,7 +54,7 @@ bool Scene::init()
 	}
 
 	// Initialize FBO here, after GLAD/OpenGL has been loaded
-	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
 
 	//key pressed
 	//glfwSetKeyCallback(window, Keyboard::keyCallBack);
