@@ -20,7 +20,10 @@
     <None Include="freetype.dll" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\Window_PC.hpp">
+    <ClInclude Include="src\IO\Window_PC.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\IO\Keyboard_PC.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

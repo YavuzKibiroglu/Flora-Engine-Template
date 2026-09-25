@@ -55,6 +55,10 @@
     <ClInclude Include="src\io\Keyboard.h" />
     <ClInclude Include="src\io\Mouse.h" />
     <ClInclude Include="src\PAL\Game Loop\FloraGameLoop.h" />
+    <ClInclude Include="src\PAL\IO\FloraInputFactory.hpp" />
+    <ClInclude Include="src\PAL\IO\FloraInputManager.h" />
+    <ClInclude Include="src\PAL\IO\FloraKey.h" />
+    <ClInclude Include="src\PAL\IO\FloraKeyboard.h" />
     <ClInclude Include="src\PAL\Window\FloraWindow.h" />
     <ClInclude Include="src\PAL\Window\FloraWindowFactory.hpp" />
     <ClInclude Include="src\physics\CollisionMesh.h" />

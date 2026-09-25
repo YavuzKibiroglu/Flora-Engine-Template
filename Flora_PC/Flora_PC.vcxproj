@@ -24,7 +24,8 @@
     <None Include="glfw3.dll" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\Window_PC.hpp" />
+    <ClInclude Include="src\IO\Keyboard_PC.hpp" />
+    <ClInclude Include="src\IO\Window_PC.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="lib\glad.c" />

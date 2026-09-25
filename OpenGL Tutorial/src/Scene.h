@@ -19,6 +19,7 @@
 //#include "algorithms/Octree.h"
 
 #include "PAL/Window/FloraWindow.h"
+#include "PAL/IO/FloraKeyboard.h"
 
 #include <jsoncpp/json.hpp>
 
@@ -152,6 +153,7 @@ public:
 protected:
 	GLFWwindow* window;
 	FloraWindow* FWindow;
+	FloraKeyboard* FKeyboard;
 
 	//window vals
 	const char* title;

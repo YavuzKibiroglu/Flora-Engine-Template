@@ -67,12 +67,20 @@ public:
 		m_WindowVisible = visible;
 	}
 
+	void setCoreWindow(CoreWindow^ window) {
+		m_CoreWindow = window;
+	}
 
+	CoreWindow^ getCoreWindow() {
+		return m_CoreWindow;
+	}
 
 private:
 
 	bool m_WindowVisible = true;
 	bool m_WindowClosed = false;
+
+	CoreWindow^ m_CoreWindow;
 	
 	void OnSuspending(Platform::Object^ sender, SuspendingEventArgs^ args) {
 		SuspendingDeferral^ deferral = args->SuspendingOperation->GetDeferral();

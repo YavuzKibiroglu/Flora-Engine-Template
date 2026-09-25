@@ -53,6 +53,8 @@ void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ appli
 
 void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 {
+	m_window->setCoreWindow(window);
+
 	window->Closed +=
 		ref new TypedEventHandler<CoreWindow^, CoreWindowEventArgs^>(this, &App::OnWindowClosed);
 
@@ -78,7 +80,7 @@ void App::Run()
 	while (!m_window->isWindowClosed()) {
 		if (m_window->isWindowVisible()) {
 
-			CoreWindow::GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+			m_window->getCoreWindow()->GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
 
 			m_main->update();
 
@@ -88,7 +90,7 @@ void App::Run()
 
 		}
 		else {
-			CoreWindow::GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
+			m_window->getCoreWindow()->GetForCurrentThread()->Dispatcher->ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
 		}
 	}
 }

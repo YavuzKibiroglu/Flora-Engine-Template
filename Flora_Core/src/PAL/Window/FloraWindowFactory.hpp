@@ -2,10 +2,8 @@
 #ifndef FLORAWINDOWFACTORY_HPP
 #define FLORAWINDOWFACTORY_HPP
 
-#include "FloraWindow.h"
-
 #ifdef FLORA_PLATFORM_PC
-#include "src/Window_PC.hpp"
+#include "src/IO/Window_PC.hpp"
 #endif
 #ifdef FLORA_PLATFORM_XBOX
 #include "Window_Xbox.hpp"
