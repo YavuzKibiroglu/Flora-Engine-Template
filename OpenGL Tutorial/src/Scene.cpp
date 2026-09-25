@@ -55,16 +55,6 @@ bool Scene::init()
 
 	// Initialize FBO here, after GLAD/OpenGL has been loaded
 
-
-	//key pressed
-	//glfwSetKeyCallback(window, Keyboard::keyCallBack);
-	// cursor moved
-	//glfwSetCursorPosCallback(window, Mouse::cursorPosCallback);
-	//mouse btn pressed
-	//glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
-	//mouse scroll
-	//glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
-
 	//init octree
 	//octree = new Octree::node(BoundingRegion(glm::vec3(-16.0f), glm::vec3(16.0f)));
 

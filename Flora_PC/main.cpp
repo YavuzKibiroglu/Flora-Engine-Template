@@ -8,24 +8,26 @@
 
 #include "src/IO/Keyboard_PC.hpp"
 #include "src/IO/Mouse_PC.hpp"
+#include "src/IO/Input_PC.hpp"
 
 Scene scene;
 
 Window_PC* window;
-Keyboard_PC* keyboard;
-Mouse_PC* mouse;
+Input_PC* input;
 
 Camera cam;
 
 int main() {
-	std::cout << "Hello World" << std::endl;
+
+	input = new Input_PC(static_cast<Keyboard_PC*>(FloraInputFactory::createKeyboard()),
+		static_cast<Mouse_PC*>(FloraInputFactory::createMouse()));
+
 	scene = Scene(FloraWindowFactory::createWindow(1200, 720),
-		new FloraInput(FloraInputFactory::createKeyboard(),FloraInputFactory::createMouse()),
+		new FloraInput(input->getKeyboard(), input->getMouse()),
 		"Flora Engine");
 	
 	window = static_cast<Window_PC*>(scene.getWindow());
-	keyboard = static_cast<Keyboard_PC*>(scene.getInput()->getKeyboard());
-	mouse = static_cast<Mouse_PC*>(scene.getInput()->getMouse());
+
 
 	if (!scene.init()) {
 		std::cout << "Could not open window" << std::endl;
@@ -34,53 +36,46 @@ int main() {
 		}
 		return -1;
 	}
+	
+	input->setupInput(window->windowPC);
 
-	if (scene.getWindow() != nullptr) {
-		glfwSetKeyCallback(window->windowPC, Keyboard_PC::keyCallBack);
-		glfwSetCursorPosCallback(window->windowPC, Mouse_PC::cursorPosCallback);
-		glfwSetMouseButtonCallback(window->windowPC, Mouse_PC::mouseButtonCallback);
-		glfwSetScrollCallback(window->windowPC, Mouse_PC::mouseWheelCallback);
-	}
-	if (keyboard != nullptr) {
-		keyboard->initialize();
-	}
 
 	std::cout << "entering loop" << std::endl;
 	while (!scene.shouldClose()) {
 		scene.update();
 
-		if (keyboard != nullptr) {
-			if (keyboard->keyWentDown(FloraKey::Space)) {
+		if (input->getKeyboard() != nullptr) {
+			if (input->getKeyboard()->keyWentDown(FloraKey::Space)) {
 				std::cout << "Space key pressed!" << std::endl;
 			}
-			if (keyboard->keyWentDown(FloraKey::Escape)) {
+			if (input->getKeyboard()->keyWentDown(FloraKey::Escape)) {
 				window->setShouldCloseWindow(true);
 			}
-			if (keyboard->keyWentDown(FloraKey::A))
+			if (input->getKeyboard()->keyWentDown(FloraKey::A))
 			{
 				std::cout << "A key pressed!" << std::endl;
 			}
 		}
 
-		if (mouse != nullptr) {
-			if (mouse->buttonWentDown(FloraMouseButton::LEFT)) {
+		if (input->getMouse() != nullptr) {
+			if (input->getMouse()->buttonWentDown(FloraMouseButton::LEFT)) {
 				std::cout << "Left mouse button clicked!" << std::endl;
 			}
-			if (mouse->buttonWentDown(FloraMouseButton::RIGHT)) {
+			if (input->getMouse()->buttonWentDown(FloraMouseButton::RIGHT)) {
 				std::cout << "Right mouse button clicked!" << std::endl;
 			}
-			if (mouse->buttonWentDown(FloraMouseButton::MIDDLE)) {
+			if (input->getMouse()->buttonWentDown(FloraMouseButton::MIDDLE)) {
 				std::cout << "Middle mouse button clicked!" << std::endl;
 			}
 
-			double dx = mouse->getDX();
-			double dy = mouse->getDY();
+			double dx = input->getMouse()->getDX();
+			double dy = input->getMouse()->getDY();
 			if (dx != 0 || dy != 0) {
-				std::cout << "Mouse moved - Pos: (" << mouse->getMouseX() << ", " << mouse->getMouseY()
+				std::cout << "Mouse moved - Pos: (" << input->getMouse()->getMouseX() << ", " << input->getMouse()->getMouseY()
 					<< ") Delta: (" << dx << ", " << dy << ")" << std::endl;
 			}
 
-			double scrollDy = mouse->getScrollDY();
+			double scrollDy = input->getMouse()->getScrollDY();
 			if (scrollDy != 0) {
 				std::cout << "Mouse wheel scrolled: " << scrollDy << std::endl;
 			}
