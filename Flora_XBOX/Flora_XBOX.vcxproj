@@ -180,6 +180,7 @@
     <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="Input_XBOX.hpp" />
     <ClInclude Include="Keyboard_XBOX.hpp" />
+    <ClInclude Include="Mouse_Xbox.hpp" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Window_Xbox.hpp" />

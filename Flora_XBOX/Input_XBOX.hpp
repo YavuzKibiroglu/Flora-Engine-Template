@@ -3,16 +3,21 @@
 
 #include "PAL/IO/FloraInput.h"
 #include "Keyboard_XBOX.hpp"
+#include "Mouse_Xbox.hpp"
 
 class Input_Xbox : public FloraInput {
 public:
 
-	Input_Xbox(Keyboard_Xbox* keyboard) : FloraInput(keyboard) {
+	Input_Xbox(Keyboard_Xbox* keyboard,Mouse_Xbox* mouse) : FloraInput(keyboard,mouse) {
 		m_keyboard = keyboard;
 		m_keyboard->initialize();
+
+		m_mouse = mouse;
 	}
 
 	void setupInput(Windows::UI::Core::CoreWindow^ window) {
+
+#pragma region Keyboard Input
 		window->KeyDown += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::KeyEventArgs^>(
 			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::KeyEventArgs^ args) {
 				Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, true, args->KeyStatus.WasKeyDown);
@@ -24,12 +29,54 @@ public:
 				Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, false, true);
 			}
 		);
+#pragma endregion
+
+
+#pragma region Mouse Input
+		using namespace Windows::Devices::Input;
+
+		window->PointerPressed += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
+				Mouse_Xbox::processMouseButton(args->CurrentPoint->Properties->PointerUpdateKind);
+			}
+		);
+
+		window->PointerReleased += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
+				Mouse_Xbox::processMouseButton(args->CurrentPoint->Properties->PointerUpdateKind);
+			}
+		);
+
+		//Absolute Screen Coordinates, ui menu etc..
+		window->PointerMoved += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
+				Mouse_Xbox::cursorPosCallback(args->CurrentPoint->Position.X, args->CurrentPoint->Position.Y);
+			}
+		);
+
+		//Raw Mouse Delta, 3d camera or fps or etc..
+		MouseDevice::GetForCurrentView()->MouseMoved += ref new TypedEventHandler<MouseDevice^, MouseEventArgs^>(
+			[](MouseDevice^ sender, MouseEventArgs^ args) {
+				Mouse_Xbox::mouseDeltaCallback(args->MouseDelta.X, args->MouseDelta.Y);
+			}
+		);
+
+		window->PointerWheelChanged += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
+				double delta = args->CurrentPoint->Properties->MouseWheelDelta;
+				bool isHorizontal = args->CurrentPoint->Properties->IsHorizontalMouseWheel;
+				Mouse_Xbox::mouseWheelCallback(delta, isHorizontal);
+			}
+		);
+#pragma endregion
 	}
 
 	Keyboard_Xbox* getKeyboard() const { return m_keyboard; }
+	Mouse_Xbox* getMouse() const { return m_mouse; }
 
 private:
 	Keyboard_Xbox* m_keyboard;
+	Mouse_Xbox* m_mouse;
 };
 
 #endif // !INPUT_XBOX_HPP
