@@ -50,8 +50,8 @@ public:
             firstMouse = false;
         }
 
-        dx = x - lastX;
-        dy = lastY - y;
+        /*dx = x - lastX;
+        dy = lastY - y;*/
         lastX = x;
         lastY = y;
     }

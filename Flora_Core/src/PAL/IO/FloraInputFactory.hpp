@@ -10,7 +10,7 @@
 #endif
 #ifdef FLORA_PLATFORM_XBOX
 #include "Keyboard_Xbox.hpp"
-//#include "Mouse_Xbox.hpp"
+#include "Mouse_Xbox.hpp"
 #endif
 
 class FloraInputFactory {
@@ -32,7 +32,7 @@ public:
 #endif
 
 #ifdef FLORA_PLATFORM_XBOX
-		//return new Mouse_Xbox();
+		return new Mouse_Xbox();
 #endif
 	}
 };

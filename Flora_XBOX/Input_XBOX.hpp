@@ -35,33 +35,33 @@ public:
 #pragma region Mouse Input
 		using namespace Windows::Devices::Input;
 
-		window->PointerPressed += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+		window->PointerPressed += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
 			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
 				Mouse_Xbox::processMouseButton(args->CurrentPoint->Properties->PointerUpdateKind);
 			}
 		);
 
-		window->PointerReleased += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+		window->PointerReleased += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
 			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
 				Mouse_Xbox::processMouseButton(args->CurrentPoint->Properties->PointerUpdateKind);
 			}
 		);
 
 		//Absolute Screen Coordinates, ui menu etc..
-		window->PointerMoved += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+		window->PointerMoved += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
 			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
 				Mouse_Xbox::cursorPosCallback(args->CurrentPoint->Position.X, args->CurrentPoint->Position.Y);
 			}
 		);
 
 		//Raw Mouse Delta, 3d camera or fps or etc..
-		MouseDevice::GetForCurrentView()->MouseMoved += ref new TypedEventHandler<MouseDevice^, MouseEventArgs^>(
+		MouseDevice::GetForCurrentView()->MouseMoved += ref new Windows::Foundation::TypedEventHandler<MouseDevice^, MouseEventArgs^>(
 			[](MouseDevice^ sender, MouseEventArgs^ args) {
 				Mouse_Xbox::mouseDeltaCallback(args->MouseDelta.X, args->MouseDelta.Y);
 			}
 		);
 
-		window->PointerWheelChanged += ref new TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
+		window->PointerWheelChanged += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::PointerEventArgs^>(
 			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::PointerEventArgs^ args) {
 				double delta = args->CurrentPoint->Properties->MouseWheelDelta;
 				bool isHorizontal = args->CurrentPoint->Properties->IsHorizontalMouseWheel;

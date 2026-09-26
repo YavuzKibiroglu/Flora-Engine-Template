@@ -44,6 +44,30 @@ void XboxMain::update()
 				std::cout << "A key pressed!" << std::endl;
 			}
 		}
+
+		if (m_input->getMouse() != nullptr) {
+			if (m_input->getMouse()->buttonWentDown(FloraMouseButton::LEFT)) {
+				std::cout << "Left mouse button clicked!" << std::endl;
+			}
+			if (m_input->getMouse()->buttonWentDown(FloraMouseButton::RIGHT)) {
+				std::cout << "Right mouse button clicked!" << std::endl;
+			}
+			if (m_input->getMouse()->buttonWentDown(FloraMouseButton::MIDDLE)) {
+				std::cout << "Middle mouse button clicked!" << std::endl;
+			}
+
+			double dx = m_input->getMouse()->getDX();
+			double dy = m_input->getMouse()->getDY();
+			if (dx != 0 || dy != 0) {
+				std::cout << "Mouse moved - Pos: (" << m_input->getMouse()->getMouseX() << ", " << m_input->getMouse()->getMouseY()
+					<< ") Delta: (" << dx << ", " << dy << ")" << std::endl;
+			}
+
+			double scrollDy = m_input->getMouse()->getScrollDY();
+			if (scrollDy != 0) {
+				std::cout << "Mouse wheel scrolled: " << scrollDy << std::endl;
+			}
+		}
 	}
 }
 
