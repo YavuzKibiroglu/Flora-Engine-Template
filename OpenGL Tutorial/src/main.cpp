@@ -65,8 +65,6 @@ int main()
 {
 	std::cout <<"Hello World" << std::endl;
 
-	/*scene = Scene(FloraWindowFactory::createWindow(1200, 720), "Flora Engine");*/
-
 	//scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
 		std::cout << "Could not open window" << std::endl;

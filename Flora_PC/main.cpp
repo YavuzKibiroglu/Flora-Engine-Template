@@ -3,11 +3,10 @@
 #include <stack>
 
 #include "graphics/Model.h"
-#include "PAL/Window/FloraWindowFactory.hpp"
-#include "PAL/IO/FloraInputFactory.hpp"
-
+#include "src/IO/Window_PC.hpp"
 #include "src/IO/Keyboard_PC.hpp"
 #include "src/IO/Mouse_PC.hpp"
+#include "src/IO/Gamepad_PC.hpp"
 #include "src/IO/Input_PC.hpp"
 
 Scene scene;
@@ -19,15 +18,10 @@ Camera cam;
 
 int main() {
 
-	input = new Input_PC(static_cast<Keyboard_PC*>(FloraInputFactory::createKeyboard()),
-		static_cast<Mouse_PC*>(FloraInputFactory::createMouse()),
-		static_cast<Gamepad_PC*>(FloraInputFactory::createGamepad()));
+	window = new Window_PC(1200, 720);
+	input = new Input_PC(new Keyboard_PC(), new Mouse_PC(), new Gamepad_PC(1));
 
-	scene = Scene(FloraWindowFactory::createWindow(1200, 720),
-		new FloraInput(input->getKeyboard(), input->getMouse(),input->getGamepad()),
-		"Flora Engine");
-	
-	window = static_cast<Window_PC*>(scene.getWindow());
+	scene = Scene(window, input, "Flora Engine");
 
 
 	if (!scene.init()) {

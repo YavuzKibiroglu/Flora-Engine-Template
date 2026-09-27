@@ -59,13 +59,11 @@
     <ClInclude Include="src\io\Mouse.h" />
     <ClInclude Include="src\PAL\Game Loop\FloraGameLoop.h" />
     <ClInclude Include="src\PAL\IO\FloraInput.h" />
-    <ClInclude Include="src\PAL\IO\FloraInputFactory.hpp" />
     <ClInclude Include="src\PAL\IO\FloraKey.h" />
     <ClInclude Include="src\PAL\IO\FloraKeyboard.h" />
     <ClInclude Include="src\PAL\IO\FloraMouse.h" />
     <ClInclude Include="src\PAL\IO\FloraGamepad.h" />
     <ClInclude Include="src\PAL\Window\FloraWindow.h" />
-    <ClInclude Include="src\PAL\Window\FloraWindowFactory.hpp" />
     <ClInclude Include="src\physics\CollisionMesh.h" />
     <ClInclude Include="src\physics\CollisionModel.h" />
     <ClInclude Include="src\physics\environment.h" />
@@ -146,7 +144,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Flora_PC;$(SolutionDir)Flora_Xbox;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -162,7 +160,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Flora_PC;$(SolutionDir)Flora_Xbox;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -176,7 +174,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Flora_PC;$(SolutionDir)Flora_Xbox;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -197,7 +195,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Flora_PC;$(SolutionDir)Flora_Xbox;$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(SolutionDir)Linking\include;</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>

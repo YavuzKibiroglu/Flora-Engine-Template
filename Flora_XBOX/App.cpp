@@ -28,14 +28,14 @@ Windows::ApplicationModel::Core::IFrameworkView^ ApplicationSource::CreateView()
 
 App::App()
 {
-	m_window = static_cast<Window_Xbox*>(FloraWindowFactory::createWindow(1280, 720));
+	m_window = new Window_Xbox(1280, 720);
 	m_window->setWindowColor(1.0f, 1.0f, 0.0f, 1.0f);
 	m_window->setWindowClosed(false);
 	m_window->setWindowVisible(true);
 
-	m_input = new Input_Xbox(static_cast<Keyboard_Xbox*>(FloraInputFactory::createKeyboard()),
-		static_cast<Mouse_Xbox*>(FloraInputFactory::createMouse()),
-		static_cast<Gamepad_Xbox*>(FloraInputFactory::createGamepad()));
+	m_input = new Input_Xbox(new Keyboard_Xbox(),
+		new Mouse_Xbox(),
+		new Gamepad_Xbox(1));
 }
 
 void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ applicationView)

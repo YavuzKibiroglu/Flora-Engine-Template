@@ -19,8 +19,7 @@
 //#include "algorithms/Octree.h"
 
 #include "PAL/Window/FloraWindow.h"
-#include "PAL/IO/FloraInput.h"
-#include "PAL/IO/FloraInputFactory.hpp"	
+#include "PAL/IO/FloraInput.h"	
 
 #include <jsoncpp/json.hpp>
 
