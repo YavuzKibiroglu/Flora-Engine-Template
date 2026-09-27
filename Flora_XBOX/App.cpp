@@ -33,7 +33,9 @@ App::App()
 	m_window->setWindowClosed(false);
 	m_window->setWindowVisible(true);
 
-	m_input = new Input_Xbox(static_cast<Keyboard_Xbox*>(FloraInputFactory::createKeyboard()),static_cast<Mouse_Xbox*>(FloraInputFactory::createMouse()));
+	m_input = new Input_Xbox(static_cast<Keyboard_Xbox*>(FloraInputFactory::createKeyboard()),
+		static_cast<Mouse_Xbox*>(FloraInputFactory::createMouse()),
+		static_cast<Gamepad_Xbox*>(FloraInputFactory::createGamepad()));
 }
 
 void App::Initialize(Windows::ApplicationModel::Core::CoreApplicationView^ applicationView)

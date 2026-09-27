@@ -4,15 +4,17 @@
 #include "PAL/IO/FloraInput.h"
 #include "Keyboard_XBOX.hpp"
 #include "Mouse_Xbox.hpp"
+#include "Gamepad_Xbox.hpp"
 
 class Input_Xbox : public FloraInput {
 public:
 
-	Input_Xbox(Keyboard_Xbox* keyboard,Mouse_Xbox* mouse) : FloraInput(keyboard,mouse) {
+	Input_Xbox(Keyboard_Xbox* keyboard,Mouse_Xbox* mouse,Gamepad_Xbox* gamepad) : FloraInput(keyboard,mouse,gamepad) {
 		m_keyboard = keyboard;
 		m_keyboard->initialize();
 
 		m_mouse = mouse;
+		m_gamepad = gamepad;
 	}
 
 	void setupInput(Windows::UI::Core::CoreWindow^ window) {
@@ -73,10 +75,12 @@ public:
 
 	Keyboard_Xbox* getKeyboard() const { return m_keyboard; }
 	Mouse_Xbox* getMouse() const { return m_mouse; }
+	Gamepad_Xbox* getGamepad() const { return m_gamepad; }
 
 private:
 	Keyboard_Xbox* m_keyboard;
 	Mouse_Xbox* m_mouse;
+	Gamepad_Xbox* m_gamepad;
 };
 
 #endif // !INPUT_XBOX_HPP

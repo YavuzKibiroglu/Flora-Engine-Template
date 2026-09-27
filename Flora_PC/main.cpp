@@ -20,10 +20,11 @@ Camera cam;
 int main() {
 
 	input = new Input_PC(static_cast<Keyboard_PC*>(FloraInputFactory::createKeyboard()),
-		static_cast<Mouse_PC*>(FloraInputFactory::createMouse()));
+		static_cast<Mouse_PC*>(FloraInputFactory::createMouse()),
+		static_cast<Gamepad_PC*>(FloraInputFactory::createGamepad()));
 
 	scene = Scene(FloraWindowFactory::createWindow(1200, 720),
-		new FloraInput(input->getKeyboard(), input->getMouse()),
+		new FloraInput(input->getKeyboard(), input->getMouse(),input->getGamepad()),
 		"Flora Engine");
 	
 	window = static_cast<Window_PC*>(scene.getWindow());

@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="src\algorithms\Bounds.cpp" />
     <ClCompile Include="src\algorithms\Octree.cpp" />
+    <ClCompile Include="src\PAL\IO\FloraGamepad.cpp" />
     <ClCompile Include="src\PAL\IO\FloraKeyboard.cpp" />
     <ClCompile Include="src\PAL\IO\FloraMouse.cpp" />
     <ClCompile Include="src\PAL\Window\FloraWindow.cpp" />
@@ -62,6 +63,7 @@
     <ClInclude Include="src\PAL\IO\FloraKey.h" />
     <ClInclude Include="src\PAL\IO\FloraKeyboard.h" />
     <ClInclude Include="src\PAL\IO\FloraMouse.h" />
+    <ClInclude Include="src\PAL\IO\FloraGamepad.h" />
     <ClInclude Include="src\PAL\Window\FloraWindow.h" />
     <ClInclude Include="src\PAL\Window\FloraWindowFactory.hpp" />
     <ClInclude Include="src\physics\CollisionMesh.h" />
