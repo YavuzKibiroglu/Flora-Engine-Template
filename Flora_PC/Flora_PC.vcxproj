@@ -29,6 +29,7 @@
     <ClInclude Include="src\IO\Keyboard_PC.hpp" />
     <ClInclude Include="src\IO\Mouse_PC.hpp" />
     <ClInclude Include="src\IO\Window_PC.hpp" />
+    <ClInclude Include="src\RHI\GLMemory.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="lib\glad.c" />

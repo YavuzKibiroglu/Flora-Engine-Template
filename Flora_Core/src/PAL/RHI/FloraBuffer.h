@@ -22,7 +22,7 @@ public:
 	virtual ~FloraBuffer() = default;
 
 	template<typename T>
-	void setData(const std::vector<T>& container) {
+	void setData(const std::vector<T>& container,FloraBufferUsage usage = FloraBufferUsage::STATIC) {
 
 		static_assert(std::is_trivially_copyable<T>::value,
 			"setData(vector): Vector element type must be trivially copyable (POD)!");
@@ -36,11 +36,11 @@ public:
 #endif // DEBUG
 
 
-		setDataRaw(container.data(), container.size() * sizeof(T));
+		setDataRaw(container.data(), container.size() * sizeof(T),usage);
 	}
 
 	template<typename T,size_t N>
-	void setData(const T(&arr)[N]) {
+	void setData(const T(&arr)[N],FloraBufferUsage usage = FloraBufferUsage::STATIC) {
 
 		static_assert(std::is_trivially_copyable<T>::value,
 			"FloraBuffer: Array element type must be trivially copyable (POD)!");
@@ -48,11 +48,11 @@ public:
 			"FloraBuffer: Cannot upload an array of pointers to the GPU!");
 		static_assert(N > 0, "FloraBuffer: Array cannot be empty!");
 
-		setDataRaw(arr, N * sizeof(T));
+		setDataRaw(arr, N * sizeof(T),usage);
 	}
 
 	template<typename T>
-	void setStruct(const T& dataStruct) {
+	void setStruct(const T& dataStruct,FloraBufferUsage usage = FloraBufferUsage::STATIC) {
 
 		static_assert(std::is_class<T>::value, 
 			"setStruct: Argument must be a struct or class!");
@@ -63,12 +63,12 @@ public:
 		static_assert(std::is_trivially_copyable<T>::value, 
 			"setStruct: Struct must be trivially copyable (POD) to send to GPU memory!");
 
-		setDataRaw(&dataStruct, sizeof(T));
+		setDataRaw(&dataStruct, sizeof(T),usage);
 	}
 
-	void setData(const void* data, size_t size) {
+	void setData(const void* data, size_t size,FloraBufferUsage usage = FloraBufferUsage::STATIC) {
 		if (data == nullptr || size == 0) return;
-		setDataRaw(data, size);
+		setDataRaw(data, size,usage);
 	}
 
 	void updateSubData(const void* data, size_t size, size_t offset) {
@@ -91,10 +91,13 @@ public:
 	size_t getSize() const { return size; }
 
 protected:
-	FloraBuffer(FloraBufferType type, size_t size) : type(type),size(size) {}
+	FloraBuffer(FloraBufferType type, size_t size) : type(type),size(size) {
+		initialize();
+	}
 
 
-	virtual void setDataRaw(const void* data, size_t size) = 0;
+	virtual void initialize() = 0;
+	virtual void setDataRaw(const void* data, size_t size,FloraBufferUsage usage) = 0;
 	virtual void updateSubDataRaw(const void* data, size_t size, size_t offset) = 0;
 
 	FloraBufferType type;
