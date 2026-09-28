@@ -24,12 +24,14 @@
     <None Include="glfw3.dll" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\IO\FileSystem_PC.hpp" />
     <ClInclude Include="src\IO\Gamepad_PC.hpp" />
     <ClInclude Include="src\IO\Input_PC.hpp" />
     <ClInclude Include="src\IO\Keyboard_PC.hpp" />
     <ClInclude Include="src\IO\Mouse_PC.hpp" />
     <ClInclude Include="src\IO\Window_PC.hpp" />
     <ClInclude Include="src\RHI\GLMemory.hpp" />
+    <ClInclude Include="src\RHI\Shader_GL.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="lib\glad.c" />

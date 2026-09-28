@@ -1,0 +1,25 @@
+#ifndef FLORASHADER_H
+#define FLORASHADER_H
+
+#include <string>
+#include <vector>
+#include <cstdint>
+
+class FloraShader {
+public:
+	virtual ~FloraShader() = default;
+
+	virtual void bind() = 0;
+	virtual void unbind() = 0;
+
+	const std::string& getName() const { return m_name; }
+
+protected:
+	FloraShader(const std::string& name) : m_name(name){}
+
+	std::string m_name;
+};
+
+
+#endif // !FLORASHADER_H
+

@@ -76,6 +76,9 @@
     <ClInclude Include="DirectMemory.hpp">
       <Filter>src\PAL\RHI</Filter>
     </ClInclude>
+    <ClInclude Include="FileSystem_Xbox.hpp">
+      <Filter>src\PAL\IO</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />
