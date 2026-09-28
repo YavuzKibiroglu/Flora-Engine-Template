@@ -23,6 +23,9 @@
     <Filter Include="src\PAL\IO">
       <UniqueIdentifier>{5771c62f-0499-4824-8721-abdbdc2fcf32}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\PAL\RHI">
+      <UniqueIdentifier>{16949241-4c19-47f9-bc82-7dc79763322f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -69,6 +72,9 @@
     <ClInclude Include="Mouse_Xbox.hpp" />
     <ClInclude Include="Gamepad_Xbox.hpp">
       <Filter>src\PAL\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectMemory.hpp">
+      <Filter>src\PAL\RHI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

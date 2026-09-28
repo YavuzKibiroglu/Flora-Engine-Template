@@ -12,19 +12,22 @@ public:
 	GLuint val;
 	GLenum glType;
 
+	GLMemory(FloraBufferType type, size_t size, const void* initialData = nullptr, FloraBufferUsage usage = FloraBufferUsage::STATIC)
+		: FloraBuffer(type, size), val(0)
+	{
+		glType = glTypeFromFloraBuffer(type);
+		glGenBuffers(1, &val);
+		glBindBuffer(glType, val);
+		if (initialData != nullptr && size > 0) {
+			glBufferData(glType, size, initialData, glUsageFromFloraBuffer(usage));
+		}
+	}
 
 	~GLMemory() override {
 		if (val != 0) {
 			glDeleteBuffers(1, &val);
 			val = 0;
 		}
-	}
-
-	void initialize() override {
-		//this will go to RenderDevices vertex buffer creation function
-		glType = glTypeFromFloraBuffer(type);
-		glGenBuffers(1, &val);
-		bind();
 	}
 
 	void bind() {
