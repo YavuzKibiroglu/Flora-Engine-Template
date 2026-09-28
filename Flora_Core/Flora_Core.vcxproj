@@ -63,6 +63,7 @@
     <ClInclude Include="src\PAL\IO\FloraKeyboard.h" />
     <ClInclude Include="src\PAL\IO\FloraMouse.h" />
     <ClInclude Include="src\PAL\IO\FloraGamepad.h" />
+    <ClInclude Include="src\PAL\RHI\FloraBuffer.h" />
     <ClInclude Include="src\PAL\Window\FloraWindow.h" />
     <ClInclude Include="src\physics\CollisionMesh.h" />
     <ClInclude Include="src\physics\CollisionModel.h" />
