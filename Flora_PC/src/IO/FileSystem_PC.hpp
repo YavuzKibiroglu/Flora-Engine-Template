@@ -6,7 +6,7 @@
 
 #include "PAL/IO/FloraFileSystem.h"
 
-std::vector<uint8_t> FloraFileSystem::readBinaryFile(const std::string& relativePath) {
+inline std::vector<uint8_t> FloraFileSystem::readBinaryFile(const std::string& relativePath) {
 	std::ifstream file(relativePath, std::ios::ate | std::ios::binary);
 	if (!file.is_open()) {
 		std::cerr << "Failed to open file on PC: " << relativePath << std::endl;

@@ -6,7 +6,7 @@
 
 #include "PAL/IO/FloraFileSystem.h"
 
-std::vector<uint8_t> FloraFileSystem::readBinaryFile(const std::string& relativePath) {
+inline std::vector<uint8_t> FloraFileSystem::readBinaryFile(const std::string& relativePath) {
 
 	auto installedFolder = Windows::ApplicationModel::Package::Current->InstalledLocation;
 	std::wstring packagePath = installedFolder->Path->Data();

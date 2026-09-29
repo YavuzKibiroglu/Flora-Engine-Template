@@ -79,6 +79,9 @@
     <ClInclude Include="FileSystem_Xbox.hpp">
       <Filter>src\PAL\IO</Filter>
     </ClInclude>
+    <ClInclude Include="Shader_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />

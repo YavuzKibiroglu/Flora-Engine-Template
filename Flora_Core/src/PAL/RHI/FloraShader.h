@@ -15,7 +15,7 @@ public:
 	const std::string& getName() const { return m_name; }
 
 protected:
-	FloraShader(const std::string& name) : m_name(name){}
+	FloraShader(const std::string& name,const std::string& vertexPath,const std::string& fragmentPath) : m_name(name){}
 
 	std::string m_name;
 };

@@ -185,6 +185,7 @@
     <ClInclude Include="Keyboard_XBOX.hpp" />
     <ClInclude Include="Mouse_Xbox.hpp" />
     <ClInclude Include="pch.h" />
+    <ClInclude Include="Shader_DX.hpp" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Window_Xbox.hpp" />
     <ClInclude Include="XboxMain.h" />
