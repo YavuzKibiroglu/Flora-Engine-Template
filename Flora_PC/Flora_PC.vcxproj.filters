@@ -18,6 +18,8 @@
     <None Include="glfw3.dll" />
     <None Include="assimp-vc143-mtd.dll" />
     <None Include="freetype.dll" />
+    <None Include="assets\shaders\triangle.frag" />
+    <None Include="assets\shaders\triangle.vert" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\IO\Window_PC.hpp">
