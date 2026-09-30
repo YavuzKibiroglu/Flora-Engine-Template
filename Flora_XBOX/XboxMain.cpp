@@ -3,10 +3,36 @@
 #include "Input_Xbox.hpp"
 #include "Window_Xbox.hpp"
 
+
 XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	Input_Xbox* input,
 	Window_Xbox* window) : m_deviceResources(deviceResources), m_input(input), m_window(window)
 {
+	float triangleVertices[] = {
+		//   X,     Y,    Z,       R,    G,    B
+		 0.0f,  0.5f, 0.0f,    1.0f, 0.0f, 0.0f, // Top vertex (Red)
+		 0.5f, -0.5f, 0.0f,    0.0f, 1.0f, 0.0f, // Bottom-right vertex (Green)
+		-0.5f, -0.5f, 0.0f,    0.0f, 0.0f, 1.0f  // Bottom-left vertex (Blue)
+	};
+
+	ID3D11Device3* device = m_deviceResources->GetD3DDevice();
+	ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+
+	m_triangleShader = std::make_unique<Shader_DX>(
+		"Triangle",
+		"Assets/shaders/triangle_vs.cso",
+		"Assets/shaders/triangle_ps.cso",
+		device,
+		context
+	);
+
+	m_vertexBuffer = std::make_unique<DirectMemory>(device,
+		context,
+		FloraBufferType::VERTEX,
+		sizeof(triangleVertices),
+		triangleVertices,
+		FloraBufferUsage::STATIC);
+
 }
 
 XboxMain::~XboxMain()
@@ -83,6 +109,16 @@ bool XboxMain::Render()
 
 	context->ClearRenderTargetView(m_deviceResources->GetBackBufferRenderTargetView(), bg);
 	context->ClearDepthStencilView(m_deviceResources->GetDepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+
+	m_triangleShader->bind();
+
+	UINT stride = 6 * sizeof(float);
+	UINT offset = 0;
+	ID3D11Buffer* vBuffer = m_vertexBuffer->buffer.Get();
+	context->IASetVertexBuffers(0, 1, &vBuffer, &stride, &offset);
+	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	context->Draw(3, 0);
 
 	return true;
 }

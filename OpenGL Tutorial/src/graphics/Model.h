@@ -17,7 +17,7 @@
 
 
 
-#define DYNAMIC					(unsigned int) 1
+#define DYNAMIC_REDACTED					(unsigned int) 1
 #define CONST_INSTANCES			(unsigned int) 2
 #define NO_TEX					(unsigned int) 4
 

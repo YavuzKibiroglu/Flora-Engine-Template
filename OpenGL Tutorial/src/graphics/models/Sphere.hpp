@@ -5,7 +5,7 @@
 
 class Sphere : public Model {
 public:
-	Sphere(unsigned int maxNoInstances) : Model("sphere", maxNoInstances, NO_TEX | DYNAMIC) {}
+	Sphere(unsigned int maxNoInstances) : Model("sphere", maxNoInstances, NO_TEX | DYNAMIC_REDACTED) {}
 
 	void init() {
 		loadModel("resources/models/sphere/scene.gltf");

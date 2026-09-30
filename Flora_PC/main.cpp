@@ -8,6 +8,9 @@
 #include "src/IO/Mouse_PC.hpp"
 #include "src/IO/Gamepad_PC.hpp"
 #include "src/IO/Input_PC.hpp"
+#include "src/RHI/Shader_GL.hpp"
+#include "src/RHI/GLMemory.hpp"
+#include "src/IO/FileSystem_PC.hpp"
 
 Scene scene;
 
@@ -15,6 +18,7 @@ Window_PC* window;
 Input_PC* input;
 
 Camera cam;
+
 
 int main() {
 
@@ -34,10 +38,37 @@ int main() {
 	
 	input->setupInput(window->windowPC);
 
+	float triangleVertices[] = {
+		//   X,     Y,    Z,       R,    G,    B
+		 0.0f,  0.5f, 0.0f,    1.0f, 0.0f, 0.0f, // Top vertex (Red)
+		 0.5f, -0.5f, 0.0f,    0.0f, 1.0f, 0.0f, // Bottom-right vertex (Green)
+		-0.5f, -0.5f, 0.0f,    0.0f, 0.0f, 1.0f  // Bottom-left vertex (Blue)
+	};
 
-	std::cout << "entering loop" << std::endl;
+	Shader_GL triangleShader("Triangle", "assets/shaders/triangle.vert", "assets/shaders/triangle.frag");
+
+	unsigned int VAO;
+	glGenVertexArrays(1, &VAO);
+	glBindVertexArray(VAO);
+
+	GLMemory vertexBuffer(FloraBufferType::VERTEX, sizeof(triangleVertices), triangleVertices, FloraBufferUsage::STATIC);
+	vertexBuffer.bind();
+
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	glEnableVertexAttribArray(0);
+
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
+
+	glBindVertexArray(0);
+
 	while (!scene.shouldClose()) {
 		scene.update();
+
+		triangleShader.bind();
+		glBindVertexArray(VAO);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glBindVertexArray(0);
 
 		if (input->getKeyboard() != nullptr) {
 			if (input->getKeyboard()->keyWentDown(FloraKey::Space)) {

@@ -5,6 +5,10 @@
 #include "DeviceResources.h"
 #include <iostream>
 
+#include "FileSystem_Xbox.hpp"
+#include "Shader_DX.hpp"
+#include "DirectMemory.hpp"
+
 class Input_Xbox;
 class Window_Xbox;
 
@@ -28,6 +32,9 @@ private:
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
 	Input_Xbox* m_input;
 	Window_Xbox* m_window;
+
+	std::unique_ptr<Shader_DX> m_triangleShader;
+	std::unique_ptr<DirectMemory> m_vertexBuffer;
 
 	float bg[4];
 

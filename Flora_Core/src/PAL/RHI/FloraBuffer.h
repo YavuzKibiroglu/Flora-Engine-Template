@@ -94,7 +94,7 @@ protected:
 	FloraBuffer(FloraBufferType type, size_t size) : type(type),size(size) {}
 
 
-	virtual void initialize() = 0; //this will go to RenderDevices vertex buffer creation function
+	//virtual void initialize() = 0; //this will go to RenderDevices vertex buffer creation function
 	virtual void setDataRaw(const void* data, size_t size,FloraBufferUsage usage) = 0;
 	virtual void updateSubDataRaw(const void* data, size_t size, size_t offset) = 0;
 

@@ -26,6 +26,9 @@
     <Filter Include="src\PAL\RHI">
       <UniqueIdentifier>{16949241-4c19-47f9-bc82-7dc79763322f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{098b9c88-89dd-4239-a1e8-a89a012a6920}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -108,5 +111,13 @@
     <Image Include="Assets\Wide310x150Logo.scale-200.png">
       <Filter>Resource Files</Filter>
     </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\shaders\triangle_ps.cso">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\shaders\triangle_vs.cso">
+      <Filter>Assets</Filter>
+    </None>
   </ItemGroup>
 </Project>
