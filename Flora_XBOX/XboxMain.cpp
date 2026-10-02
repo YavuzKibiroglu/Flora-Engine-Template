@@ -18,10 +18,16 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	ID3D11Device3* device = m_deviceResources->GetD3DDevice();
 	ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
 
+	FloraVertexLayout layout = {
+		{ "POSITION", FloraVertexAttributeType::FLOAT3},
+		{ "COLOR", FloraVertexAttributeType::FLOAT3}
+	};
+
 	m_triangleShader = std::make_unique<Shader_DX>(
 		"Triangle",
 		"Assets/shaders/triangle_vs.cso",
 		"Assets/shaders/triangle_ps.cso",
+		layout,
 		device,
 		context
 	);

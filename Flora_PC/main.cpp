@@ -30,9 +30,10 @@ struct alignas(16) TransformData {
 
 int main() {
 
+	std::cout << sizeof(bool) << std::endl;
+
 	window = new Window_PC(1200, 720);
 	input = new Input_PC(new Keyboard_PC(), new Mouse_PC(), new Gamepad_PC(1));
-	renderer = new Renderer_GL();
 
 	scene = Scene(window, input, "Flora Engine");
 
@@ -44,6 +45,8 @@ int main() {
 		}
 		return -1;
 	}
+
+	renderer = new Renderer_GL();
 	
 	input->setupInput(window->windowPC);
 
@@ -56,21 +59,16 @@ int main() {
 
 	Shader_GL triangleShader("Triangle", "assets/shaders/triangle.vert", "assets/shaders/triangle.frag");
 
-	unsigned int VAO;
-	glGenVertexArrays(1, &VAO);
-	glBindVertexArray(VAO);
+
+	FloraVertexLayout layout = {
+	{ "POSITION", FloraVertexAttributeType::FLOAT3 },
+	{ "COLOR",    FloraVertexAttributeType::FLOAT3 }
+		};
 
 	GLMemory vertexBuffer(FloraBufferType::VERTEX, sizeof(triangleVertices), triangleVertices, FloraBufferUsage::STATIC);
-	vertexBuffer.bind();
-	//renderer->bindVertexBuffer(&vertexBuffer,)
+	renderer->bindVertexBuffer(&vertexBuffer, layout);
+	
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
-
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
-	glEnableVertexAttribArray(1);
-
-	glBindVertexArray(0);
 
 	TransformData transformData;
 
@@ -92,9 +90,7 @@ int main() {
 
 		renderer->bindShader(&triangleShader);
 		renderer->bindConstantBuffer(&constantBuffer, 0);
-		glBindVertexArray(VAO);
 		renderer->draw(3);
-		glBindVertexArray(0);
 
 #ifdef _DEBUG
 		if (input->getKeyboard() != nullptr) {

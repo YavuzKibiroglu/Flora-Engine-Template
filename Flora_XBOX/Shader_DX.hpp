@@ -7,6 +7,7 @@
 
 #include "PAL/RHI/FloraShader.h"
 #include "PAL/IO/FloraFileSystem.h"
+#include "PAL/RHI/FloraVertexLayout.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -20,9 +21,25 @@ private:
 	ComPtr<ID3D11DeviceContext> m_context;
 
 public:
+
+	static DXGI_FORMAT floraDataTypeToDXGI(FloraVertexAttributeType type) {
+		switch (type) {
+		case FloraVertexAttributeType::FLOAT:  return DXGI_FORMAT_R32_FLOAT;
+		case FloraVertexAttributeType::FLOAT2: return DXGI_FORMAT_R32G32_FLOAT;
+		case FloraVertexAttributeType::FLOAT3: return DXGI_FORMAT_R32G32B32_FLOAT;
+		case FloraVertexAttributeType::FLOAT4: return DXGI_FORMAT_R32G32B32A32_FLOAT;
+		case FloraVertexAttributeType::INT:    return DXGI_FORMAT_R32_SINT;
+		case FloraVertexAttributeType::INT2:   return DXGI_FORMAT_R32G32_SINT;
+		case FloraVertexAttributeType::INT3:   return DXGI_FORMAT_R32G32B32_SINT;
+		case FloraVertexAttributeType::INT4:   return DXGI_FORMAT_R32G32B32A32_SINT;
+		default:                               return DXGI_FORMAT_UNKNOWN;
+		}
+	}
+
 	Shader_DX(const std::string& name, 
 	const std::string& vertexPath,
 	const std::string& fragmentPath,
+	const FloraVertexLayout& layout,
 		ID3D11Device* device,
 		ID3D11DeviceContext* context) :
 		FloraShader(name, vertexPath, fragmentPath),m_device(device),m_context(context) {
@@ -62,14 +79,23 @@ public:
 		}
 #endif
 
-		D3D11_INPUT_ELEMENT_DESC layoutDesc[] = {
-			{"POSITION",0,DXGI_FORMAT_R32G32B32_FLOAT,0,0,D3D11_INPUT_PER_VERTEX_DATA,0},
-			{"COLOR",0,DXGI_FORMAT_R32G32B32_FLOAT,0,12,D3D11_INPUT_PER_VERTEX_DATA,0}
-		};
+		std::vector<D3D11_INPUT_ELEMENT_DESC> layoutDesc;
+		layoutDesc.reserve(layout.getElements().size());
+		for (const auto& element : layout.getElements()) {
+			layoutDesc.push_back({
+				element.name.c_str(),
+				0,
+				floraDataTypeToDXGI(element.type),
+				0,
+				static_cast<UINT>(element.offset),
+				D3D11_INPUT_PER_VERTEX_DATA,
+				0
+				});
+		}
 
 		device->CreateInputLayout(
-			layoutDesc,
-			ARRAYSIZE(layoutDesc),
+			layoutDesc.data(),
+			static_cast<UINT>(layoutDesc.size()),
 			vsByteCode.data(),
 			vsByteCode.size(),
 			&m_inputLayout);

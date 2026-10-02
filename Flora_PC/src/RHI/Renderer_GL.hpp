@@ -8,8 +8,16 @@
 class Renderer_GL : public FloraRenderer {
 
 public:
-	Renderer_GL() = default;
-	~Renderer_GL() override = default;
+	Renderer_GL() {
+		glGenVertexArrays(1, &m_defaultVAO);
+		glBindVertexArray(m_defaultVAO);
+	}
+
+	~Renderer_GL() override {
+		if(m_defaultVAO != 0) {
+			glDeleteVertexArrays(1, &m_defaultVAO);
+		}
+	}
 
 	void beginFrame() override {
 
@@ -71,9 +79,44 @@ public:
 		}
 	}
 
-	void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) override {
+	static GLenum floraDataTypeToGL(FloraVertexAttributeType type) {
+		switch (type) {
+		case FloraVertexAttributeType::FLOAT:
+		case FloraVertexAttributeType::FLOAT2:
+		case FloraVertexAttributeType::FLOAT3:
+		case FloraVertexAttributeType::FLOAT4:
+		case FloraVertexAttributeType::MAT3:
+		case FloraVertexAttributeType::MAT4:
+			return GL_FLOAT;
+		case FloraVertexAttributeType::INT:
+		case FloraVertexAttributeType::INT2:
+		case FloraVertexAttributeType::INT3:
+		case FloraVertexAttributeType::INT4:
+			return GL_INT;
+		case FloraVertexAttributeType::BOOL:
+			return GL_BOOL;
+		default:
+			return GL_FLOAT;
+		}
+	}
+
+	void bindVertexBuffer(FloraBuffer* buffer, const FloraVertexLayout& layout, uint32_t slot = 0) override {
 		if (buffer) {
-			buffer->bind(slot);
+			buffer->bind();
+			uint32_t index = 0;
+			for (const auto& element : layout) {
+				glEnableVertexAttribArray(index);
+				glVertexAttribPointer(
+					index,
+					static_cast<GLint>(getFloraDataTypeComponentCount(element.type)),
+					floraDataTypeToGL(element.type),
+					element.normalized ? GL_TRUE : GL_FALSE,
+					static_cast<GLsizei>(layout.getStride()),
+					reinterpret_cast<const void*>(static_cast<uintptr_t>(element.offset)));
+
+				index++;
+					
+			}
 		}
 		else {
 			glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -101,6 +144,7 @@ public:
 	}
 
 private:
+	GLuint m_defaultVAO = 0;
 	GLenum glTopology = GL_TRIANGLES;
 };
 

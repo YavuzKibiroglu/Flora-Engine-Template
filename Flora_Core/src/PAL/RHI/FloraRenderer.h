@@ -4,6 +4,7 @@
 #include <cstdint>
 #include "FloraShader.h"
 #include "FloraBuffer.h"
+#include "FloraVertexLayout.h"
 
 enum class FloraPrimitiveTopology : uint8_t {
 	TRIANGLE_LIST,
@@ -26,7 +27,7 @@ public:
 	virtual void setPrimitiveTopology(FloraPrimitiveTopology topology) = 0;
 	virtual void bindShader(FloraShader* shader) = 0;
 	virtual void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) = 0;
-	virtual void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) = 0;
+	virtual void bindVertexBuffer(FloraBuffer* buffer, const FloraVertexLayout& layout,uint32_t slot = 0) = 0;
 	virtual void bindIndexBuffer(FloraBuffer* buffer, uint32_t offset = 0) = 0;
 
 	virtual void draw(uint32_t vertexCount, uint32_t startVertexLocation = 0) = 0;

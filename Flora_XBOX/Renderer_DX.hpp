@@ -100,7 +100,12 @@ public:
 		}
 	}
 
-	void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) override {
+	void bindVertexBuffer(FloraBuffer* buffer, const FloraVertexLayout& layout, uint32_t slot = 0) override {
+		if (!buffer) return;
+		bindVertexBuffer(buffer, layout.getStride(), 0, slot);
+	}
+
+	void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) {
 		if (!buffer) return;
 		DirectMemory* dxBuf = static_cast<DirectMemory*>(buffer);
 		if (dxBuf && dxBuf->buffer) {

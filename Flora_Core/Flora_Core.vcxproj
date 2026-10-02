@@ -67,6 +67,7 @@
     <ClInclude Include="src\PAL\RHI\FloraBuffer.h" />
     <ClInclude Include="src\PAL\RHI\FloraRenderer.h" />
     <ClInclude Include="src\PAL\RHI\FloraShader.h" />
+    <ClInclude Include="src\PAL\RHI\FloraVertexLayout.h" />
     <ClInclude Include="src\PAL\Window\FloraWindow.h" />
     <ClInclude Include="src\physics\CollisionMesh.h" />
     <ClInclude Include="src\physics\CollisionModel.h" />
