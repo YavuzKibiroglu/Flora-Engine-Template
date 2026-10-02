@@ -9,6 +9,7 @@
 #include "FileSystem_Xbox.hpp"
 #include "Shader_DX.hpp"
 #include "DirectMemory.hpp"
+#include "Renderer_DX.hpp"
 
 struct TransformData {
 	float offset[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
@@ -41,6 +42,8 @@ private:
 	std::unique_ptr<Shader_DX> m_triangleShader;
 	std::unique_ptr<DirectMemory> m_vertexBuffer;
 	std::unique_ptr<DirectMemory> m_constantBuffer;
+
+	std::unique_ptr<Renderer_DX> m_renderer;
 
 	TransformData m_transformData;
 

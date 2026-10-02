@@ -11,12 +11,15 @@
 #include "src/RHI/Shader_GL.hpp"
 #include "src/RHI/GLMemory.hpp"
 #include "src/IO/FileSystem_PC.hpp"
+#include "src/RHI/Renderer_GL.hpp"
 #include <cmath>
 
 Scene scene;
 
 Window_PC* window;
 Input_PC* input;
+
+Renderer_GL* renderer;
 
 Camera cam;
 
@@ -29,6 +32,7 @@ int main() {
 
 	window = new Window_PC(1200, 720);
 	input = new Input_PC(new Keyboard_PC(), new Mouse_PC(), new Gamepad_PC(1));
+	renderer = new Renderer_GL();
 
 	scene = Scene(window, input, "Flora Engine");
 
@@ -58,6 +62,7 @@ int main() {
 
 	GLMemory vertexBuffer(FloraBufferType::VERTEX, sizeof(triangleVertices), triangleVertices, FloraBufferUsage::STATIC);
 	vertexBuffer.bind();
+	//renderer->bindVertexBuffer(&vertexBuffer,)
 
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
@@ -84,9 +89,11 @@ int main() {
 
 		constantBuffer.bind(0);
 
-		triangleShader.bind();
+
+		renderer->bindShader(&triangleShader);
+		renderer->bindConstantBuffer(&constantBuffer, 0);
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
+		renderer->draw(3);
 		glBindVertexArray(0);
 
 #ifdef _DEBUG

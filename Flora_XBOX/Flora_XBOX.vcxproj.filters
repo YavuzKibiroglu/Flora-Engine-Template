@@ -85,6 +85,9 @@
     <ClInclude Include="Shader_DX.hpp">
       <Filter>src\PAL\RHI</Filter>
     </ClInclude>
+    <ClInclude Include="Renderer_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />

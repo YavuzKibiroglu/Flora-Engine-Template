@@ -1,0 +1,137 @@
+#ifndef RENDERER_DX_HPP
+#define RENDERER_DX_HPP
+
+#include "pch.h"
+
+#include "PAL/RHI/FloraRenderer.h"
+#include "DeviceResources.h"
+#include "DirectMemory.hpp"
+
+class Renderer_DX : public FloraRenderer {
+public:
+	Renderer_DX(const std::shared_ptr<DX::DeviceResources>& deviceResources) : m_deviceResources(deviceResources) {
+	
+	}
+
+	~Renderer_DX() override = default;
+
+	void beginFrame() override {
+		ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+		D3D11_VIEWPORT viewport = m_deviceResources->GetScreenViewport();
+		context->RSSetViewports(1, &viewport);
+
+		ID3D11RenderTargetView* const targets[1] = {
+			m_deviceResources->GetBackBufferRenderTargetView()
+		};
+		context->OMSetRenderTargets(1, targets, m_deviceResources->GetDepthStencilView());
+
+		context->IASetPrimitiveTopology(m_dxTopology);
+	}
+
+	void endFrame() override {
+
+	}
+
+	void setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height) override {
+		D3D11_VIEWPORT vp = {};
+		vp.TopLeftX = static_cast<float>(x);
+		vp.TopLeftY = static_cast<float>(y);
+		vp.Width = static_cast<float>(width);
+		vp.Height = static_cast<float>(height);
+		vp.MinDepth = 0.0f;
+		vp.MaxDepth = 1.0f;
+		m_deviceResources->GetD3DDeviceContext()->RSSetViewports(1, &vp);
+	}
+
+	void clear(float r, float g, float b, float a = 1.0f, float depth = 1.0f, uint8_t stencil = 0) override {
+		ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+		const float color[4] = { r,g,b,a };
+
+		ID3D11RenderTargetView* rtv = m_deviceResources->GetBackBufferRenderTargetView();
+		if (rtv) {
+			context->ClearRenderTargetView(rtv, color);
+		}
+
+		ID3D11DepthStencilView* dsv = m_deviceResources->GetDepthStencilView();
+		if (dsv) {
+			context->ClearDepthStencilView(dsv, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, depth, stencil);
+		}
+	}
+
+	void setPrimitiveTopology(FloraPrimitiveTopology topology) override {
+		switch (topology) {
+		case FloraPrimitiveTopology::TRIANGLE_LIST:
+			m_dxTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+			break;
+		case FloraPrimitiveTopology::TRIANGLE_STRIP:
+			m_dxTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP;
+			break;
+		case FloraPrimitiveTopology::LINE_LIST:
+			m_dxTopology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
+			break;
+		case FloraPrimitiveTopology::POINT_LIST:
+			m_dxTopology = D3D11_PRIMITIVE_TOPOLOGY_POINTLIST;
+			break;
+		default:
+			break;
+		}
+
+		m_deviceResources->GetD3DDeviceContext()->IASetPrimitiveTopology(m_dxTopology);
+	}
+
+	void bindShader(FloraShader* shader) override {
+		if (shader) {
+			shader->bind();
+		}
+		else {
+			m_deviceResources->GetD3DDeviceContext()->VSSetShader(nullptr, nullptr, 0);
+			m_deviceResources->GetD3DDeviceContext()->PSSetShader(nullptr, nullptr, 0);
+		}
+	}
+
+	void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) override {
+		if (buffer) {
+			buffer->bind(slot);
+		}
+		else {
+			ID3D11Buffer* nullBuffer = nullptr;
+			m_deviceResources->GetD3DDeviceContext()->VSSetConstantBuffers(slot, 1, &nullBuffer);
+			m_deviceResources->GetD3DDeviceContext()->PSSetConstantBuffers(slot, 1, &nullBuffer);
+		}
+	}
+
+	void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) override {
+		if (!buffer) return;
+		DirectMemory* dxBuf = static_cast<DirectMemory*>(buffer);
+		if (dxBuf && dxBuf->buffer) {
+			ID3D11Buffer* b = dxBuf->buffer.Get();
+			UINT s = stride;
+			UINT o = offset;
+			m_deviceResources->GetD3DDeviceContext()->IASetVertexBuffers(slot, 1, &b, &s, &o);
+		}
+	}
+
+	void bindIndexBuffer(FloraBuffer* buffer, uint32_t offset = 0) override {
+		if (!buffer) return;
+		DirectMemory* dxBuf = static_cast<DirectMemory*>(buffer);
+		if (dxBuf && dxBuf->buffer) {
+			m_deviceResources->GetD3DDeviceContext()->IASetIndexBuffer(dxBuf->buffer.Get(), DXGI_FORMAT_R32_UINT, offset);
+		}
+	}
+
+	void draw(uint32_t vertexCount, uint32_t startVertexLocation = 0) override {
+		m_deviceResources->GetD3DDeviceContext()->Draw(vertexCount, startVertexLocation);
+	}
+
+	void drawIndexed(uint32_t indexCount, uint32_t startIndexLocation = 0, int32_t baseVertexLocation = 0) override {
+		m_deviceResources->GetD3DDeviceContext()->DrawIndexed(indexCount, startIndexLocation, baseVertexLocation);
+	}
+
+private:
+	std::shared_ptr<DX::DeviceResources> m_deviceResources;
+	D3D11_PRIMITIVE_TOPOLOGY m_dxTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+};
+
+
+#endif // !RENDERER_DX_HPP
+

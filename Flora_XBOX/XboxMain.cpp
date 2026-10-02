@@ -39,6 +39,8 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		sizeof(TransformData),
 		&m_transformData, FloraBufferUsage::STATIC);
 
+	m_renderer = std::make_unique<Renderer_DX>(m_deviceResources);
+
 }
 
 XboxMain::~XboxMain()
@@ -106,33 +108,24 @@ void XboxMain::update()
 
 	m_totalTime += 0.016f;
 	m_transformData.offset[0] = std::sin(m_totalTime) * 0.5f;
+	m_transformData.offset[1] = std::sin(m_totalTime) * 0.5f;
 }
 
 bool XboxMain::Render()
 {
-	ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
 
-	D3D11_VIEWPORT viewport = m_deviceResources->GetScreenViewport();
-	context->RSSetViewports(1, &viewport);
 
-	ID3D11RenderTargetView* const targets[1] = { m_deviceResources->GetBackBufferRenderTargetView() };
-	context->OMSetRenderTargets(1, targets, m_deviceResources->GetDepthStencilView());
+	m_renderer->beginFrame();
+	m_renderer->clear(bg[0], bg[1], bg[2], bg[3]);
 
-	context->ClearRenderTargetView(m_deviceResources->GetBackBufferRenderTargetView(), bg);
-	context->ClearDepthStencilView(m_deviceResources->GetDepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
-
-	m_triangleShader->bind();
-
-	UINT stride = 6 * sizeof(float);
-	UINT offset = 0;
-	ID3D11Buffer* vBuffer = m_vertexBuffer->buffer.Get();
-	context->IASetVertexBuffers(0, 1, &vBuffer, &stride, &offset);
-	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	m_renderer->bindShader(m_triangleShader.get());
 
 	m_constantBuffer->updateStruct(m_transformData);
-	m_constantBuffer->bind(0);
+	m_renderer->bindConstantBuffer(m_constantBuffer.get(), 0);
 
-	context->Draw(3, 0);
+	m_renderer->bindVertexBuffer(m_vertexBuffer.get(), 6 * sizeof(float));
+	m_renderer->draw(3);
 
+	m_renderer->endFrame();
 	return true;
 }
