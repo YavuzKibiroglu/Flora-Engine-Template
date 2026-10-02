@@ -11,6 +11,9 @@ public:
 	Renderer_GL() {
 		glGenVertexArrays(1, &m_defaultVAO);
 		glBindVertexArray(m_defaultVAO);
+
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LESS);
 	}
 
 	~Renderer_GL() override {

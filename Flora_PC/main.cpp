@@ -24,7 +24,7 @@ Renderer_GL* renderer;
 Camera cam;
 
 struct alignas(16) TransformData {
-	float offset[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+	glm::mat4 mvp = glm::mat4(1.0f);
 };
 
 
@@ -57,16 +57,40 @@ int main() {
 		-0.5f, -0.5f, 0.0f,    0.0f, 0.0f, 1.0f  // Bottom-left vertex (Blue)
 	};
 
+	float cubeVertices[] = {
+		//  X,     Y,     Z,       R,    G,    B
+		-0.5f, -0.5f, -0.5f,     1.0f, 0.2f, 0.2f, // 0
+		 0.5f, -0.5f, -0.5f,     0.2f, 1.0f, 0.2f, // 1
+		 0.5f,  0.5f, -0.5f,     0.2f, 0.2f, 1.0f, // 2
+		-0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 0.2f, // 3
+		-0.5f, -0.5f,  0.5f,     1.0f, 0.2f, 1.0f, // 4
+		 0.5f, -0.5f,  0.5f,     0.2f, 1.0f, 1.0f, // 5
+		 0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, // 6
+		-0.5f,  0.5f,  0.5f,     0.3f, 0.3f, 0.3f  // 7
+	};
+
+	// 12 triangles (36 indices):
+	uint32_t cubeIndices[] = {
+		0, 2, 1,  0, 3, 2, // Back
+		4, 5, 6,  4, 6, 7, // Front
+		0, 4, 7,  0, 7, 3, // Left
+		1, 6, 5,  1, 2, 6, // Right
+		3, 6, 2,  3, 7, 6, // Top
+		0, 1, 5,  0, 5, 4  // Bottom
+	};
+
 	Shader_GL triangleShader("Triangle", "assets/shaders/triangle.vert", "assets/shaders/triangle.frag");
 
 
 	FloraVertexLayout layout = {
 	{ "POSITION", FloraVertexAttributeType::FLOAT3 },
 	{ "COLOR",    FloraVertexAttributeType::FLOAT3 }
-		};
+	};
 
-	GLMemory vertexBuffer(FloraBufferType::VERTEX, sizeof(triangleVertices), triangleVertices, FloraBufferUsage::STATIC);
+	GLMemory vertexBuffer(FloraBufferType::VERTEX, sizeof(cubeVertices), cubeVertices, FloraBufferUsage::STATIC);
 	renderer->bindVertexBuffer(&vertexBuffer, layout);
+
+	GLMemory indexBuffer(FloraBufferType::INDEX, sizeof(cubeIndices), cubeIndices, FloraBufferUsage::STATIC);
 	
 
 
@@ -81,16 +105,23 @@ int main() {
 		scene.update();
 
 		float time = (float)glfwGetTime();
-		transformData.offset[0] = std::sin(time) * 0.5f;
+		
 
+		glm::mat4 model = glm::rotate(glm::mat4(1.0f), time * 1.2f, glm::vec3(0.5f, 1.0f, 0.0f));
+		glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.5f));
+
+		float aspect = 1200.0f / 720.0f;
+		glm::mat4 proj = glm::perspective(glm::radians(45.0f), aspect, 0.1f, 100.0f);
+
+		transformData.mvp = proj * view * model;
 		constantBuffer.updateStruct(transformData);
-
-		constantBuffer.bind(0);
 
 
 		renderer->bindShader(&triangleShader);
 		renderer->bindConstantBuffer(&constantBuffer, 0);
-		renderer->draw(3);
+		renderer->bindVertexBuffer(&vertexBuffer, layout);
+		renderer->bindIndexBuffer(&indexBuffer);
+		renderer->drawIndexed(36);
 
 #ifdef _DEBUG
 		if (input->getKeyboard() != nullptr) {

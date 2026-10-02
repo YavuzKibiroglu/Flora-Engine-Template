@@ -10,7 +10,14 @@
 class Renderer_DX : public FloraRenderer {
 public:
 	Renderer_DX(const std::shared_ptr<DX::DeviceResources>& deviceResources) : m_deviceResources(deviceResources) {
-	
+		D3D11_RASTERIZER_DESC rasterDesc = {};
+		rasterDesc.FillMode = D3D11_FILL_SOLID;
+		rasterDesc.CullMode = D3D11_CULL_BACK;
+
+		rasterDesc.FrontCounterClockwise = TRUE;
+		rasterDesc.DepthClipEnable = TRUE;
+
+		m_deviceResources->GetD3DDevice()->CreateRasterizerState(&rasterDesc, &m_rasterState);
 	}
 
 	~Renderer_DX() override = default;
@@ -19,6 +26,8 @@ public:
 		ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
 		D3D11_VIEWPORT viewport = m_deviceResources->GetScreenViewport();
 		context->RSSetViewports(1, &viewport);
+		
+		context->RSSetState(m_rasterState.Get());
 
 		ID3D11RenderTargetView* const targets[1] = {
 			m_deviceResources->GetBackBufferRenderTargetView()
@@ -105,16 +114,6 @@ public:
 		bindVertexBuffer(buffer, layout.getStride(), 0, slot);
 	}
 
-	void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) {
-		if (!buffer) return;
-		DirectMemory* dxBuf = static_cast<DirectMemory*>(buffer);
-		if (dxBuf && dxBuf->buffer) {
-			ID3D11Buffer* b = dxBuf->buffer.Get();
-			UINT s = stride;
-			UINT o = offset;
-			m_deviceResources->GetD3DDeviceContext()->IASetVertexBuffers(slot, 1, &b, &s, &o);
-		}
-	}
 
 	void bindIndexBuffer(FloraBuffer* buffer, uint32_t offset = 0) override {
 		if (!buffer) return;
@@ -135,6 +134,18 @@ public:
 private:
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
 	D3D11_PRIMITIVE_TOPOLOGY m_dxTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+	Microsoft::WRL::ComPtr<ID3D11RasterizerState> m_rasterState;
+
+	void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) {
+		if (!buffer) return;
+		DirectMemory* dxBuf = static_cast<DirectMemory*>(buffer);
+		if (dxBuf && dxBuf->buffer) {
+			ID3D11Buffer* b = dxBuf->buffer.Get();
+			UINT s = stride;
+			UINT o = offset;
+			m_deviceResources->GetD3DDeviceContext()->IASetVertexBuffers(slot, 1, &b, &s, &o);
+		}
+	}
 };
 
 

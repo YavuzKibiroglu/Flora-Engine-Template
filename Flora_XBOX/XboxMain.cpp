@@ -15,19 +15,41 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		-0.5f, -0.5f, 0.0f,    0.0f, 0.0f, 1.0f  // Bottom-left vertex (Blue)
 	};
 
-	ID3D11Device3* device = m_deviceResources->GetD3DDevice();
-	ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+	float cubeVertices[] = {
+		//  X,     Y,     Z,       R,    G,    B
+		-0.5f, -0.5f, -0.5f,     1.0f, 0.2f, 0.2f, // 0
+		 0.5f, -0.5f, -0.5f,     0.2f, 1.0f, 0.2f, // 1
+		 0.5f,  0.5f, -0.5f,     0.2f, 0.2f, 1.0f, // 2
+		-0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 0.2f, // 3
+		-0.5f, -0.5f,  0.5f,     1.0f, 0.2f, 1.0f, // 4
+		 0.5f, -0.5f,  0.5f,     0.2f, 1.0f, 1.0f, // 5
+		 0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, // 6
+		-0.5f,  0.5f,  0.5f,     0.3f, 0.3f, 0.3f  // 7
+	};
+	uint32_t cubeIndices[] = {
+		0, 2, 1,  0, 3, 2, // Back
+		4, 5, 6,  4, 6, 7, // Front
+		0, 4, 7,  0, 7, 3, // Left
+		1, 6, 5,  1, 2, 6, // Right
+		3, 6, 2,  3, 7, 6, // Top
+		0, 1, 5,  0, 5, 4  // Bottom
+	};
 
-	FloraVertexLayout layout = {
+	m_layout = {
 		{ "POSITION", FloraVertexAttributeType::FLOAT3},
 		{ "COLOR", FloraVertexAttributeType::FLOAT3}
 	};
+
+
+	ID3D11Device3* device = m_deviceResources->GetD3DDevice();
+	ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+
 
 	m_triangleShader = std::make_unique<Shader_DX>(
 		"Triangle",
 		"Assets/shaders/triangle_vs.cso",
 		"Assets/shaders/triangle_ps.cso",
-		layout,
+		m_layout,
 		device,
 		context
 	);
@@ -35,8 +57,13 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	m_vertexBuffer = std::make_unique<DirectMemory>(device,
 		context,
 		FloraBufferType::VERTEX,
-		sizeof(triangleVertices),
-		triangleVertices,
+		sizeof(cubeVertices),
+		cubeVertices,
+		FloraBufferUsage::STATIC);
+
+	m_indexBuffer = std::make_unique<DirectMemory>(device,
+		context,
+		FloraBufferType::INDEX, sizeof(cubeIndices), cubeIndices,
 		FloraBufferUsage::STATIC);
 
 	m_constantBuffer = std::make_unique<DirectMemory>(device,
@@ -113,8 +140,17 @@ void XboxMain::update()
 #endif
 
 	m_totalTime += 0.016f;
-	m_transformData.offset[0] = std::sin(m_totalTime) * 0.5f;
-	m_transformData.offset[1] = std::sin(m_totalTime) * 0.5f;
+	
+	glm::mat4 model = glm::rotate(glm::mat4(1.0f), m_totalTime * 1.2f,
+		glm::vec3(0.5f, 1.0f, 0.0f));
+
+	glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.5f));
+
+	D3D11_VIEWPORT vp = m_deviceResources->GetScreenViewport();
+	float aspect = vp.Width / vp.Height;
+	glm::mat4 proj = glm::perspective(glm::radians(45.0f), aspect, 0.1f, 100.0f);
+
+	m_transformData.mvp = proj * view * model;
 }
 
 bool XboxMain::Render()
@@ -129,8 +165,11 @@ bool XboxMain::Render()
 	m_constantBuffer->updateStruct(m_transformData);
 	m_renderer->bindConstantBuffer(m_constantBuffer.get(), 0);
 
-	m_renderer->bindVertexBuffer(m_vertexBuffer.get(), 6 * sizeof(float));
-	m_renderer->draw(3);
+	m_renderer->bindVertexBuffer(m_vertexBuffer.get(), m_layout);
+
+	m_renderer->bindIndexBuffer(m_indexBuffer.get());
+	m_renderer->drawIndexed(36);
+
 
 	m_renderer->endFrame();
 	return true;
