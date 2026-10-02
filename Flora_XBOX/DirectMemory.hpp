@@ -55,6 +55,10 @@ public:
 	void updateSubDataRaw(const void* data, size_t updateSize, size_t offset) override {
 		if (!buffer || !data || updateSize == 0) return;
 
+		if (type == FloraBufferType::CONSTANT) {
+			m_context->UpdateSubresource(buffer.Get(), 0, nullptr, data, 0, 0);
+		}
+
 		D3D11_BOX box{};
 		box.left = static_cast<UINT>(offset);
 		box.right = static_cast<UINT>(offset + updateSize);
@@ -64,6 +68,22 @@ public:
 		box.back = 1;
 
 		m_context->UpdateSubresource(buffer.Get(), 0, &box, data, 0, 0);
+	}
+
+	void bind(uint32_t slot = 0) override {
+		if (type == FloraBufferType::CONSTANT) {
+			ID3D11Buffer* b = buffer.Get();
+			m_context->VSSetConstantBuffers(slot, 1, &b);
+			m_context->PSSetConstantBuffers(slot, 1, &b);
+		}
+	}
+
+	void unbind(uint32_t slot = 0) override {
+		if (type == FloraBufferType::CONSTANT) {
+			ID3D11Buffer* nullBuffer = nullptr;
+			m_context->VSSetConstantBuffers(slot, 1, &nullBuffer);
+			m_context->PSSetConstantBuffers(slot, 1, &nullBuffer);
+		}
 	}
 
 #pragma region Helpers

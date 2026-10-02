@@ -1,3 +1,9 @@
+
+cbuffer TransformBuffer : register(b0)
+{
+    float4 offset;
+};
+
 struct VS_INPUT
 {
     float3 pos : POSITION;
@@ -14,7 +20,7 @@ struct PS_INPUT
 PS_INPUT VSMain(VS_INPUT input)
 {
     PS_INPUT output;
-    output.pos = float4(input.pos, 1.0f);
+    output.pos = float4(input.pos, 1.0f) + offset;
     output.color = input.color;
     return output;
 }

@@ -113,6 +113,15 @@
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+      <Message>Compiling shaders for PC and Xbox...
+
+  
+
+  powershell -ExecutionPolicy Bypass -File "$(SolutionDir)compile_shaders.ps1"</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -133,6 +142,15 @@
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+      <Message>Compiling shaders for PC and Xbox...
+
+  
+
+  powershell -ExecutionPolicy Bypass -File "$(SolutionDir)compile_shaders.ps1"</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -153,6 +171,15 @@
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+      <Message>Compiling shaders for PC and Xbox...
+
+  
+
+  powershell -ExecutionPolicy Bypass -File "$(SolutionDir)compile_shaders.ps1"</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -173,6 +200,15 @@
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+      <Message>Compiling shaders for PC and Xbox...
+
+  
+
+  powershell -ExecutionPolicy Bypass -File "$(SolutionDir)compile_shaders.ps1"</Message>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="App.h" />

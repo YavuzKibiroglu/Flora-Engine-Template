@@ -11,6 +11,7 @@ public:
 
 	virtual void bind() = 0;
 	virtual void unbind() = 0;
+	virtual void bindUniformBlock(const std::string& blockName, unsigned int slot){}
 
 	const std::string& getName() const { return m_name; }
 

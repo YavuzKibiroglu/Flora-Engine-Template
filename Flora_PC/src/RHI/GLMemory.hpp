@@ -30,16 +30,23 @@ public:
 		}
 	}
 
-	void bind() {
-		glBindBuffer(glType, val);
+	void bind(uint32_t slot = 0) override {
+		if (type == FloraBufferType::CONSTANT) {
+			glBindBufferBase(GL_UNIFORM_BUFFER, slot, val);
+		}
+		else {
+			glBindBuffer(glType, val);
+		}
 	}
 
-	void setDataRaw(const void* data, size_t size, FloraBufferUsage usage) override {
-		glBufferData(glType, size, data, glUsageFromFloraBuffer(usage));
-	}
-
-	void updateSubDataRaw(const void* data,size_t size,size_t offset) override {
-		glBufferSubData(glType, offset, size, data);
+	void unbind(uint32_t slot = 0) override {
+		if (type == FloraBufferType::CONSTANT) {
+			glBindBufferBase(GL_UNIFORM_BUFFER, slot, 0);
+			glBindBuffer(GL_UNIFORM_BUFFER, 0);
+		}
+		else {
+			glBindBuffer(glType, 0);
+		}
 	}
 
 
@@ -74,6 +81,15 @@ public:
 		}
 	}
 #pragma endregion
+
+protected:
+	void setDataRaw(const void* data, size_t size, FloraBufferUsage usage) override {
+		glBufferData(glType, size, data, glUsageFromFloraBuffer(usage));
+	}
+
+	void updateSubDataRaw(const void* data, size_t size, size_t offset) override {
+		glBufferSubData(glType, offset, size, data);
+	}
 	
 };
 

@@ -56,6 +56,18 @@ public:
 		glUseProgram(0);
 	}
 
+	void bindUniformBlock(const std::string& blockName, unsigned int slot) override {
+		unsigned int blockIndex = glGetUniformBlockIndex(ID, blockName.c_str());
+#ifdef _DEBUG
+
+		if (blockIndex == GL_INVALID_INDEX) {
+			std::cerr << "Uniform block '" << blockName << "' not found in shader program." << std::endl;
+			return;
+		}
+#endif
+		glUniformBlockBinding(ID, blockIndex, slot);
+	}
+
 	~Shader_GL() override = default;
 
 private:

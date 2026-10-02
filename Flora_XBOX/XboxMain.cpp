@@ -33,6 +33,12 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		triangleVertices,
 		FloraBufferUsage::STATIC);
 
+	m_constantBuffer = std::make_unique<DirectMemory>(device,
+		context,
+		FloraBufferType::CONSTANT,
+		sizeof(TransformData),
+		&m_transformData, FloraBufferUsage::STATIC);
+
 }
 
 XboxMain::~XboxMain()
@@ -57,6 +63,7 @@ void XboxMain::changeBackgroundColor(float r, float g, float b, float a)
 
 void XboxMain::update()
 {
+#ifdef _DEBUG
 	if (m_input != nullptr) {
 		if (m_input->getKeyboard() != nullptr) {
 			if (m_input->getKeyboard()->keyWentDown(FloraKey::Space)) {
@@ -95,6 +102,10 @@ void XboxMain::update()
 			}
 		}
 	}
+#endif
+
+	m_totalTime += 0.016f;
+	m_transformData.offset[0] = std::sin(m_totalTime) * 0.5f;
 }
 
 bool XboxMain::Render()
@@ -117,6 +128,9 @@ bool XboxMain::Render()
 	ID3D11Buffer* vBuffer = m_vertexBuffer->buffer.Get();
 	context->IASetVertexBuffers(0, 1, &vBuffer, &stride, &offset);
 	context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	m_constantBuffer->updateStruct(m_transformData);
+	m_constantBuffer->bind(0);
 
 	context->Draw(3, 0);
 

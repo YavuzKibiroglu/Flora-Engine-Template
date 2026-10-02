@@ -11,6 +11,7 @@
 #include "src/RHI/Shader_GL.hpp"
 #include "src/RHI/GLMemory.hpp"
 #include "src/IO/FileSystem_PC.hpp"
+#include <cmath>
 
 Scene scene;
 
@@ -18,6 +19,10 @@ Window_PC* window;
 Input_PC* input;
 
 Camera cam;
+
+struct alignas(16) TransformData {
+	float offset[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+};
 
 
 int main() {
@@ -62,14 +67,29 @@ int main() {
 
 	glBindVertexArray(0);
 
+	TransformData transformData;
+
+	GLMemory constantBuffer(FloraBufferType::CONSTANT, sizeof(TransformData),
+		&transformData, FloraBufferUsage::DYNAMIC);
+
+	triangleShader.bindUniformBlock("type_TransformBuffer", 0);
+
 	while (!scene.shouldClose()) {
 		scene.update();
+
+		float time = (float)glfwGetTime();
+		transformData.offset[0] = std::sin(time) * 0.5f;
+
+		constantBuffer.updateStruct(transformData);
+
+		constantBuffer.bind(0);
 
 		triangleShader.bind();
 		glBindVertexArray(VAO);
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 		glBindVertexArray(0);
 
+#ifdef _DEBUG
 		if (input->getKeyboard() != nullptr) {
 			if (input->getKeyboard()->keyWentDown(FloraKey::Space)) {
 				std::cout << "Space key pressed!" << std::endl;
@@ -106,6 +126,7 @@ int main() {
 				std::cout << "Mouse wheel scrolled: " << scrollDy << std::endl;
 			}
 		}
+#endif
 
 		scene.newFrame();
 		scene.clearDeadInstances();

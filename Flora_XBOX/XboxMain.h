@@ -4,10 +4,15 @@
 #include "pch.h"
 #include "DeviceResources.h"
 #include <iostream>
+#include <cmath>
 
 #include "FileSystem_Xbox.hpp"
 #include "Shader_DX.hpp"
 #include "DirectMemory.hpp"
+
+struct TransformData {
+	float offset[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+};
 
 class Input_Xbox;
 class Window_Xbox;
@@ -35,6 +40,12 @@ private:
 
 	std::unique_ptr<Shader_DX> m_triangleShader;
 	std::unique_ptr<DirectMemory> m_vertexBuffer;
+	std::unique_ptr<DirectMemory> m_constantBuffer;
+
+	TransformData m_transformData;
+
+	float m_totalTime = 0.0f;
+
 
 	float bg[4];
 
