@@ -32,7 +32,8 @@ inline D3D11_TEXTURE_ADDRESS_MODE floraAddressMoteToD3D11(FloraSamplerAddressMod
 class Sampler_DX : public FloraSampler {
 public:
 
-	Sampler_DX(ID3D11Device* device, const FloraSamplerDesc& desc) : m_desc(desc) {
+	Sampler_DX(ID3D11Device* device, const FloraSamplerDesc& desc) : FloraSampler(desc){
+
 		D3D11_SAMPLER_DESC samplerDesc = {};
 		samplerDesc.Filter = floraFilterToD3D11(desc.filter);
 		samplerDesc.AddressU = floraAddressMoteToD3D11(desc.addressU);
@@ -51,10 +52,8 @@ public:
 	~Sampler_DX() override = default;
 	
 	ID3D11SamplerState* getSamplerState() const { return m_samplerState.Get(); }
-	const FloraSamplerDesc& getDesc() const { return m_desc; }
 
 private:
-	FloraSamplerDesc m_desc;
 	Microsoft::WRL::ComPtr<ID3D11SamplerState> m_samplerState;
 };
 

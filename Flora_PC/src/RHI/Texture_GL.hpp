@@ -24,7 +24,8 @@ inline GLTextureFormatInfo floraTextureFormatToGL(FloraTextureFormat format) {
 
 class Texture_GL : public FloraTexture2D {
 public:
-	Texture_GL(const FloraTextureDesc& desc, const void* initialData = nullptr) : m_desc(desc), m_id(0) {
+	Texture_GL(const FloraTextureDesc& desc, const void* initialData = nullptr) : FloraTexture2D(desc),
+		m_id(0) {
 		glGenTextures(1, &m_id);
 		glBindTexture(GL_TEXTURE_2D, m_id);
 
@@ -51,14 +52,9 @@ public:
 		}
 	}
 
-	uint32_t getWidth() const override { return m_desc.width; }
-	uint32_t getHeight() const override { return m_desc.height; }
-	FloraTextureFormat getFormat() const override { return m_desc.format; }
-
 	GLuint getID() const { return m_id; }
 	
 private:
-	FloraTextureDesc m_desc;
 	GLuint m_id;
 };
 

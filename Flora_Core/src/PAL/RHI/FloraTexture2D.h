@@ -18,11 +18,17 @@ struct FloraTextureDesc {
 
 class FloraTexture2D {
 public:
+	FloraTexture2D() = default;
+	FloraTexture2D(const FloraTextureDesc& desc) : m_desc(desc) {}
 	virtual ~FloraTexture2D() = default;
 
-	virtual uint32_t getWidth() const = 0;
-	virtual uint32_t getHeight() const = 0;
-	virtual FloraTextureFormat getFormat() const = 0;
+	uint32_t getWidth() const { return m_desc.width; }
+	uint32_t getHeight() const { return m_desc.height; }
+	FloraTextureFormat getFormat() const { return m_desc.format; }
+	const FloraTextureDesc& getDesc() const { return m_desc; }
+
+protected:
+	FloraTextureDesc m_desc;
 };
 
 #endif // !FLORATEXTURE2D_H

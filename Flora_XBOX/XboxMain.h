@@ -11,6 +11,10 @@
 #include "Shader_DX.hpp"
 #include "DirectMemory.hpp"
 #include "Renderer_DX.hpp"
+#include "Texture_DX.hpp"
+#include "Sampler_DX.hpp"
+
+#include "PAL/IO/FloraImage.h"
 
 struct alignas(16) TransformData {
 	glm::mat4 mvp = glm::mat4(1.0f);
@@ -44,6 +48,9 @@ private:
 	std::unique_ptr<DirectMemory> m_vertexBuffer;
 	std::unique_ptr<DirectMemory> m_constantBuffer;
 	std::unique_ptr<DirectMemory> m_indexBuffer;
+
+	std::unique_ptr<Texture_DX> m_texture;
+	std::unique_ptr<Sampler_DX> m_sampler;
 
 	std::unique_ptr<Renderer_DX> m_renderer;
 

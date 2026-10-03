@@ -24,7 +24,14 @@ struct FloraSamplerDesc {
 
 class FloraSampler {
 public:
+	FloraSampler() = default;
+	FloraSampler(const FloraSamplerDesc& desc) : m_desc(desc) {}
 	virtual ~FloraSampler() = default;
+
+	const FloraSamplerDesc& getDesc() const { return m_desc; }
+
+protected:
+	FloraSamplerDesc m_desc;
 };
 
 #endif // !FLORASAMPLER_H

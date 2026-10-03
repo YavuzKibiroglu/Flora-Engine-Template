@@ -12,6 +12,7 @@
 #include "src/RHI/GLMemory.hpp"
 #include "src/IO/FileSystem_PC.hpp"
 #include "src/RHI/Renderer_GL.hpp"
+#include "PAL/IO/FloraImage.h"
 #include <cmath>
 
 Scene scene;
@@ -58,25 +59,47 @@ int main() {
 	};
 
 	float cubeVertices[] = {
-		//  X,     Y,     Z,       R,    G,    B
-		-0.5f, -0.5f, -0.5f,     1.0f, 0.2f, 0.2f, // 0
-		 0.5f, -0.5f, -0.5f,     0.2f, 1.0f, 0.2f, // 1
-		 0.5f,  0.5f, -0.5f,     0.2f, 0.2f, 1.0f, // 2
-		-0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 0.2f, // 3
-		-0.5f, -0.5f,  0.5f,     1.0f, 0.2f, 1.0f, // 4
-		 0.5f, -0.5f,  0.5f,     0.2f, 1.0f, 1.0f, // 5
-		 0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, // 6
-		-0.5f,  0.5f,  0.5f,     0.3f, 0.3f, 0.3f  // 7
+		//  Position (X,Y,Z)        Color (R,G,B)        UV (U,V)
+		// Front Face (Facing +Z)
+		-0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 0
+		 0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 1
+		 0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 2
+		-0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 3
+		// Back Face (Facing -Z)
+		 0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 4
+		-0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 5
+		-0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 6
+		 0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 7
+		 // Left Face (Facing -X)
+		 -0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 8
+		 -0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 9
+		 -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 10
+		 -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 11
+		 // Right Face (Facing +X)
+		  0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 12
+		  0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 13
+		  0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 14
+		  0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 15
+		  // Top Face (Facing +Y)
+		  -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 16
+		   0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 17
+		   0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 18
+		  -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 19
+		  // Bottom Face (Facing -Y)
+		  -0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 20
+		   0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 21
+		   0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 22
+		  -0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f  // 23
 	};
 
 	// 12 triangles (36 indices):
 	uint32_t cubeIndices[] = {
-		0, 2, 1,  0, 3, 2, // Back
-		4, 5, 6,  4, 6, 7, // Front
-		0, 4, 7,  0, 7, 3, // Left
-		1, 6, 5,  1, 2, 6, // Right
-		3, 6, 2,  3, 7, 6, // Top
-		0, 1, 5,  0, 5, 4  // Bottom
+	 0,  1,  2,   0,  2,  3, // Front
+	 4,  5,  6,   4,  6,  7, // Back
+	 8,  9, 10,   8, 10, 11, // Left
+	12, 13, 14,  12, 14, 15, // Right
+	16, 17, 18,  16, 18, 19, // Top
+	20, 21, 22,  20, 22, 23  // Bottom
 	};
 
 	Shader_GL triangleShader("Triangle", "assets/shaders/triangle.vert", "assets/shaders/triangle.frag");
@@ -84,7 +107,8 @@ int main() {
 
 	FloraVertexLayout layout = {
 	{ "POSITION", FloraVertexAttributeType::FLOAT3 },
-	{ "COLOR",    FloraVertexAttributeType::FLOAT3 }
+	{ "COLOR",    FloraVertexAttributeType::FLOAT3 },
+	{ "TEXCOORD",  FloraVertexAttributeType::FLOAT2 }
 	};
 
 	GLMemory vertexBuffer(FloraBufferType::VERTEX, sizeof(cubeVertices), cubeVertices, FloraBufferUsage::STATIC);
@@ -101,6 +125,21 @@ int main() {
 
 	triangleShader.bindUniformBlock("type_TransformBuffer", 0);
 
+#pragma region Texture
+	FloraImage image("assets/textures/container.jpg");
+
+	FloraTextureDesc texDesc;
+	texDesc.width = image.getWidth();
+	texDesc.height = image.getHeight();
+	texDesc.format = FloraTextureFormat::RGBA8_UNORM;
+	texDesc.generateMipmaps = true;
+
+	Texture_GL texture(texDesc,image.getData());
+	FloraSamplerDesc samplerDesc;
+
+	samplerDesc.filter = FloraSamplerFilter::LINEAR;
+	Sampler_GL sampler(samplerDesc);
+#pragma endregion
 	while (!scene.shouldClose()) {
 		scene.update();
 
@@ -122,6 +161,8 @@ int main() {
 
 		renderer->bindShader(&triangleShader);
 		renderer->bindConstantBuffer(&constantBuffer, 0);
+		renderer->bindTexture(0, &texture);
+		renderer->bindSampler(0, &sampler);
 		renderer->bindVertexBuffer(&vertexBuffer, layout);
 		renderer->bindIndexBuffer(&indexBuffer);
 		renderer->drawIndexed(36);

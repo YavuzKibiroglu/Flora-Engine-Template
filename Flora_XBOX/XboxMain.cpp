@@ -16,28 +16,51 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	};
 
 	float cubeVertices[] = {
-		//  X,     Y,     Z,       R,    G,    B
-		-0.5f, -0.5f, -0.5f,     1.0f, 0.2f, 0.2f, // 0
-		 0.5f, -0.5f, -0.5f,     0.2f, 1.0f, 0.2f, // 1
-		 0.5f,  0.5f, -0.5f,     0.2f, 0.2f, 1.0f, // 2
-		-0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 0.2f, // 3
-		-0.5f, -0.5f,  0.5f,     1.0f, 0.2f, 1.0f, // 4
-		 0.5f, -0.5f,  0.5f,     0.2f, 1.0f, 1.0f, // 5
-		 0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f, // 6
-		-0.5f,  0.5f,  0.5f,     0.3f, 0.3f, 0.3f  // 7
+		//  Position (X,Y,Z)        Color (R,G,B)        UV (U,V)
+		// Front Face (Facing +Z)
+		-0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f,
+		 0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+		 0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
+		-0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f,
+		// Back Face (Facing -Z)
+		 0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f,
+		-0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+		-0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
+		 0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f,
+		 // Left Face (Facing -X)
+		 -0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f,
+		 -0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+		 -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
+		 -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f,
+		 // Right Face (Facing +X)
+		  0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f,
+		  0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+		  0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
+		  0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f,
+		  // Top Face (Facing +Y)
+		  -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f,
+		   0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+		   0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
+		  -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f,
+		  // Bottom Face (Facing -Y)
+		  -0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f,
+		   0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f,
+		   0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f,
+		  -0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f
 	};
 	uint32_t cubeIndices[] = {
-		0, 2, 1,  0, 3, 2, // Back
-		4, 5, 6,  4, 6, 7, // Front
-		0, 4, 7,  0, 7, 3, // Left
-		1, 6, 5,  1, 2, 6, // Right
-		3, 6, 2,  3, 7, 6, // Top
-		0, 1, 5,  0, 5, 4  // Bottom
+		 0,  1,  2,   0,  2,  3, // Front
+		 4,  5,  6,   4,  6,  7, // Back
+		 8,  9, 10,   8, 10, 11, // Left
+		12, 13, 14,  12, 14, 15, // Right
+		16, 17, 18,  16, 18, 19, // Top
+		20, 21, 22,  20, 22, 23  // Bottom
 	};
 
 	m_layout = {
 		{ "POSITION", FloraVertexAttributeType::FLOAT3},
-		{ "COLOR", FloraVertexAttributeType::FLOAT3}
+		{ "COLOR", FloraVertexAttributeType::FLOAT3},
+		{ "TEXCOORD", FloraVertexAttributeType::FLOAT2}
 	};
 
 
@@ -53,6 +76,23 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		device,
 		context
 	);
+
+#pragma region Texture
+	FloraImage image("Assets/textures/container.jpg");
+	
+	FloraTextureDesc texDesc;
+	texDesc.width = image.getWidth();
+	texDesc.height = image.getHeight();
+	texDesc.format = FloraTextureFormat::RGBA8_UNORM;
+	texDesc.generateMipmaps = true;
+
+	m_texture = std::make_unique<Texture_DX>(device, context, texDesc, image.getData());
+
+	FloraSamplerDesc samplerDesc;
+	samplerDesc.filter = FloraSamplerFilter::LINEAR;
+	m_sampler = std::make_unique<Sampler_DX>(device, samplerDesc);
+
+#pragma endregion
 
 	m_vertexBuffer = std::make_unique<DirectMemory>(device,
 		context,
@@ -164,6 +204,9 @@ bool XboxMain::Render()
 
 	m_constantBuffer->updateStruct(m_transformData);
 	m_renderer->bindConstantBuffer(m_constantBuffer.get(), 0);
+
+	m_renderer->bindTexture(0, m_texture.get());
+	m_renderer->bindSampler(0, m_sampler.get());
 
 	m_renderer->bindVertexBuffer(m_vertexBuffer.get(), m_layout);
 

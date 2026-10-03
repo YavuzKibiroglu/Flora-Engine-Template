@@ -40,7 +40,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="lib\glad.c" />
-    <ClCompile Include="lib\stb.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -52,6 +51,9 @@
     <ProjectReference Include="..\Flora_Core\Flora_Core.vcxproj">
       <Project>{6784870d-724f-410b-878b-b95df9995eab}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="assets\textures\container.jpg" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

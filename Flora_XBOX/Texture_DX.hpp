@@ -19,8 +19,9 @@ inline DXGI_FORMAT floraTextureFormatToDXGI(FloraTextureFormat format) {
 class Texture_DX : public FloraTexture2D {
 public:
 	Texture_DX(ID3D11Device* device, ID3D11DeviceContext* context,
-		const FloraTextureDesc& desc, const void* initialData = nullptr) : m_desc(desc)
+		const FloraTextureDesc& desc, const void* initialData = nullptr) : FloraTexture2D(desc)
 	{
+
 		D3D11_TEXTURE2D_DESC texDesc = {};
 		texDesc.Width = desc.width;
 		texDesc.Height = desc.height;
@@ -40,7 +41,7 @@ public:
 		if (!desc.generateMipmaps && initialData) {
 			D3D11_SUBRESOURCE_DATA subData = {};
 			subData.pSysMem = initialData;
-			subData.SysMemPitch = desc.width * 4; // 4 bytes per pixel (RGBA8)
+			subData.SysMemPitch = desc.width * 4; // 4 bytes per pixel
 			DX::ThrowIfFailed(device->CreateTexture2D(&texDesc, &subData, &m_texture));
 		}
 		else {
@@ -65,15 +66,10 @@ public:
 
 	~Texture_DX() override = default;
 
-	uint32_t getWidth() const override { return m_desc.width; }
-	uint32_t getHeight() const override { return m_desc.height; }
-	FloraTextureFormat getFormat() const override { return m_desc.format; }
-
 	ID3D11ShaderResourceView* getSRV() const { return m_srv.Get(); }
 
 
 private:
-	FloraTextureDesc m_desc;
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> m_texture;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_srv;
 };

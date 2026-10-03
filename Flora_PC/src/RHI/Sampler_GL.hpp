@@ -31,9 +31,8 @@ inline GLint toGLAddressMode(FloraSamplerAddressMode mode) {
 
 class Sampler_GL : public FloraSampler {
 public:
-	Sampler_GL(const FloraSamplerDesc& desc) : m_desc(desc), m_id(0) {
+	Sampler_GL(const FloraSamplerDesc& desc) : m_id(0),FloraSampler(desc) {
 		glGenSamplers(1, &m_id);
-
 
 		GLFilterInfo filterInfo = getGLFilterInfo(desc.filter);
 		glSamplerParameteri(m_id, GL_TEXTURE_MIN_FILTER, filterInfo.minFilter);
@@ -51,10 +50,8 @@ public:
 	}
 
 	GLuint getID() const { return m_id; }
-	const FloraSamplerDesc& getDesc() const { return m_desc; }
 
 private:
-	FloraSamplerDesc m_desc;
 	GLuint m_id;
 };
 

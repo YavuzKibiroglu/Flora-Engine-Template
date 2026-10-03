@@ -29,6 +29,12 @@
     <Filter Include="Assets">
       <UniqueIdentifier>{098b9c88-89dd-4239-a1e8-a89a012a6920}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Assets\Shaders">
+      <UniqueIdentifier>{84b28332-a2d4-41a5-ba6c-f81105917abd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Textures">
+      <UniqueIdentifier>{72559c80-f88e-40db-86b6-d8f60dca0458}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -120,13 +126,16 @@
     <Image Include="Assets\Wide310x150Logo.scale-200.png">
       <Filter>Resource Files</Filter>
     </Image>
+    <Image Include="Assets\textures\container.jpg">
+      <Filter>Assets\Textures</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Assets\shaders\triangle_ps.cso">
-      <Filter>Assets</Filter>
-    </None>
     <None Include="Assets\shaders\triangle_vs.cso">
-      <Filter>Assets</Filter>
+      <Filter>Assets\Shaders</Filter>
+    </None>
+    <None Include="Assets\shaders\triangle_ps.cso">
+      <Filter>Assets\Shaders</Filter>
     </None>
   </ItemGroup>
 </Project>
