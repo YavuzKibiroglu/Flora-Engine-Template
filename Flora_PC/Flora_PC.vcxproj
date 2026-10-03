@@ -34,7 +34,9 @@
     <ClInclude Include="src\IO\Window_PC.hpp" />
     <ClInclude Include="src\RHI\GLMemory.hpp" />
     <ClInclude Include="src\RHI\Renderer_GL.hpp" />
+    <ClInclude Include="src\RHI\Sampler_GL.hpp" />
     <ClInclude Include="src\RHI\Shader_GL.hpp" />
+    <ClInclude Include="src\RHI\Texture_GL.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="lib\glad.c" />

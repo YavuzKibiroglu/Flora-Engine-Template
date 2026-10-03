@@ -32,13 +32,9 @@ public:
 			"setData(vector): Vector element type must be trivially copyable (POD)!");
 		static_assert(!std::is_pointer<T>::value,
 			"setData(vector): Cannot upload a vector of pointers to the GPU!");
-
-
-
-		if (container.empty()) return;
-
 #endif // DEBUG
 
+		if (container.empty()) return;
 
 		setDataRaw(container.data(), container.size() * sizeof(T),usage);
 	}
@@ -99,9 +95,6 @@ public:
 
 	void updateSubData(const void* data, size_t size, size_t offset) {
 #ifdef _DEBUG
-
-		if (data == nullptr || size == 0) return;
-
 		if (offset + size > this->size) {
 			std::cerr << "FloraBuffer Error: updateSubData out of bounds! "
 				<< "Offset (" << offset << ") + Size (" << size
@@ -120,6 +113,9 @@ public:
 			}
 		}
 #endif
+
+
+		if (data == nullptr || size == 0) return;
 
 		updateSubDataRaw(data, size, offset);
 	}

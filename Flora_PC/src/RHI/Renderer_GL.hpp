@@ -4,6 +4,9 @@
 #include <glad/glad.h>
 #include "PAL/RHI/FloraRenderer.h"
 #include "GLMemory.hpp"
+#include "Sampler_GL.hpp"
+#include "Texture_GL.hpp"
+
 
 class Renderer_GL : public FloraRenderer {
 
@@ -134,6 +137,28 @@ public:
 			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 		}
 	}
+
+	void bindTexture(uint32_t slot, FloraTexture2D* texture) override {
+		glActiveTexture(GL_TEXTURE0 + slot);
+		if (texture) {
+			Texture_GL* glTex = static_cast<Texture_GL*>(texture);
+			glBindTexture(GL_TEXTURE_2D, glTex->getID());
+		}
+		else {
+			glBindTexture(GL_TEXTURE_2D, 0);
+		}
+	}
+
+	void bindSampler(uint32_t slot, FloraSampler* sampler) override {
+		if (sampler) {
+			Sampler_GL* glSamp = static_cast<Sampler_GL*>(sampler);
+			glBindSampler(slot, glSamp->getID());
+		}
+		else {
+			glBindSampler(slot, 0);
+		}
+	}
+
 
 	void draw(uint32_t vertexCount, uint32_t startVertexLocation = 0) override {
 		glDrawArrays(glTopology, static_cast<GLint>(startVertexLocation), static_cast<GLsizei>(vertexCount));

@@ -5,6 +5,8 @@
 #include "FloraShader.h"
 #include "FloraBuffer.h"
 #include "FloraVertexLayout.h"
+#include "FloraTexture2D.h"
+#include "FloraSampler.h"
 
 enum class FloraPrimitiveTopology : uint8_t {
 	TRIANGLE_LIST,
@@ -29,6 +31,9 @@ public:
 	virtual void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) = 0;
 	virtual void bindVertexBuffer(FloraBuffer* buffer, const FloraVertexLayout& layout,uint32_t slot = 0) = 0;
 	virtual void bindIndexBuffer(FloraBuffer* buffer, uint32_t offset = 0) = 0;
+
+	virtual void bindTexture(uint32_t slot, FloraTexture2D* texture) = 0;
+	virtual void bindSampler(uint32_t slot, FloraSampler* sampler) = 0;
 
 	virtual void draw(uint32_t vertexCount, uint32_t startVertexLocation = 0) = 0;
 	virtual void drawIndexed(uint32_t indexCount, uint32_t startIndexLocation = 0, int32_t baseVertexLocation = 0) = 0;

@@ -88,6 +88,12 @@
     <ClInclude Include="Renderer_DX.hpp">
       <Filter>src\PAL\RHI</Filter>
     </ClInclude>
+    <ClInclude Include="Sampler_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+    <ClInclude Include="Texture_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />

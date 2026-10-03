@@ -222,8 +222,10 @@
     <ClInclude Include="Mouse_Xbox.hpp" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Renderer_DX.hpp" />
+    <ClInclude Include="Sampler_DX.hpp" />
     <ClInclude Include="Shader_DX.hpp" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="Texture_DX.hpp" />
     <ClInclude Include="Window_Xbox.hpp" />
     <ClInclude Include="XboxMain.h" />
   </ItemGroup>

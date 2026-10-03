@@ -6,6 +6,8 @@
 #include "PAL/RHI/FloraRenderer.h"
 #include "DeviceResources.h"
 #include "DirectMemory.hpp"
+#include "Sampler_DX.hpp"
+#include "Texture_DX.hpp"
 
 class Renderer_DX : public FloraRenderer {
 public:
@@ -120,6 +122,32 @@ public:
 		DirectMemory* dxBuf = static_cast<DirectMemory*>(buffer);
 		if (dxBuf && dxBuf->buffer) {
 			m_deviceResources->GetD3DDeviceContext()->IASetIndexBuffer(dxBuf->buffer.Get(), DXGI_FORMAT_R32_UINT, offset);
+		}
+	}
+
+	void bindTexture(uint32_t slot, FloraTexture2D* texture) override {
+		ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+		if (texture) {
+			Texture_DX* dxTex = static_cast<Texture_DX*>(texture);
+			ID3D11ShaderResourceView* srv = dxTex->getSRV();
+			context->PSSetShaderResources(slot, 1, &srv);
+		}
+		else {
+			ID3D11ShaderResourceView* nullSRV = nullptr;
+			context->PSSetShaderResources(slot, 1, &nullSRV);
+		}
+	}
+
+	void bindSampler(uint32_t slot, FloraSampler* sampler) override {
+		ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+		if (sampler) {
+			Sampler_DX* dxSamp = static_cast<Sampler_DX*>(sampler);
+			ID3D11SamplerState* samp = dxSamp->getSamplerState();
+			context->PSSetSamplers(slot, 1, &samp);
+		}
+		else {
+			ID3D11SamplerState* nullSamp = nullptr;
+			context->PSSetSamplers(slot, 1, &nullSamp);
 		}
 	}
 
