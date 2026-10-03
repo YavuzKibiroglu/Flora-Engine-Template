@@ -148,7 +148,7 @@ void XboxMain::update()
 
 	D3D11_VIEWPORT vp = m_deviceResources->GetScreenViewport();
 	float aspect = vp.Width / vp.Height;
-	glm::mat4 proj = glm::perspective(glm::radians(45.0f), aspect, 0.1f, 100.0f);
+	glm::mat4 proj = glm::perspectiveRH_ZO(glm::radians(45.0f), aspect, 0.1f, 100.0f);
 
 	m_transformData.mvp = proj * view * model;
 }

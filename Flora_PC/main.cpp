@@ -110,7 +110,10 @@ int main() {
 		glm::mat4 model = glm::rotate(glm::mat4(1.0f), time * 1.2f, glm::vec3(0.5f, 1.0f, 0.0f));
 		glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.5f));
 
-		float aspect = 1200.0f / 720.0f;
+		int width = window->getWidth();
+		int height = window->getHeight();
+		if (height == 0) height = 1;
+		float aspect = (float)width / (float)height;
 		glm::mat4 proj = glm::perspective(glm::radians(45.0f), aspect, 0.1f, 100.0f);
 
 		transformData.mvp = proj * view * model;

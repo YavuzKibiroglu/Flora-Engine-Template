@@ -65,6 +65,9 @@ void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 	window->VisibilityChanged +=
 		ref new TypedEventHandler<CoreWindow^,VisibilityChangedEventArgs^>(this, &App::OnVisibilityChanged);
 
+	window->SizeChanged +=
+		ref new TypedEventHandler<CoreWindow^, WindowSizeChangedEventArgs^>(this, &App::OnWindowSizeChanged);
+
 	m_deviceResources->SetWindow(window);
 }
 
@@ -123,6 +126,11 @@ void App::OnResuming(Platform::Object^ sender, Platform::Object^ args)
 {
 }
 
+
+void App::OnWindowSizeChanged(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::WindowSizeChangedEventArgs^ args)
+{
+	m_deviceResources->SetLogicalSize(Size(sender->Bounds.Width, sender->Bounds.Height));
+}
 
 //delete this
 void App::OnVisibilityChanged(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::VisibilityChangedEventArgs^ args)
