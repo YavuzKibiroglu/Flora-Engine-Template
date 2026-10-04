@@ -1,0 +1,35 @@
+#ifndef FLORAMESH_H
+#define FLORAMESH_H
+
+#include <memory>
+#include <vector>
+#include "../PAL/RHI/FloraRenderer.h"
+#include "../PAL/RHI/FloraBuffer.h"
+#include "../PAL/RHI/FloraVertexLayout.h"
+
+class FloraMesh {
+public:
+	FloraMesh(FloraRenderer* renderer,
+		const void* vertexData, size_t vertexDataSize,
+		const uint32_t* indexData, uint32_t indexCount,
+		const FloraVertexLayout& layout);
+
+	~FloraMesh() = default;
+
+	void draw(FloraRenderer* renderer) const;
+
+	uint32_t getIndexCount() const { return m_indexCount; }
+
+	const FloraVertexLayout& getLayout() const { return m_layout;}
+
+	static std::shared_ptr<FloraMesh> createCube(FloraRenderer* renderer);
+
+private:
+	std::unique_ptr<FloraBuffer> m_vertexBuffer;
+	std::unique_ptr<FloraBuffer> m_indexBuffer;
+	FloraVertexLayout m_layout;
+	uint32_t m_indexCount = 0;
+};
+
+#endif // !FLORAMESH_H
+

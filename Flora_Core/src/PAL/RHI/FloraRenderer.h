@@ -2,6 +2,7 @@
 #define FLORARENDERER_H
 
 #include <cstdint>
+#include <memory>
 #include "FloraShader.h"
 #include "FloraBuffer.h"
 #include "FloraVertexLayout.h"
@@ -28,6 +29,11 @@ public:
 
 	virtual void setPrimitiveTopology(FloraPrimitiveTopology topology) = 0;
 	virtual void bindShader(FloraShader* shader) = 0;
+
+	virtual std::unique_ptr<FloraBuffer> createBuffer(FloraBufferType type,
+		size_t size,
+		const void* data = nullptr, FloraBufferUsage usage = FloraBufferUsage::STATIC) = 0;
+
 	virtual void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) = 0;
 	virtual void bindVertexBuffer(FloraBuffer* buffer, const FloraVertexLayout& layout,uint32_t slot = 0) = 0;
 	virtual void bindIndexBuffer(FloraBuffer* buffer, uint32_t offset = 0) = 0;

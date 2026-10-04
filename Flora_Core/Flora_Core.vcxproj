@@ -31,6 +31,7 @@
     <ClCompile Include="src\physics\CollisionModel.cpp" />
     <ClCompile Include="src\physics\environment.cpp" />
     <ClCompile Include="src\physics\rigidbody.cpp" />
+    <ClCompile Include="src\scene\FloraMesh.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\algorithms\Bounds.h" />
@@ -80,6 +81,9 @@
     <ClInclude Include="src\physics\environment.h" />
     <ClInclude Include="src\physics\rigidbody.h" />
     <ClInclude Include="src\Scene.h" />
+    <ClInclude Include="src\scene\Components.h" />
+    <ClInclude Include="src\scene\FloraMaterial.h" />
+    <ClInclude Include="src\scene\FloraMesh.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Shaders\triangle.hlsl">

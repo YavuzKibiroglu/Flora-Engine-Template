@@ -100,6 +100,17 @@ public:
 		}
 	}
 
+	std::unique_ptr<FloraBuffer> createBuffer(
+		FloraBufferType type,size_t size,
+		const void* data = nullptr,FloraBufferUsage usage = FloraBufferUsage::STATIC) override {
+
+		return std::make_unique<DirectMemory>(
+			m_deviceResources->GetD3DDevice(),
+			m_deviceResources->GetD3DDeviceContext(),
+			type, size, data, usage
+		);
+	}
+
 	void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) override {
 		if (buffer) {
 			buffer->bind(slot);
