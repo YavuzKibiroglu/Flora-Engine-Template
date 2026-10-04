@@ -78,7 +78,6 @@
     <ClInclude Include="Input_XBOX.hpp">
       <Filter>src\PAL\IO</Filter>
     </ClInclude>
-    <ClInclude Include="Mouse_Xbox.hpp" />
     <ClInclude Include="Gamepad_Xbox.hpp">
       <Filter>src\PAL\IO</Filter>
     </ClInclude>
@@ -99,6 +98,9 @@
     </ClInclude>
     <ClInclude Include="Texture_DX.hpp">
       <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+    <ClInclude Include="Mouse_Xbox.hpp">
+      <Filter>src\PAL\IO</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

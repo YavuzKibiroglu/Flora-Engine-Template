@@ -13,6 +13,7 @@
 #include "src/IO/FileSystem_PC.hpp"
 #include "src/RHI/Renderer_GL.hpp"
 #include "PAL/IO/FloraImage.h"
+#include "camera/FloraCamera.h"
 #include <cmath>
 
 Scene scene;
@@ -22,9 +23,9 @@ Input_PC* input;
 
 Renderer_GL* renderer;
 
-Camera cam;
+FloraCamera camera(glm::vec3(0.0f, 0.0f, 3.0f));
 
-struct alignas(16) TransformData {
+FLORA_STRUCT TransformData {
 	glm::mat4 mvp = glm::mat4(1.0f);
 };
 
@@ -50,6 +51,8 @@ int main() {
 	renderer = new Renderer_GL();
 	
 	input->setupInput(window->windowPC);
+
+#pragma region VerticesData
 
 	float triangleVertices[] = {
 		//   X,     Y,    Z,       R,    G,    B
@@ -102,6 +105,9 @@ int main() {
 	20, 21, 22,  20, 22, 23  // Bottom
 	};
 
+#pragma endregion
+
+#pragma region ShaderAndBuffers
 	Shader_GL triangleShader("Triangle", "assets/shaders/triangle.vert", "assets/shaders/triangle.frag");
 
 
@@ -124,6 +130,7 @@ int main() {
 		&transformData, FloraBufferUsage::DYNAMIC);
 
 	triangleShader.bindUniformBlock("type_TransformBuffer", 0);
+#pragma endregion
 
 #pragma region Texture
 	FloraImage image("assets/textures/container.jpg");
@@ -140,24 +147,60 @@ int main() {
 	samplerDesc.filter = FloraSamplerFilter::LINEAR;
 	Sampler_GL sampler(samplerDesc);
 #pragma endregion
+
+
+	float lastFrame = 0.0f;
+	
 	while (!scene.shouldClose()) {
 		scene.update();
 
+#pragma region TemporaryCamera
 		float time = (float)glfwGetTime();
-		
+		float dt = time - lastFrame;
+		lastFrame = time;
 
-		glm::mat4 model = glm::rotate(glm::mat4(1.0f), time * 1.2f, glm::vec3(0.5f, 1.0f, 0.0f));
-		glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.5f));
+		float forward = 0.0f;
+		float strafe = 0.0f;
+		float up = 0.0f;
+
+		if (input->getKeyboard() != nullptr) {
+			if (input->getKeyboard()->key(FloraKey::W)) forward += 1.0f;
+			if (input->getKeyboard()->key(FloraKey::S)) forward -= 1.0f;
+			if (input->getKeyboard()->key(FloraKey::D)) strafe += 1.0f;
+			if (input->getKeyboard()->key(FloraKey::A)) strafe -= 1.0f;
+			if (input->getKeyboard()->key(FloraKey::Space)) up += 1.0f;
+			if (input->getKeyboard()->key(FloraKey::Shift)) up -= 1.0f;
+		}
+		camera.move(forward, strafe, up, dt);
+
+		if (input->getMouse() != nullptr) {
+			float dx = (float)input->getMouse()->getDX();
+			float dy = (float)input->getMouse()->getDY();
+			if (dx != 0.0f || dy != 0.0f) {
+				camera.rotate(dx, dy);
+			}
+
+			float scrollDy = (float)input->getMouse()->getScrollDY();
+			if (scrollDy != 0.0f) {
+				camera.zoom(scrollDy);
+			}
+		}
+
+
+
 
 		int width = window->getWidth();
 		int height = window->getHeight();
 		if (height == 0) height = 1;
 		float aspect = (float)width / (float)height;
-		glm::mat4 proj = glm::perspective(glm::radians(45.0f), aspect, 0.1f, 100.0f);
+
+		glm::mat4 model = glm::rotate(glm::mat4(1.0f), time * 0.5f, glm::vec3(0.5f, 1.0f, 0.0f));
+		glm::mat4 view = camera.getViewMatrix();
+		glm::mat4 proj = camera.getProjectionMatrix(aspect);
 
 		transformData.mvp = proj * view * model;
 		constantBuffer.updateStruct(transformData);
-
+#pragma endregion
 
 		renderer->bindShader(&triangleShader);
 		renderer->bindConstantBuffer(&constantBuffer, 0);

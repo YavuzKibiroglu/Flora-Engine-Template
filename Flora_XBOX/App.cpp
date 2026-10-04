@@ -59,6 +59,8 @@ void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 
 	m_input->setupInput(window);
 
+	window->PointerCursor = nullptr;
+
 	window->Closed +=
 		ref new TypedEventHandler<CoreWindow^, CoreWindowEventArgs^>(this, &App::OnWindowClosed);
 

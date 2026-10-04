@@ -58,8 +58,8 @@ public:
 
     //Raw Mouse Delta, 3d camera or fps or etc..
     static void mouseDeltaCallback(double _dx, double _dy) {
-        dx = _dx;
-        dy = -_dy;
+        dx += _dx;
+        dy += -_dy;
     }
 
     static void mouseWheelCallback(double delta, bool isHorizontal) {

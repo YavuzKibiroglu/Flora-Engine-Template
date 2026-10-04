@@ -114,6 +114,8 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 
 	m_renderer = std::make_unique<Renderer_DX>(m_deviceResources);
 
+	m_camera = std::make_unique<FloraCamera>(glm::vec3(0.0f, 0.0f, 3.0f));
+
 }
 
 XboxMain::~XboxMain()
@@ -138,8 +140,9 @@ void XboxMain::changeBackgroundColor(float r, float g, float b, float a)
 
 void XboxMain::update()
 {
+
 #ifdef _DEBUG
-	if (m_input != nullptr) {
+	/*if (m_input != nullptr) {
 		if (m_input->getKeyboard() != nullptr) {
 			if (m_input->getKeyboard()->keyWentDown(FloraKey::Space)) {
 				std::cout << "Space key pressed!" << std::endl;
@@ -176,19 +179,76 @@ void XboxMain::update()
 				std::cout << "Mouse wheel scrolled: " << scrollDy << std::endl;
 			}
 		}
-	}
+	}*/
 #endif
 
-	m_totalTime += 0.016f;
-	
-	glm::mat4 model = glm::rotate(glm::mat4(1.0f), m_totalTime * 1.2f,
-		glm::vec3(0.5f, 1.0f, 0.0f));
+	auto currentTime = std::chrono::steady_clock::now();
+	float dt = std::chrono::duration<float>(currentTime - m_lastTime).count();
+	m_lastTime = currentTime;
+	if (dt > 0.1f) dt = 0.016f;
 
-	glm::mat4 view = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.5f));
+	m_totalTime += dt;
+
+	auto applyDeadzone = [](float value, float threshold = 0.18f) -> float {
+		if (std::abs(value) < threshold) return 0.0f;
+		return value;
+		};
+
+	if (m_input != nullptr) {
+
+		float forward = 0.0f;
+		float strafe = 0.0f;
+		float up = 0.0f;
+
+		if (m_input->getKeyboard() != nullptr) {
+			if (m_input->getKeyboard()->key(FloraKey::W)) forward += 1.0f;
+			if (m_input->getKeyboard()->key(FloraKey::S)) forward -= 1.0f;
+			if (m_input->getKeyboard()->key(FloraKey::D)) strafe += 1.0f;
+			if (m_input->getKeyboard()->key(FloraKey::A)) strafe -= 1.0f;
+			if (m_input->getKeyboard()->key(FloraKey::Space)) up += 1.0f;
+			if (m_input->getKeyboard()->key(FloraKey::Shift)) up -= 1.0f;
+			if (m_input->getKeyboard()->key(FloraKey::Escape)) m_window->setWindowClosed(true);
+		}
+
+		if (m_input->getGamepad() != nullptr) {
+			m_input->getGamepad()->update();
+
+			strafe += applyDeadzone(m_input->getGamepad()->axisState(0));
+			forward += applyDeadzone(m_input->getGamepad()->axisState(1));
+
+			if (m_input->getGamepad()->buttonState(5)) up += 1.0f; // RB
+			if (m_input->getGamepad()->buttonState(4)) up -= 1.0f; // LB
+
+			// Look: Right Stick
+			float lookX = applyDeadzone(m_input->getGamepad()->axisState(2));
+			float lookY = applyDeadzone(m_input->getGamepad()->axisState(3));
+			if (lookX != 0.0f || lookY != 0.0f) {
+				const float stickTurnSpeed = 1200.0f;
+				m_camera->rotate(lookX * stickTurnSpeed * dt, lookY * stickTurnSpeed * dt);
+			}
+		}
+
+		m_camera->move(forward, strafe, up, dt);
+
+		if (m_input->getMouse() != nullptr) {
+			float dx = (float)m_input->getMouse()->getDX();
+			float dy = (float)m_input->getMouse()->getDY();
+			if (dx != 0.0f || dy != 0.0f) {
+				m_camera->rotate(dx, dy);
+			}
+			float scrollDy = (float)m_input->getMouse()->getScrollDY();
+			if (scrollDy != 0.0f) {
+				m_camera->zoom(scrollDy);
+			}
+		}
+	}
+
+	glm::mat4 model = glm::rotate(glm::mat4(1.0f), m_totalTime * 0.5f, glm::vec3(0.5f, 1.0f, 0.0f));
+	glm::mat4 view = m_camera->getViewMatrix();
 
 	D3D11_VIEWPORT vp = m_deviceResources->GetScreenViewport();
 	float aspect = vp.Width / vp.Height;
-	glm::mat4 proj = glm::perspectiveRH_ZO(glm::radians(45.0f), aspect, 0.1f, 100.0f);
+	glm::mat4 proj = m_camera->getProjectionMatrix(aspect);
 
 	m_transformData.mvp = proj * view * model;
 }

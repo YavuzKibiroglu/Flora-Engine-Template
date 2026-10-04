@@ -20,15 +20,17 @@ public:
 	void setupInput(Windows::UI::Core::CoreWindow^ window) {
 
 #pragma region Keyboard Input
-		window->KeyDown += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::KeyEventArgs^>(
-			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::KeyEventArgs^ args) {
-				Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, true, args->KeyStatus.WasKeyDown);
-			}
-		);
-
-		window->KeyUp += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreWindow^, Windows::UI::Core::KeyEventArgs^>(
-			[](Windows::UI::Core::CoreWindow^ window, Windows::UI::Core::KeyEventArgs^ args) {
-				Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, false, true);
+		window->Dispatcher->AcceleratorKeyActivated += ref new Windows::Foundation::TypedEventHandler<Windows::UI::Core::CoreDispatcher^, Windows::UI::Core::AcceleratorKeyEventArgs^>(
+			[](Windows::UI::Core::CoreDispatcher^ sender, Windows::UI::Core::AcceleratorKeyEventArgs^ args) {
+				using namespace Windows::UI::Core;
+				if (args->EventType == CoreAcceleratorKeyEventType::KeyDown ||
+					args->EventType == CoreAcceleratorKeyEventType::SystemKeyDown) {
+					Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, true, args->KeyStatus.WasKeyDown);
+				}
+				else if (args->EventType == CoreAcceleratorKeyEventType::KeyUp ||
+					args->EventType == CoreAcceleratorKeyEventType::SystemKeyUp) {
+					Keyboard_Xbox::ProcessKeyEvent((int)args->VirtualKey, false, true);
+				}
 			}
 		);
 #pragma endregion

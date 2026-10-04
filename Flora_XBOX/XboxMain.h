@@ -6,6 +6,7 @@
 #include <iostream>
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
+#include <chrono>
 
 #include "FileSystem_Xbox.hpp"
 #include "Shader_DX.hpp"
@@ -13,6 +14,8 @@
 #include "Renderer_DX.hpp"
 #include "Texture_DX.hpp"
 #include "Sampler_DX.hpp"
+
+#include "camera/FloraCamera.h"
 
 #include "PAL/IO/FloraImage.h"
 
@@ -56,8 +59,11 @@ private:
 
 	FloraVertexLayout m_layout;
 	TransformData m_transformData;
+	
+	float m_totalTime;
 
-	float m_totalTime = 0.0f;
+	std::unique_ptr<FloraCamera> m_camera;
+	std::chrono::steady_clock::time_point m_lastTime;
 
 
 	float bg[4];
