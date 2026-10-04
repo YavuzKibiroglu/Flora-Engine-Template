@@ -84,10 +84,12 @@ public:
 
 protected:
 	void setDataRaw(const void* data, size_t size, FloraBufferUsage usage) override {
+		glBindBuffer(glType, val);
 		glBufferData(glType, size, data, glUsageFromFloraBuffer(usage));
 	}
 
 	void updateSubDataRaw(const void* data, size_t size, size_t offset) override {
+		glBindBuffer(glType, val);
 		glBufferSubData(glType, offset, size, data);
 	}
 	

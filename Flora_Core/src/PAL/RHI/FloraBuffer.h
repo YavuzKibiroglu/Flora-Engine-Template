@@ -5,7 +5,7 @@
 #include <vector>
 #include <iostream>
 
-#define FLORA_STRUCT struct alignas(16)
+#define FLORA_CONSTANT_BUFFER_STRUCT struct alignas(16)
 
 enum class FloraBufferType : uint8_t {
 	VERTEX,

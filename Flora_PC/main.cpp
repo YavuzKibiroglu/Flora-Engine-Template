@@ -25,8 +25,18 @@ Renderer_GL* renderer;
 
 FloraCamera camera(glm::vec3(0.0f, 0.0f, 3.0f));
 
-FLORA_STRUCT TransformData {
+FLORA_CONSTANT_BUFFER_STRUCT TransformData {
 	glm::mat4 mvp = glm::mat4(1.0f);
+	glm::mat4 model = glm::mat4(1.0f);
+};
+
+FLORA_CONSTANT_BUFFER_STRUCT LightData{
+glm::vec3 lightDir = glm::normalize(glm::vec3(-0.3f,-1.0f,-0.5f));
+float ambientStrength = 0.2f;
+glm::vec3 lightColor = glm::vec3(1.0f, 1.0f, 1.0f);
+float specularStrength = 0.6f;
+glm::vec3 cameraPos = glm::vec3(0.0f);
+float shininess = 32.0f;
 };
 
 
@@ -62,37 +72,37 @@ int main() {
 	};
 
 	float cubeVertices[] = {
-		//  Position (X,Y,Z)        Color (R,G,B)        UV (U,V)
+		//  Position (X,Y,Z)        Normal (X,Y,Z)          UV (U,V)
 		// Front Face (Facing +Z)
-		-0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 0
-		 0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 1
-		 0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 2
-		-0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 3
+		-0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 0.0f, // 0
+		 0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 0.0f, // 1
+		 0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 1.0f, // 2
+		-0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 1.0f, // 3
 		// Back Face (Facing -Z)
-		 0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 4
-		-0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 5
-		-0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 6
-		 0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 7
+		 0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 0.0f, // 4
+		-0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 0.0f, // 5
+		-0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 1.0f, // 6
+		 0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 1.0f, // 7
 		 // Left Face (Facing -X)
-		 -0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 8
-		 -0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 9
-		 -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 10
-		 -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 11
+		 -0.5f, -0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 0.0f, // 8
+		 -0.5f, -0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 0.0f, // 9
+		 -0.5f,  0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 1.0f, // 10
+		 -0.5f,  0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 1.0f, // 11
 		 // Right Face (Facing +X)
-		  0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 12
-		  0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 13
-		  0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 14
-		  0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 15
+		  0.5f, -0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 0.0f, // 12
+		  0.5f, -0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 0.0f, // 13
+		  0.5f,  0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 1.0f, // 14
+		  0.5f,  0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 1.0f, // 15
 		  // Top Face (Facing +Y)
-		  -0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 16
-		   0.5f,  0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 17
-		   0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 18
-		  -0.5f,  0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f, // 19
+		  -0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 0.0f, // 16
+		   0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 0.0f, // 17
+		   0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 1.0f, // 18
+		  -0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 1.0f, // 19
 		  // Bottom Face (Facing -Y)
-		  -0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 0.0f, // 20
-		   0.5f, -0.5f, -0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 0.0f, // 21
-		   0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    1.0f, 1.0f, // 22
-		  -0.5f, -0.5f,  0.5f,     1.0f, 1.0f, 1.0f,    0.0f, 1.0f  // 23
+		  -0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 0.0f, // 20
+		   0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 0.0f, // 21
+		   0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 1.0f, // 22
+		  -0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 1.0f  // 23
 	};
 
 	// 12 triangles (36 indices):
@@ -113,7 +123,7 @@ int main() {
 
 	FloraVertexLayout layout = {
 	{ "POSITION", FloraVertexAttributeType::FLOAT3 },
-	{ "COLOR",    FloraVertexAttributeType::FLOAT3 },
+	{ "NORMAL",    FloraVertexAttributeType::FLOAT3 },
 	{ "TEXCOORD",  FloraVertexAttributeType::FLOAT2 }
 	};
 
@@ -125,11 +135,14 @@ int main() {
 
 
 	TransformData transformData;
-
 	GLMemory constantBuffer(FloraBufferType::CONSTANT, sizeof(TransformData),
 		&transformData, FloraBufferUsage::DYNAMIC);
 
+	LightData lightData;
+	GLMemory lightBuffer(FloraBufferType::CONSTANT, sizeof(LightData), &lightData, FloraBufferUsage::DYNAMIC);
+
 	triangleShader.bindUniformBlock("type_TransformBuffer", 0);
+	triangleShader.bindUniformBlock("type_LightBuffer", 1);
 #pragma endregion
 
 #pragma region Texture
@@ -199,11 +212,16 @@ int main() {
 		glm::mat4 proj = camera.getProjectionMatrix(aspect);
 
 		transformData.mvp = proj * view * model;
+		transformData.model = model;
 		constantBuffer.updateStruct(transformData);
+
+		lightData.cameraPos = camera.getPosition();
+		lightBuffer.updateStruct(lightData);
 #pragma endregion
 
 		renderer->bindShader(&triangleShader);
 		renderer->bindConstantBuffer(&constantBuffer, 0);
+		renderer->bindConstantBuffer(&lightBuffer, 1);
 		renderer->bindTexture(0, &texture);
 		renderer->bindSampler(0, &sampler);
 		renderer->bindVertexBuffer(&vertexBuffer, layout);
