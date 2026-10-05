@@ -82,6 +82,7 @@
     <ClInclude Include="src\physics\rigidbody.h" />
     <ClInclude Include="src\Scene.h" />
     <ClInclude Include="src\scene\Components.h" />
+    <ClInclude Include="src\scene\FloraEntity.h" />
     <ClInclude Include="src\scene\FloraMaterial.h" />
     <ClInclude Include="src\scene\FloraMesh.h" />
   </ItemGroup>
