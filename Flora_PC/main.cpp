@@ -26,6 +26,8 @@ Renderer_GL* renderer = nullptr;
 int main() {
 	window = new Window_PC(1200, 720);
 
+	window->setWindowColor(0.0f, 0.0f, 0.0f, 1.0f);
+
 	// Initialize GLFW, OpenGL context, and GLAD:
 	if (!window->Initialize()) {
 		std::cout << "Could not open window" << std::endl;
@@ -67,7 +69,30 @@ int main() {
 	cubeEntity.addComponent<MeshRendererComponent>(cubeMesh, cubeMaterial);
 
 	FloraEntity sunEntity = floraScene.createEntity("Sun");
-	sunEntity.addComponent<DirectionalLightComponent>();
+	sunEntity.addComponent<DirectionalLightComponent>(
+		glm::vec3(-0.3f, -1.0f, -0.5f), // Direction
+		glm::vec3(0.8f, 0.8f, 0.8f),    // Color (White)
+		0.1f                            // Ambient strength
+	);
+
+	FloraEntity redLamp = floraScene.createEntity("Red Lamp");
+	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);
+	redLamp.addComponent<PointLightComponent>(
+		glm::vec3(1.0f, 0.1f, 0.1f), // Color: Red
+		3.0f,                         // Intensity
+		8.0f                          // Range
+	);
+
+	FloraEntity spotLight = floraScene.createEntity("Flashlight");
+	spotLight.getTransform().position = glm::vec3(0.0f, 2.5f, 0.0f);
+	spotLight.addComponent<SpotLightComponent>(
+		glm::vec3(0.0f, -1.0f, 0.0f), // Direction: Pointing down
+		glm::vec3(0.2f, 0.6f, 1.0f),  // Color: Cyan/Blue
+		4.0f,                          // Intensity
+		10.0f,                         // Range
+		15.0f,                         // Inner angle (deg)
+		25.0f                          // Outer angle (deg)
+	);
 
 	float lastFrame = 0.0f;
 
@@ -113,11 +138,15 @@ int main() {
 		if (height == 0) height = 1;
 		float aspect = (float)width / (float)height;
 
+		cubeEntity.getTransform().rotation.x += 30.0f * dt;
 		cubeEntity.getTransform().rotation.y += 30.0f * dt;
+		cubeEntity.getTransform().rotation.z += 30.0f * dt;
 
 		// Frame rendering:
 		renderer->beginFrame();
-		renderer->clear(0.1f, 0.15f, 0.15f, 1.0f);
+
+		float* bg = window->getWindowColor();
+		renderer->clear(bg[0], bg[1], bg[2], bg[3]);
 
 		floraScene.render(renderer, &triangleShader, aspect);
 

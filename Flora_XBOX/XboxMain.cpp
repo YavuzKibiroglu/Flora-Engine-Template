@@ -52,7 +52,32 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	m_cubeEntity.addComponent<MeshRendererComponent>(cubeMesh, cubeMaterial);
 
 	FloraEntity sun = m_scene->createEntity("Sun");
-	sun.addComponent<DirectionalLightComponent>();
+	sun.addComponent<DirectionalLightComponent>(
+		glm::vec3(-0.3f, -1.0f, -0.5f), // Direction
+		glm::vec3(0.8f, 0.8f, 0.8f),    // Color
+		0.1f                            // Ambient
+	);
+
+	// 1. Red Point Light placed on the right:
+	FloraEntity redLamp = m_scene->createEntity("Red Lamp");
+	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);
+	redLamp.addComponent<PointLightComponent>(
+		glm::vec3(1.0f, 0.1f, 0.1f), // Color: Red
+		3.0f,                         // Intensity
+		8.0f                          // Range
+	);
+
+	// 2. Cyan / Blue Spot Light shining from above:
+	FloraEntity spotLight = m_scene->createEntity("Flashlight");
+	spotLight.getTransform().position = glm::vec3(0.0f, 2.5f, 0.0f);
+	spotLight.addComponent<SpotLightComponent>(
+		glm::vec3(0.0f, -1.0f, 0.0f), // Direction: Downward
+		glm::vec3(0.2f, 0.6f, 1.0f),  // Color: Cyan/Blue
+		4.0f,                          // Intensity
+		10.0f,                         // Range
+		15.0f,                         // Inner angle (deg)
+		25.0f                          // Outer angle (deg)
+	);
 }
 
 XboxMain::~XboxMain()
@@ -180,7 +205,9 @@ void XboxMain::update()
 		}
 	}
 
+	m_cubeEntity.getTransform().rotation.x += 30.0f * dt;
 	m_cubeEntity.getTransform().rotation.y += 30.0f * dt;
+	m_cubeEntity.getTransform().rotation.z += 30.0f * dt;
 
 }
 

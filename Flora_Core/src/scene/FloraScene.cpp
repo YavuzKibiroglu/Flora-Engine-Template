@@ -5,13 +5,39 @@ glm::mat4 mvp = glm::mat4(1.0f);
 glm::mat4 model = glm::mat4(1.0f);
 };
 
-FLORA_CONSTANT_BUFFER_STRUCT SceneLightData{
-    glm::vec3 lightDir = glm::vec3(0.0f);
+FLORA_CONSTANT_BUFFER_STRUCT FloraDirLightData{
+    glm::vec3 direction = glm::normalize(glm::vec3(-0.3f, -1.0f, -0.5f));
     float ambientStrength = 0.2f;
-    glm::vec3 lightColor = glm::vec3(1.0f);
-    float specularStrength = 0.6f;
+    glm::vec3 color = glm::vec3(1.0f);
+    float padding = 0.0f;
+};
+
+FLORA_CONSTANT_BUFFER_STRUCT FloraPointLightData{
+    glm::vec3 position = glm::vec3(0.0f);
+    float range = 10.0f;
+    glm::vec3 color = glm::vec3(1.0f);
+    float intensity = 1.0f;
+};
+
+FLORA_CONSTANT_BUFFER_STRUCT FloraSpotLightData{
+    glm::vec3 position = glm::vec3(0.0f);
+    float range = 15.0f;
+    glm::vec3 direction = glm::vec3(0.0f, -1.0f, 0.0f);
+    float innerCutoff = 0.976f;
+    glm::vec3 color = glm::vec3(1.0f);
+    float outerCutoff = 0.953f;
+}; 
+
+FLORA_CONSTANT_BUFFER_STRUCT SceneLightData{
+    FloraDirLightData dirLight;
+    FloraPointLightData pointLights[4];
+    FloraSpotLightData spotLights[4];
     glm::vec3 cameraPos = glm::vec3(0.0f);
+    float specularStrength = 0.6f;
+    int numPointLights = 0;
+    int numSpotLights = 0;
     float shininess = 32.0f;
+    float padding = 0.0f;
 };
 
 FloraScene::FloraScene(FloraRenderer* renderer)
@@ -64,18 +90,54 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     renderer->bindShader(shader);
 
     SceneLightData lightData;
+#pragma region Lights
     auto dirLightPool = getPool<DirectionalLightComponent>();
-
     if (dirLightPool && !dirLightPool->data.empty()) {
         const auto& sun = dirLightPool->data.begin()->second;
-        lightData.lightDir = sun.direction;
-        lightData.ambientStrength = sun.ambientStrength;
-        lightData.lightColor = sun.color;
+        lightData.dirLight.direction = sun.direction;
+        lightData.dirLight.ambientStrength = sun.ambientStrength;
+        lightData.dirLight.color = sun.color;
     }
     else {
-        lightData.lightDir = glm::normalize(glm::vec3(-0.3f, -1.0f, -0.5f));
-        lightData.ambientStrength = 0.2f;
-        lightData.lightColor = glm::vec3(1.0f);
+        lightData.dirLight.direction = glm::normalize(glm::vec3(-0.3f, -1.0f, -0.5f));
+        lightData.dirLight.ambientStrength = 0.2f;
+        lightData.dirLight.color = glm::vec3(1.0f);
+    }
+
+    auto pointLightPool = getPool<PointLightComponent>();
+    lightData.numPointLights = 0;
+    if (pointLightPool) {
+        int idx = 0;
+        for (const auto& [entityId, pLight] : pointLightPool->data) {
+            if (idx >= 4) break;
+            if (hasComponent<TransformComponent>(entityId)) {
+                lightData.pointLights[idx].position = getComponent<TransformComponent>(entityId).position;
+            }
+            lightData.pointLights[idx].range = pLight.range;
+            lightData.pointLights[idx].color = pLight.color;
+            lightData.pointLights[idx].intensity = pLight.intensity;
+            idx++;
+        }
+        lightData.numPointLights = idx;
+    }
+
+    auto spotLightPool = getPool<SpotLightComponent>();
+    lightData.numSpotLights = 0;
+    if (spotLightPool) {
+        int idx = 0;
+        for (const auto& [entityId, sLight] : spotLightPool->data) {
+            if (idx >= 4) break;
+            if (hasComponent<TransformComponent>(entityId)) {
+                lightData.spotLights[idx].position = getComponent<TransformComponent>(entityId).position;
+            }
+            lightData.spotLights[idx].range = sLight.range;
+            lightData.spotLights[idx].direction = sLight.direction;
+            lightData.spotLights[idx].color = sLight.color * sLight.intensity;
+            lightData.spotLights[idx].innerCutoff = sLight.innerCutoff;
+            lightData.spotLights[idx].outerCutoff = sLight.outerCutoff;
+            idx++;
+        }
+        lightData.numSpotLights = idx;
     }
 
     lightData.cameraPos = m_camera->getPosition();
@@ -84,9 +146,12 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
 
     m_lightBuffer->updateStruct(lightData);
     renderer->bindConstantBuffer(m_lightBuffer.get(), 1);
+#pragma endregion
 
     glm::mat4 view = m_camera->getViewMatrix();
     glm::mat4 proj = m_camera->getProjectionMatrix(aspectRatio);
+
+    glm::mat4 viewProj = proj * view;
 
     auto meshPool = getPool<MeshRendererComponent>();
     if (!meshPool) return;
@@ -98,7 +163,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
         glm::mat4 model = transform.getModelMatrix();
 
         SceneTransformData transformData;
-        transformData.mvp = proj * view * model;
+        transformData.mvp = viewProj * model;
         transformData.model = model;
 
         m_transformBuffer->updateStruct(transformData);

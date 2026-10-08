@@ -29,7 +29,7 @@ Windows::ApplicationModel::Core::IFrameworkView^ ApplicationSource::CreateView()
 App::App()
 {
 	m_window = new Window_Xbox(1280, 720);
-	m_window->setWindowColor(1.0f, 1.0f, 0.0f, 1.0f);
+	m_window->setWindowColor(0.0f, 0.0f, 0.0f, 1.0f);
 	m_window->setWindowClosed(false);
 	m_window->setWindowVisible(true);
 

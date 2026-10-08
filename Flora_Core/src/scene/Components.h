@@ -46,6 +46,8 @@ struct DirectionalLightComponent {
 	float ambientStrength = 0.2f;
 
 	DirectionalLightComponent() = default;
+	DirectionalLightComponent(const glm::vec3& dir, const glm::vec3& col = glm::vec3(1.0f), float amb = 0.2f)
+		: direction(glm::normalize(dir)), color(col), ambientStrength(amb) {}
 };
 
 struct PointLightComponent {
@@ -54,7 +56,27 @@ struct PointLightComponent {
 	float range = 10.0f;
 
 	PointLightComponent() = default;
+	PointLightComponent(const glm::vec3& col, float inten = 1.0f, float rng = 10.0f)
+		: color(col), intensity(inten), range(rng) {}
+
 };
+
+struct SpotLightComponent {
+	glm::vec3 direction = glm::vec3(0.0f, -1.0f, 0.0f);
+	glm::vec3 color = glm::vec3(1.0f);
+	float intensity = 1.0f;
+	float range = 15.0f;
+	float innerCutoff = glm::cos(glm::radians(12.5f));
+	float outerCutoff = glm::cos(glm::radians(17.5f));
+
+	SpotLightComponent() = default;
+
+	SpotLightComponent(const glm::vec3& dir, const glm::vec3& col = glm::vec3(1.0f), float inten = 1.0f, float rng = 15.0f, float innerAngleDeg = 12.5f, float outerAngleDeg = 17.5f)
+		: direction(glm::normalize(dir)), color(col), intensity(inten), range(rng),
+		innerCutoff(glm::cos(glm::radians(innerAngleDeg))),
+		outerCutoff(glm::cos(glm::radians(outerAngleDeg))) {}
+};
+
 
 #endif // !COMPONENTS_H
 
