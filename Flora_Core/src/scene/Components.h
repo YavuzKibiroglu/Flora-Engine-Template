@@ -13,13 +13,16 @@ struct TransformComponent {
 	glm::vec3 scale = glm::vec3(1.0f);
 
 	TransformComponent() = default;
-	TransformComponent(const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& size);
+	TransformComponent(const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& size)
+		: position(pos),rotation(rot),scale(size) { }
 
 	glm::mat4 getModelMatrix() const {
 		glm::mat4 model = glm::translate(glm::mat4(1.0f), position);
+
 		model = glm::rotate(model, glm::radians(rotation.x), glm::vec3(1.0f, 0.0f, 0.0f));
 		model = glm::rotate(model, glm::radians(rotation.y), glm::vec3(0.0f, 1.0f, 0.0f));
 		model = glm::rotate(model, glm::radians(rotation.z), glm::vec3(0.0f, 0.0f, 1.0f));
+
 		model = glm::scale(model,scale);
 		return model;
 	}

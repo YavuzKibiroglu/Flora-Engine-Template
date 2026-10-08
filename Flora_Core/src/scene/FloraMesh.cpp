@@ -52,6 +52,7 @@ std::shared_ptr<FloraMesh> FloraMesh::createCube(FloraRenderer* renderer)
            0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 1.0f,
           -0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 1.0f
     };
+
     uint32_t cubeIndices[] = {
          0,  1,  2,   0,  2,  3, // Front
          4,  5,  6,   4,  6,  7, // Back

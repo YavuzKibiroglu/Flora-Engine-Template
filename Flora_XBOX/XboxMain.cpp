@@ -8,79 +8,31 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	Input_Xbox* input,
 	Window_Xbox* window) : m_deviceResources(deviceResources), m_input(input), m_window(window)
 {
-	float triangleVertices[] = {
-		//   X,     Y,    Z,       R,    G,    B
-		 0.0f,  0.5f, 0.0f,    1.0f, 0.0f, 0.0f, // Top vertex (Red)
-		 0.5f, -0.5f, 0.0f,    0.0f, 1.0f, 0.0f, // Bottom-right vertex (Green)
-		-0.5f, -0.5f, 0.0f,    0.0f, 0.0f, 1.0f  // Bottom-left vertex (Blue)
-	};
+	m_renderer = std::make_unique<Renderer_DX>(m_deviceResources);
+	m_camera = std::make_shared<FloraCamera>(glm::vec3(0.0f, 0.0f, 3.0f));
 
-	float cubeVertices[] = {
-		//  Position (X,Y,Z)        Normal (X,Y,Z)          UV (U,V)
-		// Front Face (Facing +Z)
-		-0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 0.0f,
-		 0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 0.0f,
-		 0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 1.0f,
-		-0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 1.0f,
-		// Back Face (Facing -Z)
-		 0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 0.0f,
-		-0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 0.0f,
-		-0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 1.0f,
-		 0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 1.0f,
-		 // Left Face (Facing -X)
-		 -0.5f, -0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 0.0f,
-		 -0.5f, -0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 0.0f,
-		 -0.5f,  0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 1.0f,
-		 -0.5f,  0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 1.0f,
-		 // Right Face (Facing +X)
-		  0.5f, -0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 0.0f,
-		  0.5f, -0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 0.0f,
-		  0.5f,  0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 1.0f,
-		  0.5f,  0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 1.0f,
-		  // Top Face (Facing +Y)
-		  -0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 0.0f,
-		   0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 0.0f,
-		   0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 1.0f,
-		  -0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 1.0f,
-		  // Bottom Face (Facing -Y)
-		  -0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 0.0f,
-		   0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 0.0f,
-		   0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 1.0f,
-		  -0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 1.0f
-	};
-
-	uint32_t cubeIndices[] = {
-		 0,  1,  2,   0,  2,  3, // Front
-		 4,  5,  6,   4,  6,  7, // Back
-		 8,  9, 10,   8, 10, 11, // Left
-		12, 13, 14,  12, 14, 15, // Right
-		16, 17, 18,  16, 18, 19, // Top
-		20, 21, 22,  20, 22, 23  // Bottom
-	};
-
-	m_layout = {
-		{ "POSITION", FloraVertexAttributeType::FLOAT3},
-		{ "NORMAL", FloraVertexAttributeType::FLOAT3},
-		{ "TEXCOORD", FloraVertexAttributeType::FLOAT2}
-	};
-
+	m_scene = std::make_unique<FloraScene>(m_renderer.get());
+	m_scene->setCamera(m_camera);
 
 	ID3D11Device3* device = m_deviceResources->GetD3DDevice();
 	ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
 
+	FloraVertexLayout layout = {
+		{ "POSITION", FloraVertexAttributeType::FLOAT3},
+		{ "NORMAL",   FloraVertexAttributeType::FLOAT3},
+		{ "TEXCOORD", FloraVertexAttributeType::FLOAT2}
+	};
 
 	m_triangleShader = std::make_unique<Shader_DX>(
 		"Triangle",
 		"Assets/shaders/triangle_vs.cso",
 		"Assets/shaders/triangle_ps.cso",
-		m_layout,
+		layout,
 		device,
 		context
 	);
 
-#pragma region Texture
 	FloraImage image("Assets/textures/container.jpg");
-	
 	FloraTextureDesc texDesc;
 	texDesc.width = image.getWidth();
 	texDesc.height = image.getHeight();
@@ -93,33 +45,14 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	samplerDesc.filter = FloraSamplerFilter::LINEAR;
 	m_sampler = std::make_unique<Sampler_DX>(device, samplerDesc);
 
-#pragma endregion
+	auto cubeMesh = FloraMesh::createCube(m_renderer.get());
+	auto cubeMaterial = std::make_shared<FloraMaterial>(m_texture.get(), m_sampler.get());
 
-	m_vertexBuffer = std::make_unique<DirectMemory>(device,
-		context,
-		FloraBufferType::VERTEX,
-		sizeof(cubeVertices),
-		cubeVertices,
-		FloraBufferUsage::STATIC);
+	m_cubeEntity = m_scene->createEntity("Crate");
+	m_cubeEntity.addComponent<MeshRendererComponent>(cubeMesh, cubeMaterial);
 
-	m_indexBuffer = std::make_unique<DirectMemory>(device,
-		context,
-		FloraBufferType::INDEX, sizeof(cubeIndices), cubeIndices,
-		FloraBufferUsage::STATIC);
-
-	m_constantBuffer = std::make_unique<DirectMemory>(device,
-		context,
-		FloraBufferType::CONSTANT,
-		sizeof(TransformData),
-		&m_transformData, FloraBufferUsage::STATIC);
-
-	m_lightBuffer = std::make_unique<DirectMemory>(device, context, FloraBufferType::CONSTANT,
-		sizeof(LightData), &m_lightData, FloraBufferUsage::STATIC);
-
-	m_renderer = std::make_unique<Renderer_DX>(m_deviceResources);
-
-	m_camera = std::make_unique<FloraCamera>(glm::vec3(0.0f, 0.0f, 3.0f));
-
+	FloraEntity sun = m_scene->createEntity("Sun");
+	sun.addComponent<DirectionalLightComponent>();
 }
 
 XboxMain::~XboxMain()
@@ -247,43 +180,18 @@ void XboxMain::update()
 		}
 	}
 
-	glm::mat4 model = glm::rotate(glm::mat4(1.0f), m_totalTime * 0.5f, glm::vec3(0.5f, 1.0f, 0.0f));
-	glm::mat4 view = m_camera->getViewMatrix();
+	m_cubeEntity.getTransform().rotation.y += 30.0f * dt;
 
-	D3D11_VIEWPORT vp = m_deviceResources->GetScreenViewport();
-	float aspect = vp.Width / vp.Height;
-	glm::mat4 proj = m_camera->getProjectionMatrix(aspect);
-
-	m_transformData.mvp = proj * view * model;
-	m_transformData.model = model;
-
-	m_lightData.cameraPos = m_camera->getPosition();
 }
 
 bool XboxMain::Render()
 {
-
-
 	m_renderer->beginFrame();
 	m_renderer->clear(bg[0], bg[1], bg[2], bg[3]);
+	D3D11_VIEWPORT vp = m_deviceResources->GetScreenViewport();
+	float aspect = vp.Width / vp.Height;
 
-	m_renderer->bindShader(m_triangleShader.get());
-
-	m_constantBuffer->updateStruct(m_transformData);
-	m_lightBuffer->updateStruct(m_lightData);
-
-	m_renderer->bindConstantBuffer(m_constantBuffer.get(), 0);
-	m_renderer->bindConstantBuffer(m_lightBuffer.get(), 1);
-
-	m_renderer->bindTexture(0, m_texture.get());
-	m_renderer->bindSampler(0, m_sampler.get());
-
-	m_renderer->bindVertexBuffer(m_vertexBuffer.get(), m_layout);
-
-	m_renderer->bindIndexBuffer(m_indexBuffer.get());
-	m_renderer->drawIndexed(36);
-
-
+	m_scene->render(m_renderer.get(), m_triangleShader.get(), aspect);
 	m_renderer->endFrame();
 	return true;
 }

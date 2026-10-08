@@ -43,11 +43,6 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\OpenGL Tutorial\OpenGL Tutorial.vcxproj">
-      <Project>{75bcb6c4-f35f-4610-9a1f-ecfbb4fd042e}</Project>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\Flora_Core\Flora_Core.vcxproj">
       <Project>{6784870d-724f-410b-878b-b95df9995eab}</Project>
     </ProjectReference>
