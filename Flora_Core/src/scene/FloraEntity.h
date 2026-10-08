@@ -5,13 +5,15 @@
 #include <cstdint>
 #include "Components.h"
 
+class FloraScene;
 
 class FloraEntity {
 public:
 	FloraEntity() = default;
-	FloraEntity(uint32_t id) : m_id(id) {}
+	FloraEntity(uint32_t id,FloraScene* scene) : m_id(id),m_scene(scene) {}
 
 	uint32_t getId() const { return m_id; }
+	bool isValid() const { return m_scene != nullptr; }
 	
 	const std::string& getName() const;
 	void setName(const std::string& name);
@@ -34,6 +36,7 @@ public:
 
 private:
 	uint32_t m_id = 0;
+	FloraScene* m_scene = nullptr;
 };
 
 #endif // !FLORAENTITY_H
