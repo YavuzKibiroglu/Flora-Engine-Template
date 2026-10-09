@@ -144,6 +144,14 @@ public:
 		}
 	}
 
+	std::unique_ptr<FloraTexture2D> createTexture2D(const FloraTextureDesc& desc, const void* data = nullptr) override {
+		return std::make_unique<Texture_GL>(desc, data);
+	}
+
+	std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) override {
+		return std::make_unique<Sampler_GL>(desc);
+	}
+
 	void bindTexture(uint32_t slot, FloraTexture2D* texture) override {
 		glActiveTexture(GL_TEXTURE0 + slot);
 		if (texture) {
@@ -171,10 +179,12 @@ public:
 	}
 
 	void drawIndexed(uint32_t indexCount, uint32_t startIndexLocation = 0, int32_t baseVertexLocation = 0) override {
-		glDrawElements(glTopology,
+		glDrawElementsBaseVertex(
+			glTopology,
 			static_cast<GLsizei>(indexCount),
 			GL_UNSIGNED_INT,
-			reinterpret_cast<void*>(static_cast<uintptr_t>(startIndexLocation * sizeof(uint32_t))));
+			reinterpret_cast<void*>(static_cast<uintptr_t>(startIndexLocation * sizeof(uint32_t))),
+			static_cast<GLint>(baseVertexLocation));
 	}
 
 private:
