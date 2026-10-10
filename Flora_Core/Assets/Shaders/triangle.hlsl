@@ -45,6 +45,8 @@ cbuffer LightBuffer : register(b1)
 };
 
 Texture2D g_Texture : register(t0);
+Texture2D g_NormalTexture : register(t1);
+
 SamplerState g_Sampler : register(s0);
 
 struct VS_INPUT
@@ -52,6 +54,7 @@ struct VS_INPUT
     float3 pos : POSITION;
     float3 normal : NORMAL;
     float2 uv : TEXCOORD;
+    float3 tangent : TANGENT;
 };
 
 struct PS_INPUT
@@ -60,6 +63,8 @@ struct PS_INPUT
     float3 worldPos : POSITION;
     float3 normal : NORMAL;
     float2 uv : TEXCOORD;
+    float3 tangent : TANGENT;
+    float3 bitangent : BITANGENT;
 };
 
 PS_INPUT VSMain(VS_INPUT input)
@@ -68,7 +73,15 @@ PS_INPUT VSMain(VS_INPUT input)
     
     output.clipPos = mul(u_MVP, float4(input.pos, 1.0f));
     output.worldPos = mul(u_Model, float4(input.pos, 1.0f)).xyz;
-    output.normal = normalize(mul((float3x3) u_Model, input.normal));
+    
+    float3 N = normalize(mul((float3x3) u_Model, input.normal));
+    float3 T = normalize(mul((float3x3) u_Model, input.tangent));
+    T = normalize(T - dot(T, N) * N);
+    float3 B = cross(N, T);
+    
+    output.normal = N;
+    output.tangent = T;
+    output.bitangent = B;
     output.uv = input.uv;
     
     return output;
@@ -148,8 +161,15 @@ float3 CalcSpotLight(SpotLightData light, float3 normal, float3 worldPos, float3
 float4 PSMain(PS_INPUT input) : SV_TARGET
 {
     float4 texColor = g_Texture.Sample(g_Sampler, input.uv);
+    
+    float3 N = normalize(input.normal);
+    float3 T = normalize(input.tangent);
+    float3 B = normalize(input.bitangent);
+    
+    float3 normalMap = g_NormalTexture.Sample(g_Sampler, input.uv).rgb;
+    float3 tangentNormal = normalize(normalMap * 2.0f - 1.0f);
+    float3 norm = normalize(tangentNormal.x * T + tangentNormal.y * B + tangentNormal.z * N);
 
-    float3 norm = normalize(input.normal);
     float3 viewDir = normalize(u_CameraPos - input.worldPos);
 
     float3 totalLight = CalcDirectionalLight(u_DirLight, norm, viewDir);
@@ -163,6 +183,9 @@ float4 PSMain(PS_INPUT input) : SV_TARGET
     {
         totalLight += CalcSpotLight(u_SpotLights[j], norm, input.worldPos, viewDir);
     }
+    
+    
+    
 
     return float4(totalLight * texColor.rgb, texColor.a);
 }

@@ -19,7 +19,8 @@ FloraModel::FloraModel(FloraRenderer* renderer,
 	m_layout = {
 		{"POSITION",FloraVertexAttributeType::FLOAT3},
 		{"NORMAL",FloraVertexAttributeType::FLOAT3},
-		{"TEXCOORD",FloraVertexAttributeType::FLOAT2}
+		{"TEXCOORD",FloraVertexAttributeType::FLOAT2},
+		{"TANGENT" ,FloraVertexAttributeType::FLOAT3}
 	};
 
 	if (!vertices.empty()) {
@@ -55,8 +56,14 @@ void FloraModel::draw(FloraRenderer* renderer) const
 			if (mat.texture) {
 				renderer->bindTexture(0, mat.texture);
 			}
+
+			if (mat.normalMap) {
+				renderer->bindTexture(1, mat.normalMap);
+			}
+
 			if (mat.sampler) {
 				renderer->bindSampler(0, mat.sampler);
+				renderer->bindSampler(1, mat.sampler);
 			}
 			
 			renderer->drawIndexed(subMesh.indexCount, subMesh.startIndexLocation, subMesh.baseVertexLocation);
@@ -105,9 +112,20 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 	std::unique_ptr<FloraTexture2D> fallbackTex = renderer->createTexture2D(fallbackDesc, &whitePixel);
 	FloraTexture2D* fallbackTexPtr = fallbackTex.get();
 
+	uint8_t flatNormalPixel[4] = { 128,128,255,255 };
+	FloraTextureDesc fallbackNormalDesc;
+	fallbackNormalDesc.width = 1;
+	fallbackNormalDesc.height = 1;
+	fallbackNormalDesc.format = FloraTextureFormat::RGBA8_UNORM;
+	fallbackNormalDesc.generateMipmaps = false;
+	auto fallbackNormalTex = renderer->createTexture2D(fallbackNormalDesc, flatNormalPixel);
+	FloraTexture2D* fallbackNormalTexPtr = fallbackNormalTex.get();
+
 	std::vector<std::unique_ptr<FloraTexture2D>> textures;
 	std::unordered_map<std::string, FloraTexture2D*> textureCache;
+
 	textures.push_back(std::move(fallbackTex));
+	textures.push_back(std::move(fallbackNormalTex));
 
 	std::vector<FloraMaterial> materials;
 	materials.reserve(scene->mNumMaterials);
@@ -117,6 +135,7 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 		FloraMaterial mat;
 		mat.sampler = sampler.get();
 		mat.texture = fallbackTexPtr;
+		mat.normalMap = fallbackNormalTexPtr;
 
 		aiString texPath;
 		if (aiMat->GetTexture(aiTextureType_BASE_COLOR, 0, &texPath) == AI_SUCCESS
@@ -142,6 +161,34 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 				}
 			}
 		}
+
+		aiString normPath;
+		if (aiMat->GetTexture(aiTextureType_NORMALS, 0, &normPath) == AI_SUCCESS
+			||
+			aiMat->GetTexture(aiTextureType_HEIGHT, 0, &normPath) == AI_SUCCESS) {
+			std::string fullPath = directory + normPath.C_Str();
+			if (textureCache.find(fullPath) != textureCache.end()) {
+				mat.normalMap = textureCache[fullPath];
+			}
+			else {
+				FloraImage image(fullPath);
+				if (image.getData()) {
+					FloraTextureDesc texDesc;
+					texDesc.width = image.getWidth();
+					texDesc.height = image.getHeight();
+					texDesc.format = FloraTextureFormat::RGBA8_UNORM;
+					texDesc.generateMipmaps = true;
+
+					auto newTex = renderer->createTexture2D(texDesc, image.getData());
+					mat.normalMap = newTex.get();
+					textureCache[fullPath] = newTex.get();
+					textures.push_back(std::move(newTex));
+				}
+			}
+		}
+
+
+
 		materials.push_back(mat);
 	}
 
@@ -177,6 +224,13 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 			}
 			else {
 				vert.normal = glm::vec3(0.0f, 1.0f, 0.0f);
+			}
+
+			if (mesh->HasTangentsAndBitangents()) {
+				vert.tangent = glm::vec3(mesh->mTangents[v].x, mesh->mTangents[v].y, mesh->mTangents[v].z);
+			}
+			else {
+				vert.tangent = glm::vec3(1.0f, 0.0f, 0.0f);
 			}
 
 			if (mesh->mTextureCoords[0]) {

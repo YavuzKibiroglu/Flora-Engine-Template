@@ -20,7 +20,8 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	FloraVertexLayout layout = {
 		{ "POSITION", FloraVertexAttributeType::FLOAT3},
 		{ "NORMAL",   FloraVertexAttributeType::FLOAT3},
-		{ "TEXCOORD", FloraVertexAttributeType::FLOAT2}
+		{ "TEXCOORD", FloraVertexAttributeType::FLOAT2},
+		{ "TANGENT", FloraVertexAttributeType::FLOAT3}
 	};
 
 	m_triangleShader = std::make_unique<Shader_DX>(

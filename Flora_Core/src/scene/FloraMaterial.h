@@ -7,6 +7,7 @@
 
 struct FloraMaterial {
     FloraTexture2D* texture = nullptr;
+    FloraTexture2D* normalMap = nullptr;
     FloraSampler* sampler = nullptr;
 
     glm::vec3 tintColor = glm::vec3(1.0f);
@@ -14,8 +15,10 @@ struct FloraMaterial {
     float shininess = 32.0f;
 
     FloraMaterial() = default;
-    FloraMaterial(FloraTexture2D* tex, FloraSampler* smp, float spec = 0.6f, float shine = 32.0f)
-        : texture(tex), sampler(smp), specularStrength(spec), shininess(shine) {
+    FloraMaterial(FloraTexture2D* tex, FloraSampler* smp, float spec = 0.6f,
+        float shine = 32.0f,
+        FloraTexture2D* norm = nullptr)
+        : texture(tex), normalMap(norm), sampler(smp), specularStrength(spec), shininess(shine) {
     }
 };
 

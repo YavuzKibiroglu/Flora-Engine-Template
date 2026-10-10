@@ -191,7 +191,7 @@
     </PreBuildEvent>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(ProjectDir)*.dll" "$(OutDir)"
-if not exist "$(OutDir)assets" xcopy /y /e /i /d "$(ProjectDir)assets" "$(OutDir)assets"</Command>
+xcopy /y /e /i /d "$(ProjectDir)assets" "$(OutDir)assets"</Command>
       <Message>Copying DLLs and assets to output directory...</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -222,7 +222,7 @@ if not exist "$(OutDir)assets" xcopy /y /e /i /d "$(ProjectDir)assets" "$(OutDir
     </PreBuildEvent>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(ProjectDir)*.dll" "$(OutDir)"
-if not exist "$(OutDir)assets" xcopy /y /e /i /d "$(ProjectDir)assets" "$(OutDir)assets"</Command>
+xcopy /y /e /i /d "$(ProjectDir)assets" "$(OutDir)assets"</Command>
       <Message>Copying DLLs and assets to output directory...</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
