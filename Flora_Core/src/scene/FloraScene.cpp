@@ -51,6 +51,15 @@ FloraScene::FloraScene(FloraRenderer* renderer)
     SceneLightData initialLightData;
     m_lightBuffer = renderer->createBuffer(FloraBufferType::CONSTANT,
         sizeof(SceneLightData), &initialLightData, FloraBufferUsage::STATIC);
+
+
+    uint8_t flatNormalPixel[4] = { 128, 128, 255, 255 };
+    FloraTextureDesc normDesc;
+    normDesc.width = 1;
+    normDesc.height = 1;
+    normDesc.format = FloraTextureFormat::RGBA8_UNORM;
+    normDesc.generateMipmaps = false;
+    m_defaultNormalTexture = renderer->createTexture2D(normDesc, flatNormalPixel);
 }
 
 FloraEntity FloraScene::createEntity(const std::string& name)
@@ -178,8 +187,17 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
                 if (meshRenderer.material->texture) {
                     renderer->bindTexture(0, meshRenderer.material->texture);
                 }
+
+                if (meshRenderer.material->normalMap) {
+                    renderer->bindTexture(1, meshRenderer.material->normalMap);
+                }
+                else {
+                    renderer->bindTexture(1, m_defaultNormalTexture.get());
+                }
+
                 if (meshRenderer.material->sampler) {
                     renderer->bindSampler(0,meshRenderer.material->sampler);
+                    renderer->bindSampler(1, meshRenderer.material->sampler);
                 }
             }
             meshRenderer.mesh->draw(renderer);

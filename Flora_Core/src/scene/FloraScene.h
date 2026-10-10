@@ -98,6 +98,8 @@ private:
 	std::unique_ptr<FloraBuffer> m_transformBuffer;
 	std::unique_ptr<FloraBuffer> m_lightBuffer;
 
+	std::unique_ptr<FloraTexture2D> m_defaultNormalTexture;
+
 };
 
 template <typename T, typename... Args>

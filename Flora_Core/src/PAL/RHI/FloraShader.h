@@ -13,6 +13,8 @@ public:
 	virtual void unbind() = 0;
 	virtual void bindUniformBlock(const std::string& blockName, unsigned int slot){}
 
+	virtual void setUniformInt(const std::string& name, int value){}
+
 	const std::string& getName() const { return m_name; }
 
 protected:

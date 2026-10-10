@@ -45,6 +45,13 @@ public:
 		glDeleteShader(vertex);
 		glDeleteShader(fragment);
 
+		glUseProgram(ID);
+		GLint locTex = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_Textureg_Sampler");
+		if (locTex != -1) glUniform1i(locTex, 0);
+		GLint locNorm = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_NormalTextureg_Sampler");
+		if (locNorm != -1) glUniform1i(locNorm, 1);
+		glUseProgram(0);
+
 
 	}
 
@@ -66,6 +73,16 @@ public:
 		}
 #endif
 		glUniformBlockBinding(ID, blockIndex, slot);
+	}
+
+
+	void setUniformInt(const std::string& name, int value) override {
+		glUseProgram(ID);
+		GLint loc = glGetUniformLocation(ID, name.c_str());
+
+		if (loc != -1) {
+			glUniform1i(loc, value);
+		}
 	}
 
 	~Shader_GL() override = default;

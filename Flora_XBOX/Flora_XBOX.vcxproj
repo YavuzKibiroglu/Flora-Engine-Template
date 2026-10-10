@@ -180,6 +180,10 @@
 
   powershell -ExecutionPolicy Bypass -File "compile_shaders.ps1"</Message>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>xcopy /y /d "$(ProjectDir)Assets\shaders\*.cso" "$(OutDir)AppX\Assets\shaders\"</Command>
+      <Message>Syncing compiled shaders to AppX directory...</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -209,6 +213,10 @@
 
   powershell -ExecutionPolicy Bypass -File "compile_shaders.ps1"</Message>
     </PreBuildEvent>
+    <PostBuildEvent>
+      <Command>xcopy /y /d "$(ProjectDir)Assets\shaders\*.cso" "$(OutDir)AppX\Assets\shaders\"</Command>
+      <Message>Syncing compiled shaders to AppX directory...</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="App.h" />

@@ -20,37 +20,37 @@ void FloraMesh::draw(FloraRenderer* renderer) const
 std::shared_ptr<FloraMesh> FloraMesh::createCube(FloraRenderer* renderer)
 {
     float cubeVertices[] = {
-        //  Position (X,Y,Z)        Normal (X,Y,Z)          UV (U,V)
+        //  Position (X,Y,Z)        Normal (X,Y,Z)          UV (U,V)   Tangent (X,Y,Z)
         // Front (+Z)
-        -0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 0.0f,
-         0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 0.0f,
-         0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 1.0f,
-        -0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 1.0f,
+        -0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 0.0f,    1.0f,0.0f,0.0f,
+         0.5f, -0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 0.0f,    1.0f,0.0f,0.0f,
+         0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     1.0f, 1.0f,    1.0f,0.0f,0.0f,
+        -0.5f,  0.5f,  0.5f,     0.0f,  0.0f,  1.0f,     0.0f, 1.0f,    1.0f,0.0f,0.0f,
         // Back (-Z)
-         0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 0.0f,
-        -0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 0.0f,
-        -0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 1.0f,
-         0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 1.0f,
+         0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 0.0f,    -1.0f, 0.0f, 0.0f,
+        -0.5f, -0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 0.0f,    -1.0f, 0.0f, 0.0f,
+        -0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     1.0f, 1.0f,    -1.0f, 0.0f, 0.0f,
+         0.5f,  0.5f, -0.5f,     0.0f,  0.0f, -1.0f,     0.0f, 1.0f,    -1.0f, 0.0f, 0.0f,
          // Left (-X)
-         -0.5f, -0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 0.0f,
-         -0.5f, -0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 0.0f,
-         -0.5f,  0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 1.0f,
-         -0.5f,  0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 1.0f,
+         -0.5f, -0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 0.0f,   0.0f, 0.0f, 1.0f,
+         -0.5f, -0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 0.0f,   0.0f, 0.0f, 1.0f,
+         -0.5f,  0.5f,  0.5f,    -1.0f,  0.0f,  0.0f,     1.0f, 1.0f,   0.0f, 0.0f, 1.0f,
+         -0.5f,  0.5f, -0.5f,    -1.0f,  0.0f,  0.0f,     0.0f, 1.0f,   0.0f, 0.0f, 1.0f,
          // Right (+X)
-          0.5f, -0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 0.0f,
-          0.5f, -0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 0.0f,
-          0.5f,  0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 1.0f,
-          0.5f,  0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 1.0f,
+          0.5f, -0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 0.0f,   0.0f, 0.0f, -1.0f,
+          0.5f, -0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 0.0f,   0.0f, 0.0f, -1.0f,
+          0.5f,  0.5f, -0.5f,     1.0f,  0.0f,  0.0f,     1.0f, 1.0f,   0.0f, 0.0f, -1.0f,
+          0.5f,  0.5f,  0.5f,     1.0f,  0.0f,  0.0f,     0.0f, 1.0f,   0.0f, 0.0f, -1.0f,
           // Top (+Y)
-          -0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 0.0f,
-           0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 0.0f,
-           0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 1.0f,
-          -0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 1.0f,
+          -0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 0.0f,  1.0f, 0.0f, 0.0f,
+           0.5f,  0.5f,  0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 0.0f,  1.0f, 0.0f, 0.0f,
+           0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     1.0f, 1.0f,  1.0f, 0.0f, 0.0f,
+          -0.5f,  0.5f, -0.5f,     0.0f,  1.0f,  0.0f,     0.0f, 1.0f,  1.0f, 0.0f, 0.0f,
           // Bottom (-Y)
-          -0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 0.0f,
-           0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 0.0f,
-           0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 1.0f,
-          -0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 1.0f
+          -0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 0.0f,  1.0f, 0.0f, 0.0f,
+           0.5f, -0.5f, -0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 0.0f,  1.0f, 0.0f, 0.0f,
+           0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     1.0f, 1.0f,  1.0f, 0.0f, 0.0f,
+          -0.5f, -0.5f,  0.5f,     0.0f, -1.0f,  0.0f,     0.0f, 1.0f,  1.0f, 0.0f, 0.0f
     };
 
     uint32_t cubeIndices[] = {
@@ -65,7 +65,8 @@ std::shared_ptr<FloraMesh> FloraMesh::createCube(FloraRenderer* renderer)
     FloraVertexLayout layout = {
         {"POSITION",FloraVertexAttributeType::FLOAT3},
         {"NORMAL",FloraVertexAttributeType::FLOAT3},
-        {"TEXCOORD",FloraVertexAttributeType::FLOAT2}
+        {"TEXCOORD",FloraVertexAttributeType::FLOAT2},
+        {"TANGENT", FloraVertexAttributeType::FLOAT3}
     };
 
     return std::make_shared<FloraMesh>(renderer, cubeVertices, sizeof(cubeVertices), cubeIndices, 36, layout);
