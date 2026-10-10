@@ -101,6 +101,7 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 	fallbackDesc.width = 1;
 	fallbackDesc.height = 1;
 	fallbackDesc.format = FloraTextureFormat::RGBA8_UNORM;
+	fallbackDesc.generateMipmaps = false;
 	std::unique_ptr<FloraTexture2D> fallbackTex = renderer->createTexture2D(fallbackDesc, &whitePixel);
 	FloraTexture2D* fallbackTexPtr = fallbackTex.get();
 
