@@ -166,7 +166,7 @@
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
       <GenerateWindowsMetadata>false</GenerateWindowsMetadata>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking\lib\Flora_Core\$(Platform)\$(Configuration);$(SolutionDir)Linking\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>$(CoreLibraryDependencies);Flora_Core.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>assimp\assimp-vc143-mtd.lib;$(CoreLibraryDependencies);Flora_Core.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -195,7 +195,7 @@
       <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
       <GenerateWindowsMetadata>false</GenerateWindowsMetadata>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking\lib\Flora_Core\$(Platform)\$(Configuration);$(SolutionDir)Linking\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>$(CoreLibraryDependencies);Flora_Core.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>assimp\assimp-vc143-mtd.lib;$(CoreLibraryDependencies);Flora_Core.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Lib>
       <AdditionalLibraryDirectories>$(SolutionDir)Linking/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -256,6 +256,13 @@
     <Image Include="Assets\StoreLogo.png" />
     <Image Include="Assets\textures\container.jpg" />
     <Image Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_baseColor.jpeg" />
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_baseColor.png" />
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_normal.png" />
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_metallicRoughness.png" />
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_emissive.jpeg" />
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_normal.png" />
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_metallicRoughness.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\shaders\triangle_ps.cso">
@@ -263,6 +270,18 @@
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
     </None>
     <None Include="Assets\shaders\triangle_vs.cso">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
+    </None>
+    <None Include="assimp-vc143-mtd.dll">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
+    </None>
+    <None Include="Assets\models\lotr_troll\scene.gltf">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
+    </None>
+    <None Include="Assets\models\lotr_troll\scene.bin">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
     </None>

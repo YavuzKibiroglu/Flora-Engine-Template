@@ -6,10 +6,15 @@
 
 #include "PAL/IO/FloraFileSystem.h"
 
+inline std::string FloraFileSystem::resolvePath(const std::string& path) {
+	return path;
+}
+
 inline std::vector<uint8_t> FloraFileSystem::readBinaryFile(const std::string& relativePath) {
-	std::ifstream file(relativePath, std::ios::ate | std::ios::binary);
+	std::string fullPath = resolvePath(relativePath);
+	std::ifstream file(fullPath, std::ios::ate | std::ios::binary);
 	if (!file.is_open()) {
-		std::cerr << "Failed to open file on PC: " << relativePath << std::endl;
+		std::cerr << "Failed to open file on PC: " << fullPath << std::endl;
 		return {};
 	}
 

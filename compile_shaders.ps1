@@ -37,6 +37,8 @@ Write-Host "3. Translating SPIR-V to GLSL text using SPIRV-Cross..."
 & $SPIRV_CROSS $TEMP_VS_SPV --version 330 --no-420pack-extension --fixup-clipspace --output "$PC_DIR\triangle.vert"
 & $SPIRV_CROSS $TEMP_PS_SPV --version 330 --no-420pack-extension --output "$PC_DIR\triangle.frag"
 
+(Get-Content "$PC_DIR\triangle.frag") -replace 'in_var_', 'out_var_' | Set-Content "$PC_DIR\triangle.frag"
+
 # Clean up temp spv files
 Remove-Item $TEMP_VS_SPV, $TEMP_PS_SPV -ErrorAction SilentlyContinue
 

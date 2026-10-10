@@ -6,17 +6,30 @@
 
 #include "PAL/IO/FloraFileSystem.h"
 
-inline std::vector<uint8_t> FloraFileSystem::readBinaryFile(const std::string& relativePath) {
+inline std::string FloraFileSystem::resolvePath(const std::string& path) {
+	if (path.size() >= 2 && (path[1] == ':' || (path[0] == '\\' && path[1] == '\\'))) {
+		return path;
+	}
 
 	auto installedFolder = Windows::ApplicationModel::Package::Current->InstalledLocation;
 	std::wstring packagePath = installedFolder->Path->Data();
 
-	std::wstring wideRelative(relativePath.begin(), relativePath.end());
-	std::wstring fullPath = packagePath + L"\\" + wideRelative;
+	int len = WideCharToMultiByte(CP_UTF8, 0, packagePath.c_str(), -1, nullptr, 0, nullptr, nullptr);
+	std::string packagePathStr(len > 1 ? len - 1 : 0, '\0');
+	if (len > 1) {
+		WideCharToMultiByte(CP_UTF8, 0, packagePath.c_str(), -1, &packagePathStr[0], len, nullptr, nullptr);
+	}
+
+	return packagePathStr + "\\" + path;
+}
+
+inline std::vector<uint8_t> FloraFileSystem::readBinaryFile(const std::string& relativePath) {
+	std::string fullPath = resolvePath(relativePath);
 
 	std::ifstream file(fullPath, std::ios::ate | std::ios::binary);
 	if (!file.is_open()) {
-		OutputDebugStringW((L"Failed to open file on Xbox: " + fullPath + L"\n").c_str());
+		std::wstring wideFullPath(fullPath.begin(), fullPath.end());
+		OutputDebugStringW((L"Failed to open file on Xbox: " + wideFullPath + L"\n").c_str());
 		return {};
 	}
 

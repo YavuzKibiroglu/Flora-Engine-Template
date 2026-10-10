@@ -32,6 +32,7 @@
     <ClCompile Include="src\physics\environment.cpp" />
     <ClCompile Include="src\physics\rigidbody.cpp" />
     <ClCompile Include="src\scene\FloraMesh.cpp" />
+    <ClCompile Include="src\scene\FloraModel.cpp" />
     <ClCompile Include="src\scene\FloraScene.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -86,6 +87,7 @@
     <ClInclude Include="src\scene\FloraEntity.h" />
     <ClInclude Include="src\scene\FloraMaterial.h" />
     <ClInclude Include="src\scene\FloraMesh.h" />
+    <ClInclude Include="src\scene\FloraModel.h" />
     <ClInclude Include="src\scene\FloraScene.h" />
   </ItemGroup>
   <ItemGroup>

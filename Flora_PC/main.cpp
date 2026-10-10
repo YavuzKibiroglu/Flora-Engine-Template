@@ -68,11 +68,21 @@ int main() {
 	FloraEntity cubeEntity = floraScene.createEntity("Crate");
 	cubeEntity.addComponent<MeshRendererComponent>(cubeMesh, cubeMaterial);
 
+	cubeEntity.getTransform().position = glm::vec3(-2.5f, 0.0f, 0.0f);
+
+	auto trollModel = FloraModel::loadFromFile(renderer, "assets/models/lotr_troll/scene.gltf");
+
+	FloraEntity trollEntity = floraScene.createEntity("Troll");
+	trollEntity.getTransform().position = glm::vec3(0.0f, -1.5f, 0.0f);
+	trollEntity.getTransform().scale = glm::vec3(0.01f);
+	trollEntity.addComponent<MeshRendererComponent>(trollModel);
+
 	FloraEntity sunEntity = floraScene.createEntity("Sun");
+
 	sunEntity.addComponent<DirectionalLightComponent>(
-		glm::vec3(-0.3f, -1.0f, -0.5f), // Direction
-		glm::vec3(0.8f, 0.8f, 0.8f),    // Color (White)
-		0.1f                            // Ambient strength
+		glm::vec3(0.0f, 0.0f, -1.0f), // Sun shining from camera towards model
+		glm::vec3(1.0f, 1.0f, 1.0f),  // Bright white
+		0.6f                          // ambient light
 	);
 
 	FloraEntity redLamp = floraScene.createEntity("Red Lamp");
@@ -90,8 +100,8 @@ int main() {
 		glm::vec3(0.2f, 0.6f, 1.0f),  // Color: Cyan/Blue
 		4.0f,                          // Intensity
 		10.0f,                         // Range
-		15.0f,                         // Inner angle (deg)
-		25.0f                          // Outer angle (deg)
+		15.0f,                         // Inner angle
+		25.0f                          // Outer angle 
 	);
 
 	float lastFrame = 0.0f;
