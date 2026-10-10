@@ -33,6 +33,8 @@ public:
 			allocSize = (allocSize + 15) & ~15;
 		}
 
+		if (allocSize == 0) return;
+
 		D3D11_BUFFER_DESC desc{};
 		desc.ByteWidth = static_cast<UINT>(allocSize);
 		desc.Usage = directUsageFromFloraBuffer(usage);
@@ -57,6 +59,7 @@ public:
 
 		if (type == FloraBufferType::CONSTANT) {
 			m_context->UpdateSubresource(buffer.Get(), 0, nullptr, data, 0, 0);
+			return;
 		}
 
 		D3D11_BOX box{};

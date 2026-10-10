@@ -21,6 +21,7 @@
 #include "scene/FloraScene.h"
 #include "scene/FloraMesh.h"
 #include "scene/FloraMaterial.h"
+#include "scene/FloraModel.h"
 
 class Input_Xbox;
 class Window_Xbox;
@@ -52,6 +53,8 @@ private:
 	std::shared_ptr<FloraCamera> m_camera;
 	std::unique_ptr<FloraScene> m_scene;
 	FloraEntity m_cubeEntity;
+	std::shared_ptr<FloraModel> m_trollModel;
+	FloraEntity m_trollEntity;
 
 	float m_totalTime = 0.0f;
 	std::chrono::steady_clock::time_point m_lastTime;

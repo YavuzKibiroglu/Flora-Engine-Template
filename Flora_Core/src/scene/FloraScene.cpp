@@ -157,7 +157,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     if (!meshPool) return;
 
     for (const auto& [entityId, meshRenderer] : meshPool->data) {
-        if (!meshRenderer.isVisible || !meshRenderer.mesh) continue;
+        if (!meshRenderer.isVisible || (!meshRenderer.mesh && !meshRenderer.model)) continue;
 
         auto& transform = getComponent<TransformComponent>(entityId);
         glm::mat4 model = transform.getModelMatrix();
@@ -169,16 +169,23 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
         m_transformBuffer->updateStruct(transformData);
         renderer->bindConstantBuffer(m_transformBuffer.get(), 0);
 
-        if (meshRenderer.material) {
-            if (meshRenderer.material->texture) {
-                renderer->bindTexture(0, meshRenderer.material->texture);
-            }
-            if (meshRenderer.material->sampler) {
-                renderer->bindSampler(0, meshRenderer.material->sampler);
-            }
+        if (meshRenderer.model) {
+            meshRenderer.model->draw(renderer);
         }
 
-        meshRenderer.mesh->draw(renderer);
+        if (meshRenderer.mesh) {
+            if (meshRenderer.material) {
+                if (meshRenderer.material->texture) {
+                    renderer->bindTexture(0, meshRenderer.material->texture);
+                }
+                if (meshRenderer.material->sampler) {
+                    renderer->bindSampler(0,meshRenderer.material->sampler);
+                }
+            }
+            meshRenderer.mesh->draw(renderer);
+        }
+
+        
     }
 }
 

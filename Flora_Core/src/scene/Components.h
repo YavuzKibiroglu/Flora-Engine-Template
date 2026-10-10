@@ -6,6 +6,7 @@
 #include <memory>
 #include "FloraMesh.h"
 #include "FloraMaterial.h"
+#include "FloraModel.h"
 
 struct TransformComponent {
 	glm::vec3 position = glm::vec3(0.0f);
@@ -30,14 +31,15 @@ struct TransformComponent {
 
 struct MeshRendererComponent {
 	std::shared_ptr<FloraMesh> mesh = nullptr;
+	std::shared_ptr<FloraModel> model = nullptr;
 	std::shared_ptr<FloraMaterial> material = nullptr;
 	bool isVisible = true;
 
 	MeshRendererComponent() = default;
 	MeshRendererComponent(std::shared_ptr<FloraMesh> mesh, std::shared_ptr<FloraMaterial> mat)
-		: mesh(mesh), material(mat) {
+		: mesh(mesh), material(mat) {}
 
-	}
+	MeshRendererComponent(std::shared_ptr<FloraModel> model) : model(model) {}
 };
 
 struct DirectionalLightComponent {

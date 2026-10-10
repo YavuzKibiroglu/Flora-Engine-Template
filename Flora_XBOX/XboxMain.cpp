@@ -50,12 +50,20 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 
 	m_cubeEntity = m_scene->createEntity("Crate");
 	m_cubeEntity.addComponent<MeshRendererComponent>(cubeMesh, cubeMaterial);
+	m_cubeEntity.getTransform().position = glm::vec3(-2.5f, 0.0f, 0.0f);
+
+	m_trollModel = FloraModel::loadFromFile(m_renderer.get(), "Assets/models/lotr_troll/scene.gltf");
+
+	m_trollEntity = m_scene->createEntity("Troll");
+	m_trollEntity.getTransform().position = glm::vec3(0.0f, -1.5f, 0.0f);
+	m_trollEntity.getTransform().scale = glm::vec3(0.01f);
+	m_trollEntity.addComponent<MeshRendererComponent>(m_trollModel);
 
 	FloraEntity sun = m_scene->createEntity("Sun");
 	sun.addComponent<DirectionalLightComponent>(
-		glm::vec3(-0.3f, -1.0f, -0.5f), // Direction
-		glm::vec3(0.8f, 0.8f, 0.8f),    // Color
-		0.1f                            // Ambient
+		glm::vec3(0.0f, 0.0f, -1.0f), // Direction: camera towards model
+		glm::vec3(1.0f, 1.0f, 1.0f),    // Bright white
+		0.6f                            // Ambient
 	);
 
 	// 1. Red Point Light placed on the right:

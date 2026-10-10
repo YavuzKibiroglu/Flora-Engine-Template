@@ -38,6 +38,9 @@ public:
 	virtual void bindVertexBuffer(FloraBuffer* buffer, const FloraVertexLayout& layout,uint32_t slot = 0) = 0;
 	virtual void bindIndexBuffer(FloraBuffer* buffer, uint32_t offset = 0) = 0;
 
+	virtual std::unique_ptr<FloraTexture2D> createTexture2D(const FloraTextureDesc& desc, const void* data = nullptr) = 0;
+	virtual std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) = 0;
+
 	virtual void bindTexture(uint32_t slot, FloraTexture2D* texture) = 0;
 	virtual void bindSampler(uint32_t slot, FloraSampler* sampler) = 0;
 

@@ -41,16 +41,16 @@ layout(std140) uniform type_LightBuffer
 
 uniform sampler2D SPIRV_Cross_Combinedg_Textureg_Sampler;
 
-in vec3 in_var_POSITION;
-in vec3 in_var_NORMAL;
-in vec2 in_var_TEXCOORD;
+in vec3 out_var_POSITION;
+in vec3 out_var_NORMAL;
+in vec2 out_var_TEXCOORD;
 layout(location = 0) out vec4 out_var_SV_TARGET;
 
 void main()
 {
-    vec4 _64 = texture(SPIRV_Cross_Combinedg_Textureg_Sampler, in_var_TEXCOORD);
-    vec3 _65 = normalize(in_var_NORMAL);
-    vec3 _69 = normalize(LightBuffer.u_CameraPos - in_var_POSITION);
+    vec4 _64 = texture(SPIRV_Cross_Combinedg_Textureg_Sampler, out_var_TEXCOORD);
+    vec3 _65 = normalize(out_var_NORMAL);
+    vec3 _69 = normalize(LightBuffer.u_CameraPos - out_var_POSITION);
     vec3 _78 = normalize(-LightBuffer.u_DirLight.direction);
     float _80 = dot(_65, _78);
     float _85 = dot(_65, normalize(_78 + _69));
@@ -62,7 +62,7 @@ void main()
         vec3 _141;
         do
         {
-            vec3 _118 = LightBuffer.u_PointLights[_100].position - in_var_POSITION;
+            vec3 _118 = LightBuffer.u_PointLights[_100].position - out_var_POSITION;
             float _119 = length(_118);
             if (_119 >= LightBuffer.u_PointLights[_100].range)
             {
@@ -86,7 +86,7 @@ void main()
         vec3 _201;
         do
         {
-            vec3 _168 = LightBuffer.u_SpotLights[_146].position - in_var_POSITION;
+            vec3 _168 = LightBuffer.u_SpotLights[_146].position - out_var_POSITION;
             float _169 = length(_168);
             if (_169 >= LightBuffer.u_SpotLights[_146].range)
             {

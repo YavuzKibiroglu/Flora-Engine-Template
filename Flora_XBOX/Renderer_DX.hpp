@@ -111,6 +111,14 @@ public:
 		);
 	}
 
+	std::unique_ptr<FloraTexture2D> createTexture2D(const FloraTextureDesc& desc, const void* data = nullptr) override {
+		return std::make_unique<Texture_DX>(m_deviceResources->GetD3DDevice(), m_deviceResources->GetD3DDeviceContext(), desc, data);
+	}
+
+	std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) override {
+		return std::make_unique<Sampler_DX>(m_deviceResources->GetD3DDevice(), desc);
+	}
+
 	void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) override {
 		if (buffer) {
 			buffer->bind(slot);

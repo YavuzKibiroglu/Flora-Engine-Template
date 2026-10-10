@@ -13,6 +13,7 @@ typedef struct GLSLFileParams {
 class FloraFileSystem {
 public:
 	static std::vector<uint8_t> readBinaryFile(const std::string& relativePath);
+	static std::string resolvePath(const std::string& path);
 
 
 	static GLSLFileParams convertToTheGLSLFileParams(const std::vector<uint8_t>& fileBytes) {

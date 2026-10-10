@@ -39,8 +39,12 @@ public:
 			static_cast<GLsizei>(m_desc.height),
 			0, formatInfo.format, formatInfo.type, initialData);
 
-		if (m_desc.generateMipmaps && initialData != nullptr) {
+		if (m_desc.generateMipmaps && initialData != nullptr && m_desc.width > 1 && m_desc.height > 1) {
 			glGenerateMipmap(GL_TEXTURE_2D);
+		}
+		else {
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
 		}
 
 		glBindTexture(GL_TEXTURE_2D, 0);
