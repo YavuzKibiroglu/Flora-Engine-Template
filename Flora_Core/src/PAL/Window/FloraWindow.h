@@ -23,6 +23,10 @@ public:
 	virtual void setWindowColor(float r, float g, float b, float a) = 0;
 	float* getWindowColor() { return bg; }
 
+	void setWindowSize(unsigned int width, unsigned int height) {
+		scrWidth = width;
+		scrHeight = height;
+	}
 
 	unsigned int getWidth() { return scrWidth; }
 	unsigned int getHeight() { return scrHeight; }

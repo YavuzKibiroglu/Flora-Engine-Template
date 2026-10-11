@@ -102,6 +102,9 @@
     <ClInclude Include="Mouse_Xbox.hpp">
       <Filter>src\PAL\IO</Filter>
     </ClInclude>
+    <ClInclude Include="Framebuffer_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />
@@ -131,6 +134,27 @@
     <Image Include="Assets\textures\container.jpg">
       <Filter>Assets\Textures</Filter>
     </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_baseColor.jpeg">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_baseColor.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_normal.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_metallicRoughness.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_emissive.jpeg">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_normal.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_metallicRoughness.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\shaders\triangle_vs.cso">
@@ -138,6 +162,11 @@
     </None>
     <None Include="Assets\shaders\triangle_ps.cso">
       <Filter>Assets\Shaders</Filter>
+    </None>
+    <None Include="assimp-vc143-mtd.dll" />
+    <None Include="Assets\models\lotr_troll\scene.gltf" />
+    <None Include="Assets\models\lotr_troll\scene.bin">
+      <Filter>Resource Files</Filter>
     </None>
   </ItemGroup>
 </Project>

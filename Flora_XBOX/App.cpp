@@ -59,7 +59,7 @@ void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 
 	m_input->setupInput(window);
 
-	window->PointerCursor = nullptr;
+	//window->PointerCursor = nullptr;
 
 	window->Closed +=
 		ref new TypedEventHandler<CoreWindow^, CoreWindowEventArgs^>(this, &App::OnWindowClosed);
@@ -71,6 +71,12 @@ void App::SetWindow(Windows::UI::Core::CoreWindow^ window)
 		ref new TypedEventHandler<CoreWindow^, WindowSizeChangedEventArgs^>(this, &App::OnWindowSizeChanged);
 
 	m_deviceResources->SetWindow(window);
+
+	auto outputSize = m_deviceResources->GetOutputSize();
+	m_window->setWindowSize(
+		static_cast<unsigned int>(outputSize.Width),
+		static_cast<unsigned int>(outputSize.Height)
+	);
 }
 
 void App::Load(Platform::String^ entryPoint)
@@ -132,6 +138,12 @@ void App::OnResuming(Platform::Object^ sender, Platform::Object^ args)
 void App::OnWindowSizeChanged(Windows::UI::Core::CoreWindow^ sender, Windows::UI::Core::WindowSizeChangedEventArgs^ args)
 {
 	m_deviceResources->SetLogicalSize(Size(sender->Bounds.Width, sender->Bounds.Height));
+
+	auto outputSize = m_deviceResources->GetOutputSize();
+	m_window->setWindowSize(
+		static_cast<unsigned int>(outputSize.Width),
+		static_cast<unsigned int>(outputSize.Height)
+	);
 }
 
 //delete this

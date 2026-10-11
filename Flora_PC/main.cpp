@@ -37,7 +37,7 @@ int main() {
 	input = new Input_PC(new Keyboard_PC(), new Mouse_PC(), new Gamepad_PC(1));
 	input->setupInput(window->windowPC);
 
-	renderer = new Renderer_GL();
+	renderer = new Renderer_GL(window);
 
 	auto camera = std::make_shared<FloraCamera>(glm::vec3(0.0f, 0.0f, 3.0f));
 	FloraScene floraScene(renderer);
@@ -107,6 +107,12 @@ int main() {
 	float lastFrame = 0.0f;
 
 	while (!window->isWindowClosed()) {
+
+		if (window->getWidth() == 0 || window->getHeight() == 0) {
+			glfwPollEvents();
+			continue;
+		}
+
 		glfwPollEvents();
 
 		float time = (float)glfwGetTime();

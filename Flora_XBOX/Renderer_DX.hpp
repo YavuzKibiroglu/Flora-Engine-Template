@@ -8,6 +8,7 @@
 #include "DirectMemory.hpp"
 #include "Sampler_DX.hpp"
 #include "Texture_DX.hpp"
+#include "Framebuffer_DX.hpp"
 
 class Renderer_DX : public FloraRenderer {
 public:
@@ -141,6 +142,28 @@ public:
 		DirectMemory* dxBuf = static_cast<DirectMemory*>(buffer);
 		if (dxBuf && dxBuf->buffer) {
 			m_deviceResources->GetD3DDeviceContext()->IASetIndexBuffer(dxBuf->buffer.Get(), DXGI_FORMAT_R32_UINT, offset);
+		}
+	}
+
+	std::unique_ptr<FloraFramebuffer> createFramebuffer(const FloraFramebufferDesc& desc) override {
+		return std::make_unique<Framebuffer_DX>(m_deviceResources->GetD3DDevice(),
+			m_deviceResources->GetD3DDeviceContext(),
+			desc);
+	}
+
+	void bindFramebuffer(FloraFramebuffer* framebuffer) override {
+		ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+		if (framebuffer) {
+			framebuffer->bind();
+		}
+		else {
+			ID3D11RenderTargetView* const targets[1] = {
+				m_deviceResources->GetBackBufferRenderTargetView()
+			};
+
+			context->OMSetRenderTargets(1, targets, m_deviceResources->GetDepthStencilView());
+			D3D11_VIEWPORT viewport = m_deviceResources->GetScreenViewport();
+			context->RSSetViewports(1, &viewport);
 		}
 	}
 
