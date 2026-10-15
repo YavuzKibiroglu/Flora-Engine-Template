@@ -71,3 +71,31 @@ std::shared_ptr<FloraMesh> FloraMesh::createCube(FloraRenderer* renderer)
 
     return std::make_shared<FloraMesh>(renderer, cubeVertices, sizeof(cubeVertices), cubeIndices, 36, layout);
 }
+
+std::shared_ptr<FloraMesh> FloraMesh::createPlane(FloraRenderer* renderer, float width, float depth, float uvTile)
+{
+    float hw = width * 0.5f;
+    float hd = depth * 0.5f;
+
+    float planeVertices[] = {
+        // Position (X,Y,Z)      Normal (X,Y,Z)         UV (U,V)            Tangent (X,Y,Z)
+        -hw, 0.0f,  hd,          0.0f, 1.0f, 0.0f,      0.0f,   0.0f,       1.0f, 0.0f, 0.0f,
+         hw, 0.0f,  hd,          0.0f, 1.0f, 0.0f,      uvTile, 0.0f,       1.0f, 0.0f, 0.0f,
+         hw, 0.0f, -hd,          0.0f, 1.0f, 0.0f,      uvTile, uvTile,     1.0f, 0.0f, 0.0f,
+        -hw, 0.0f, -hd,          0.0f, 1.0f, 0.0f,      0.0f,   uvTile,     1.0f, 0.0f, 0.0f
+    };
+
+    uint32_t planeIndices[] = {
+        0, 1, 2,
+        0, 2, 3
+    };
+
+    FloraVertexLayout layout = {
+        {"POSITION", FloraVertexAttributeType::FLOAT3},
+        {"NORMAL",   FloraVertexAttributeType::FLOAT3},
+        {"TEXCOORD", FloraVertexAttributeType::FLOAT2},
+        {"TANGENT",  FloraVertexAttributeType::FLOAT3}
+    };
+
+    return std::make_shared<FloraMesh>(renderer, planeVertices, sizeof(planeVertices), planeIndices, 6, layout);
+}

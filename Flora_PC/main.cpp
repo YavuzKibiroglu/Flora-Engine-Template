@@ -80,10 +80,17 @@ int main() {
 	FloraEntity sunEntity = floraScene.createEntity("Sun");
 
 	sunEntity.addComponent<DirectionalLightComponent>(
-		glm::vec3(0.0f, 0.0f, -1.0f), // Sun shining from camera towards model
+		glm::vec3(-0.4f, -1.0f, -0.3f), // Sun shining from camera towards model
 		glm::vec3(1.0f, 1.0f, 1.0f),  // Bright white
-		0.6f                          // ambient light
+		0.01f                          // ambient light
 	);
+
+	auto planeMesh = FloraMesh::createPlane(renderer, 20.0f, 20.0f, 10.0f);
+	auto planeMaterial = std::make_shared<FloraMaterial>(&texture, &sampler);
+
+	FloraEntity floorEntity = floraScene.createEntity("Floor");
+	floorEntity.getTransform().position = glm::vec3(0.0f, -3.5f, 0.0f);
+	floorEntity.addComponent<MeshRendererComponent>(planeMesh, planeMaterial);
 
 	FloraEntity redLamp = floraScene.createEntity("Red Lamp");
 	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);
@@ -103,6 +110,8 @@ int main() {
 		15.0f,                         // Inner angle
 		25.0f                          // Outer angle 
 	);
+
+
 
 	float lastFrame = 0.0f;
 

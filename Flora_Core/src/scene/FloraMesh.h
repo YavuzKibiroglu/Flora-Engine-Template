@@ -24,6 +24,8 @@ public:
 
 	static std::shared_ptr<FloraMesh> createCube(FloraRenderer* renderer);
 
+	static std::shared_ptr<FloraMesh> createPlane(FloraRenderer* renderer, float width = 20.0f, float depth = 20.0f, float uvTile = 10.0f);
+
 private:
 	std::unique_ptr<FloraBuffer> m_vertexBuffer;
 	std::unique_ptr<FloraBuffer> m_indexBuffer;

@@ -67,6 +67,13 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		0.6f                            // Ambient
 	);
 
+	auto planeMesh = FloraMesh::createPlane(m_renderer.get(), 20.0f, 20.0f, 10.0f);
+	auto planeMaterial = std::make_shared<FloraMaterial>(m_texture.get(), m_sampler.get());
+
+	FloraEntity floorEntity = m_scene.get()->createEntity("Floor");
+	floorEntity.getTransform().position = glm::vec3(0.0f, -3.5f, 0.0f);
+	floorEntity.addComponent<MeshRendererComponent>(planeMesh, planeMaterial);
+
 	// 1. Red Point Light placed on the right:
 	FloraEntity redLamp = m_scene->createEntity("Red Lamp");
 	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);

@@ -12,6 +12,7 @@
 #include "../camera/FloraCamera.h"
 #include "../PAL/RHI/FloraRenderer.h"
 #include "../PAL/RHI/FloraShader.h"
+#include "../PAL/RHI/FloraFramebuffer.h"
 
 class FloraScene {
 public:
@@ -28,6 +29,10 @@ public:
 
 	const std::string& getEntityName(uint32_t id) const;
 	void setEntityName(uint32_t id, const std::string& name);
+
+	FloraTexture2D* getShadowDepthTexture() const{
+		return m_shadowFramebuffer ? m_shadowFramebuffer->getDepthTexture() : nullptr;
+	}
 
 	template<typename T,typename... Args>
 	T& addComponent(uint32_t entityId, Args&&... args) {
@@ -99,6 +104,7 @@ private:
 	std::unique_ptr<FloraBuffer> m_lightBuffer;
 
 	std::unique_ptr<FloraTexture2D> m_defaultNormalTexture;
+	std::unique_ptr<FloraFramebuffer> m_shadowFramebuffer;
 
 };
 

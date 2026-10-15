@@ -32,6 +32,7 @@ FLORA_CONSTANT_BUFFER_STRUCT SceneLightData{
     FloraDirLightData dirLight;
     FloraPointLightData pointLights[4];
     FloraSpotLightData spotLights[4];
+    glm::mat4 lightSpaceMatrix = glm::mat4(1.0f);
     glm::vec3 cameraPos = glm::vec3(0.0f);
     float specularStrength = 0.6f;
     int numPointLights = 0;
@@ -60,6 +61,14 @@ FloraScene::FloraScene(FloraRenderer* renderer)
     normDesc.format = FloraTextureFormat::RGBA8_UNORM;
     normDesc.generateMipmaps = false;
     m_defaultNormalTexture = renderer->createTexture2D(normDesc, flatNormalPixel);
+
+
+    FloraFramebufferDesc shadowDesc;
+    shadowDesc.width = 2048;
+    shadowDesc.height = 2048;
+    shadowDesc.colorFormat = FloraFramebufferFormat::NONE;
+    shadowDesc.depthFormat = FloraFramebufferFormat::DEPTH24_STENCIL8;
+    m_shadowFramebuffer = renderer->createFramebuffer(shadowDesc);
 }
 
 FloraEntity FloraScene::createEntity(const std::string& name)
@@ -149,6 +158,12 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
         lightData.numSpotLights = idx;
     }
 
+    glm::vec3 lightDir = glm::normalize(lightData.dirLight.direction);
+    glm::vec3 lightPos = -lightDir * 20.0f;
+    glm::mat4 lightView = glm::lookAt(lightPos, glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 lightProj = glm::orthoRH_ZO(-15.0f, 15.0f, -15.0f, 15.0f, 1.0f, 50.0f);
+    glm::mat4 lightSpaceMatrix = lightProj * lightView;
+
     lightData.cameraPos = m_camera->getPosition();
     lightData.specularStrength = 0.6f;
     lightData.shininess = 32.0f;
@@ -157,13 +172,43 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     renderer->bindConstantBuffer(m_lightBuffer.get(), 1);
 #pragma endregion
 
-    glm::mat4 view = m_camera->getViewMatrix();
-    glm::mat4 proj = m_camera->getProjectionMatrix(aspectRatio);
-
-    glm::mat4 viewProj = proj * view;
-
     auto meshPool = getPool<MeshRendererComponent>();
     if (!meshPool) return;
+
+    //Shadow pass
+    renderer->bindFramebuffer(m_shadowFramebuffer.get());
+    m_shadowFramebuffer->clear(0.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+
+    for (const auto& [entityId, meshRenderer] : meshPool->data) {
+        if (!meshRenderer.isVisible || (!meshRenderer.mesh && !meshRenderer.model)) continue;
+
+        auto& transform = getComponent<TransformComponent>(entityId);
+        glm::mat4 model = transform.getModelMatrix();
+
+        SceneTransformData shadowTransform;
+        shadowTransform.mvp = lightSpaceMatrix * model;
+        shadowTransform.model = model;
+
+        m_transformBuffer->updateStruct(shadowTransform);
+        renderer->bindConstantBuffer(m_transformBuffer.get(), 0);
+
+        if (meshRenderer.model) meshRenderer.model->draw(renderer);
+        else if (meshRenderer.mesh) meshRenderer.mesh->draw(renderer);
+    }
+
+    //Main camera pass
+    renderer->bindFramebuffer(nullptr);
+
+    lightData.lightSpaceMatrix = lightSpaceMatrix;
+    m_lightBuffer->updateStruct(lightData);
+    renderer->bindConstantBuffer(m_lightBuffer.get(), 1);
+
+    renderer->bindTexture(2, m_shadowFramebuffer->getDepthTexture());
+    renderer->bindSampler(2, nullptr);
+
+    glm::mat4 view = m_camera->getViewMatrix();
+    glm::mat4 proj = m_camera->getProjectionMatrix(aspectRatio);
+    glm::mat4 viewProj = proj * view;
 
     for (const auto& [entityId, meshRenderer] : meshPool->data) {
         if (!meshRenderer.isVisible || (!meshRenderer.mesh && !meshRenderer.model)) continue;
@@ -181,13 +226,11 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
         if (meshRenderer.model) {
             meshRenderer.model->draw(renderer);
         }
-
-        if (meshRenderer.mesh) {
+        else if (meshRenderer.mesh) {
             if (meshRenderer.material) {
                 if (meshRenderer.material->texture) {
                     renderer->bindTexture(0, meshRenderer.material->texture);
                 }
-
                 if (meshRenderer.material->normalMap) {
                     renderer->bindTexture(1, meshRenderer.material->normalMap);
                 }
@@ -196,14 +239,13 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
                 }
 
                 if (meshRenderer.material->sampler) {
-                    renderer->bindSampler(0,meshRenderer.material->sampler);
+                    renderer->bindSampler(0, meshRenderer.material->sampler);
                     renderer->bindSampler(1, meshRenderer.material->sampler);
                 }
             }
             meshRenderer.mesh->draw(renderer);
         }
-
-        
     }
+
 }
 
