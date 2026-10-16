@@ -43,6 +43,8 @@ cbuffer LightBuffer : register(b1)
     int u_NumSpotLights;
     float u_Shininess;
     float u_Pad;
+    float2 u_ShadowTexelSize;
+    float2 u_Pad2; 
 };
 
 Texture2D g_Texture : register(t0);
@@ -50,6 +52,7 @@ Texture2D g_NormalTexture : register(t1);
 Texture2D g_ShadowMap : register(t2);
 
 SamplerState g_Sampler : register(s0);
+SamplerState g_ShadowSampler : register(s2);
 
 struct VS_INPUT
 {
@@ -119,13 +122,13 @@ float CalcShadow(float4 fragPosLightSpace, float3 normal, float3 lightDir)
     float bias = max(0.005f * (1.0f - dot(normal, lightDir)), 0.001f);
     
     float shadow = 0.0f;
-    float2 texelSize = 1.0f / float2(2048.0f, 2048.0f);
+    float2 texelSize = u_ShadowTexelSize;
     
     for (int x = -1; x <= 1; ++x)
     {
         for (int y = -1; y <= 1; ++y)
         {
-            float pcfDepth = g_ShadowMap.Sample(g_Sampler, shadowUV + float2(x, y) * texelSize).r;
+            float pcfDepth = g_ShadowMap.Sample(g_ShadowSampler, shadowUV + float2(x, y) * texelSize).r;
             shadow += (currentDepth - bias > pcfDepth) ? 1.0f : 0.0f;
         }
 
@@ -214,6 +217,7 @@ float3 CalcSpotLight(SpotLightData light, float3 normal, float3 worldPos, float3
 float4 PSMain(PS_INPUT input) : SV_TARGET
 {
     float4 texColor = g_Texture.Sample(g_Sampler, input.uv);
+    texColor.rgb = pow(texColor.rgb, 2.2f);
     
     float3 N = normalize(input.normal);
     float3 T = normalize(input.tangent);
@@ -238,7 +242,7 @@ float4 PSMain(PS_INPUT input) : SV_TARGET
     }
     
     
-    
-
-    return float4(totalLight * texColor.rgb, texColor.a);
+    float3 finalColor = totalLight * texColor.rgb;
+    finalColor = pow(finalColor, 1 / 2.2f);
+    return float4(finalColor, texColor.a);
 }

@@ -39,6 +39,8 @@ FLORA_CONSTANT_BUFFER_STRUCT SceneLightData{
     int numSpotLights = 0;
     float shininess = 32.0f;
     float padding = 0.0f;
+    glm::vec2 shadowTexelSize = glm::vec2(1.0f / 2048.0f); 
+    glm::vec2 padding2 = glm::vec2(0.0f);                 
 };
 
 FloraScene::FloraScene(FloraRenderer* renderer)
@@ -69,6 +71,17 @@ FloraScene::FloraScene(FloraRenderer* renderer)
     shadowDesc.colorFormat = FloraFramebufferFormat::NONE;
     shadowDesc.depthFormat = FloraFramebufferFormat::DEPTH24_STENCIL8;
     m_shadowFramebuffer = renderer->createFramebuffer(shadowDesc);
+
+    FloraSamplerDesc shadowSampDesc;
+    shadowSampDesc.filter = FloraSamplerFilter::POINT;
+    shadowSampDesc.addressU = FloraSamplerAddressMode::CLAMP_TO_BORDER;
+    shadowSampDesc.addressV = FloraSamplerAddressMode::CLAMP_TO_BORDER;
+    shadowSampDesc.addressW = FloraSamplerAddressMode::CLAMP_TO_BORDER;
+    shadowSampDesc.useMipmaps = false;
+    m_shadowSampler = renderer->createSampler(shadowSampDesc);
+
+
+    m_shadowTexelSize = glm::vec2(1.0f / shadowDesc.width, 1.0f / shadowDesc.height);
 }
 
 FloraEntity FloraScene::createEntity(const std::string& name)
@@ -175,9 +188,13 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     auto meshPool = getPool<MeshRendererComponent>();
     if (!meshPool) return;
 
+    renderer->bindTexture(2, nullptr);
+
     //Shadow pass
     renderer->bindFramebuffer(m_shadowFramebuffer.get());
     m_shadowFramebuffer->clear(0.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+
+    lightData.shadowTexelSize = m_shadowTexelSize;
 
     for (const auto& [entityId, meshRenderer] : meshPool->data) {
         if (!meshRenderer.isVisible || (!meshRenderer.mesh && !meshRenderer.model)) continue;
@@ -204,7 +221,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     renderer->bindConstantBuffer(m_lightBuffer.get(), 1);
 
     renderer->bindTexture(2, m_shadowFramebuffer->getDepthTexture());
-    renderer->bindSampler(2, nullptr);
+    renderer->bindSampler(2, m_shadowSampler.get());
 
     glm::mat4 view = m_camera->getViewMatrix();
     glm::mat4 proj = m_camera->getProjectionMatrix(aspectRatio);

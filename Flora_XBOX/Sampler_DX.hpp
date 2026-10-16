@@ -21,6 +21,8 @@ inline D3D11_TEXTURE_ADDRESS_MODE floraAddressMoteToD3D11(FloraSamplerAddressMod
 	switch (mode) {
 	case FloraSamplerAddressMode::CLAMP_TO_EDGE:
 		return D3D11_TEXTURE_ADDRESS_CLAMP;
+	case FloraSamplerAddressMode::CLAMP_TO_BORDER:
+		return D3D11_TEXTURE_ADDRESS_BORDER;
 	case FloraSamplerAddressMode::MIRROR:
 		return D3D11_TEXTURE_ADDRESS_MIRROR;
 	case FloraSamplerAddressMode::REPEAT:
@@ -41,8 +43,13 @@ public:
 		samplerDesc.AddressW = floraAddressMoteToD3D11(desc.addressW);
 		samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
 		samplerDesc.MinLOD = 0;
-		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
+		samplerDesc.MaxLOD = desc.useMipmaps ? D3D11_FLOAT32_MAX : 0.0f;
 		samplerDesc.MaxAnisotropy = 16;
+
+		samplerDesc.BorderColor[0] = desc.borderColor[0];
+		samplerDesc.BorderColor[1] = desc.borderColor[1];
+		samplerDesc.BorderColor[2] = desc.borderColor[2];
+		samplerDesc.BorderColor[3] = desc.borderColor[3];
 
 		DX::ThrowIfFailed(
 			device->CreateSamplerState(&samplerDesc, &m_samplerState)

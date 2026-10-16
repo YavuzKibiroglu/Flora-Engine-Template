@@ -106,6 +106,10 @@ private:
 	std::unique_ptr<FloraTexture2D> m_defaultNormalTexture;
 	std::unique_ptr<FloraFramebuffer> m_shadowFramebuffer;
 
+	std::unique_ptr<FloraSampler> m_shadowSampler;
+
+	glm::vec2 m_shadowTexelSize = glm::vec2(0.0f);
+
 };
 
 template <typename T, typename... Args>

@@ -38,11 +38,13 @@ layout(std140) uniform type_LightBuffer
     int u_NumSpotLights;
     float u_Shininess;
     float u_Pad;
+    vec2 u_ShadowTexelSize;
+    vec2 u_Pad2;
 } LightBuffer;
 
 uniform sampler2D SPIRV_Cross_Combinedg_Textureg_Sampler;
 uniform sampler2D SPIRV_Cross_Combinedg_NormalTextureg_Sampler;
-uniform sampler2D SPIRV_Cross_Combinedg_ShadowMapg_Sampler;
+uniform sampler2D SPIRV_Cross_Combinedg_ShadowMapg_ShadowSampler;
 
 in vec3 out_var_POSITION;
 in vec3 out_var_NORMAL;
@@ -54,137 +56,137 @@ layout(location = 0) out vec4 out_var_SV_TARGET;
 
 void main()
 {
-    vec4 _84 = texture(SPIRV_Cross_Combinedg_Textureg_Sampler, out_var_TEXCOORD);
-    vec4 _91 = texture(SPIRV_Cross_Combinedg_NormalTextureg_Sampler, out_var_TEXCOORD);
-    vec3 _95 = normalize((_91.xyz * 2.0) - vec3(1.0));
-    vec3 _104 = normalize(((normalize(out_var_TANGENT) * _95.x) + (normalize(out_var_BITANGENT) * _95.y)) + (normalize(out_var_NORMAL) * _95.z));
-    vec3 _108 = normalize(LightBuffer.u_CameraPos - out_var_POSITION);
-    vec3 _117 = normalize(-LightBuffer.u_DirLight.direction);
-    float _119 = dot(_104, _117);
-    float _124 = dot(_104, normalize(_117 + _108));
-    float _202;
+    vec4 _90 = texture(SPIRV_Cross_Combinedg_Textureg_Sampler, out_var_TEXCOORD);
+    vec4 _99 = texture(SPIRV_Cross_Combinedg_NormalTextureg_Sampler, out_var_TEXCOORD);
+    vec3 _103 = normalize((_99.xyz * 2.0) - vec3(1.0));
+    vec3 _112 = normalize(((normalize(out_var_TANGENT) * _103.x) + (normalize(out_var_BITANGENT) * _103.y)) + (normalize(out_var_NORMAL) * _103.z));
+    vec3 _116 = normalize(LightBuffer.u_CameraPos - out_var_POSITION);
+    vec3 _125 = normalize(-LightBuffer.u_DirLight.direction);
+    float _127 = dot(_112, _125);
+    float _132 = dot(_112, normalize(_125 + _116));
+    float _212;
     do
     {
-        vec3 _138 = out_var_TEXCOORD1.xyz / vec3(out_var_TEXCOORD1.w);
-        float _141 = (_138.x * 0.5) + 0.5;
-        float _144 = (_138.y * 0.5) + 0.5;
-        vec2 _145 = vec2(_141, _144);
-        float _146 = _138.z;
-        bool _151;
-        if (!(_146 > 1.0))
+        vec3 _146 = out_var_TEXCOORD1.xyz / vec3(out_var_TEXCOORD1.w);
+        float _149 = (_146.x * 0.5) + 0.5;
+        float _152 = (_146.y * 0.5) + 0.5;
+        vec2 _153 = vec2(_149, _152);
+        float _154 = _146.z;
+        bool _159;
+        if (!(_154 > 1.0))
         {
-            _151 = _141 < 0.0;
+            _159 = _149 < 0.0;
         }
         else
         {
-            _151 = true;
+            _159 = true;
         }
-        bool _156;
-        if (!_151)
+        bool _164;
+        if (!_159)
         {
-            _156 = _141 > 1.0;
-        }
-        else
-        {
-            _156 = true;
-        }
-        bool _161;
-        if (!_156)
-        {
-            _161 = _144 < 0.0;
+            _164 = _149 > 1.0;
         }
         else
         {
-            _161 = true;
+            _164 = true;
         }
-        bool _166;
-        if (!_161)
+        bool _169;
+        if (!_164)
         {
-            _166 = _144 > 1.0;
+            _169 = _152 < 0.0;
         }
         else
         {
-            _166 = true;
+            _169 = true;
         }
-        if (_166)
+        bool _174;
+        if (!_169)
         {
-            _202 = 0.0;
+            _174 = _152 > 1.0;
+        }
+        else
+        {
+            _174 = true;
+        }
+        if (_174)
+        {
+            _212 = 0.0;
             break;
         }
-        float _170 = 0.004999999888241291046142578125 * (1.0 - _119);
-        float _171 = isnan(0.001000000047497451305389404296875) ? _170 : (isnan(_170) ? 0.001000000047497451305389404296875 : max(_170, 0.001000000047497451305389404296875));
-        float _173;
-        int _176;
-        _173 = 0.0;
-        _176 = -1;
-        float _174;
-        for (; _176 <= 1; _173 = _174, _176++)
+        float _178 = 0.004999999888241291046142578125 * (1.0 - _127);
+        float _179 = isnan(0.001000000047497451305389404296875) ? _178 : (isnan(_178) ? 0.001000000047497451305389404296875 : max(_178, 0.001000000047497451305389404296875));
+        float _183;
+        int _186;
+        _183 = 0.0;
+        _186 = -1;
+        float _184;
+        for (; _186 <= 1; _183 = _184, _186++)
         {
-            _174 = _173;
-            for (int _184 = -1; _184 <= 1; )
+            _184 = _183;
+            for (int _194 = -1; _194 <= 1; )
             {
-                _174 += float((_146 - _171) > texture(SPIRV_Cross_Combinedg_ShadowMapg_Sampler, _145 + (vec2(float(_176), float(_184)) * vec2(0.00048828125))).x);
-                _184++;
+                _184 += float((_154 - _179) > texture(SPIRV_Cross_Combinedg_ShadowMapg_ShadowSampler, _153 + (vec2(float(_186), float(_194)) * LightBuffer.u_ShadowTexelSize)).x);
+                _194++;
                 continue;
             }
         }
-        _202 = _173 * 0.111111111938953399658203125;
+        _212 = _183 * 0.111111111938953399658203125;
         break;
     } while(false);
-    vec3 _208;
-    _208 = (LightBuffer.u_DirLight.color * LightBuffer.u_DirLight.ambientStrength) + (((LightBuffer.u_DirLight.color * (isnan(0.0) ? _119 : (isnan(_119) ? 0.0 : max(_119, 0.0)))) + (LightBuffer.u_DirLight.color * (LightBuffer.u_SpecularStrength * pow(isnan(0.0) ? _124 : (isnan(_124) ? 0.0 : max(_124, 0.0)), LightBuffer.u_Shininess)))) * (1.0 - _202));
-    vec3 _209;
-    for (int _211 = 0; _211 < LightBuffer.u_NumPointLights; _208 = _209, _211++)
+    vec3 _218;
+    _218 = (LightBuffer.u_DirLight.color * LightBuffer.u_DirLight.ambientStrength) + (((LightBuffer.u_DirLight.color * (isnan(0.0) ? _127 : (isnan(_127) ? 0.0 : max(_127, 0.0)))) + (LightBuffer.u_DirLight.color * (LightBuffer.u_SpecularStrength * pow(isnan(0.0) ? _132 : (isnan(_132) ? 0.0 : max(_132, 0.0)), LightBuffer.u_Shininess)))) * (1.0 - _212));
+    vec3 _219;
+    for (int _221 = 0; _221 < LightBuffer.u_NumPointLights; _218 = _219, _221++)
     {
-        vec3 _252;
+        vec3 _262;
         do
         {
-            vec3 _229 = LightBuffer.u_PointLights[_211].position - out_var_POSITION;
-            float _230 = length(_229);
-            if (_230 >= LightBuffer.u_PointLights[_211].range)
+            vec3 _239 = LightBuffer.u_PointLights[_221].position - out_var_POSITION;
+            float _240 = length(_239);
+            if (_240 >= LightBuffer.u_PointLights[_221].range)
             {
-                _252 = vec3(0.0);
+                _262 = vec3(0.0);
                 break;
             }
-            vec3 _234 = normalize(_229);
-            float _237 = clamp(1.0 - (_230 / LightBuffer.u_PointLights[_211].range), 0.0, 1.0);
-            float _240 = dot(_104, _234);
-            float _245 = dot(_104, normalize(_234 + _108));
-            _252 = ((LightBuffer.u_PointLights[_211].color * (isnan(0.0) ? _240 : (isnan(_240) ? 0.0 : max(_240, 0.0)))) + (LightBuffer.u_PointLights[_211].color * (LightBuffer.u_SpecularStrength * pow(isnan(0.0) ? _245 : (isnan(_245) ? 0.0 : max(_245, 0.0)), LightBuffer.u_Shininess)))) * ((_237 * _237) * LightBuffer.u_PointLights[_211].intensity);
+            vec3 _244 = normalize(_239);
+            float _247 = clamp(1.0 - (_240 / LightBuffer.u_PointLights[_221].range), 0.0, 1.0);
+            float _250 = dot(_112, _244);
+            float _255 = dot(_112, normalize(_244 + _116));
+            _262 = ((LightBuffer.u_PointLights[_221].color * (isnan(0.0) ? _250 : (isnan(_250) ? 0.0 : max(_250, 0.0)))) + (LightBuffer.u_PointLights[_221].color * (LightBuffer.u_SpecularStrength * pow(isnan(0.0) ? _255 : (isnan(_255) ? 0.0 : max(_255, 0.0)), LightBuffer.u_Shininess)))) * ((_247 * _247) * LightBuffer.u_PointLights[_221].intensity);
             break;
         } while(false);
-        _209 = _208 + _252;
+        _219 = _218 + _262;
     }
-    vec3 _254;
-    _254 = _208;
-    vec3 _255;
-    for (int _257 = 0; _257 < LightBuffer.u_NumSpotLights; _254 = _255, _257++)
+    vec3 _264;
+    _264 = _218;
+    vec3 _265;
+    for (int _267 = 0; _267 < LightBuffer.u_NumSpotLights; _264 = _265, _267++)
     {
-        vec3 _312;
+        vec3 _322;
         do
         {
-            vec3 _279 = LightBuffer.u_SpotLights[_257].position - out_var_POSITION;
-            float _280 = length(_279);
-            if (_280 >= LightBuffer.u_SpotLights[_257].range)
+            vec3 _289 = LightBuffer.u_SpotLights[_267].position - out_var_POSITION;
+            float _290 = length(_289);
+            if (_290 >= LightBuffer.u_SpotLights[_267].range)
             {
-                _312 = vec3(0.0);
+                _322 = vec3(0.0);
                 break;
             }
-            vec3 _284 = normalize(_279);
-            float _291 = clamp((dot(_284, normalize(-LightBuffer.u_SpotLights[_257].direction)) - LightBuffer.u_SpotLights[_257].outerCutoff) / (LightBuffer.u_SpotLights[_257].innerCutoff - LightBuffer.u_SpotLights[_257].outerCutoff), 0.0, 1.0);
-            if (_291 <= 0.0)
+            vec3 _294 = normalize(_289);
+            float _301 = clamp((dot(_294, normalize(-LightBuffer.u_SpotLights[_267].direction)) - LightBuffer.u_SpotLights[_267].outerCutoff) / (LightBuffer.u_SpotLights[_267].innerCutoff - LightBuffer.u_SpotLights[_267].outerCutoff), 0.0, 1.0);
+            if (_301 <= 0.0)
             {
-                _312 = vec3(0.0);
+                _322 = vec3(0.0);
                 break;
             }
-            float _297 = clamp(1.0 - (_280 / LightBuffer.u_SpotLights[_257].range), 0.0, 1.0);
-            float _300 = dot(_104, _284);
-            float _305 = dot(_104, normalize(_284 + _108));
-            _312 = ((LightBuffer.u_SpotLights[_257].color * (isnan(0.0) ? _300 : (isnan(_300) ? 0.0 : max(_300, 0.0)))) + (LightBuffer.u_SpotLights[_257].color * (LightBuffer.u_SpecularStrength * pow(isnan(0.0) ? _305 : (isnan(_305) ? 0.0 : max(_305, 0.0)), LightBuffer.u_Shininess)))) * ((_297 * _297) * _291);
+            float _307 = clamp(1.0 - (_290 / LightBuffer.u_SpotLights[_267].range), 0.0, 1.0);
+            float _310 = dot(_112, _294);
+            float _315 = dot(_112, normalize(_294 + _116));
+            _322 = ((LightBuffer.u_SpotLights[_267].color * (isnan(0.0) ? _310 : (isnan(_310) ? 0.0 : max(_310, 0.0)))) + (LightBuffer.u_SpotLights[_267].color * (LightBuffer.u_SpecularStrength * pow(isnan(0.0) ? _315 : (isnan(_315) ? 0.0 : max(_315, 0.0)), LightBuffer.u_Shininess)))) * ((_307 * _307) * _301);
             break;
         } while(false);
-        _255 = _254 + _312;
+        _265 = _264 + _322;
     }
-    out_var_SV_TARGET = vec4(_254 * _84.xyz, _84.w);
+    out_var_SV_TARGET = vec4(pow(_264 * pow(_90.xyz, vec3(2.2000000476837158203125)).xyz, vec3(0.454545438289642333984375)), _90.w);
 }
 

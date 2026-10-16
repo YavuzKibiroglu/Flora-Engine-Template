@@ -44,6 +44,8 @@ layout(std140) uniform type_LightBuffer
     int u_NumSpotLights;
     float u_Shininess;
     float u_Pad;
+    vec2 u_ShadowTexelSize;
+    vec2 u_Pad2;
 } LightBuffer;
 
 layout(location = 0) in vec3 in_var_POSITION;

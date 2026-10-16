@@ -60,21 +60,21 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	m_trollEntity.getTransform().scale = glm::vec3(0.01f);
 	m_trollEntity.addComponent<MeshRendererComponent>(m_trollModel);
 
-	FloraEntity sun = m_scene->createEntity("Sun");
-	sun.addComponent<DirectionalLightComponent>(
-		glm::vec3(0.0f, 0.0f, -1.0f), // Direction: camera towards model
-		glm::vec3(1.0f, 1.0f, 1.0f),    // Bright white
-		0.6f                            // Ambient
+	FloraEntity sunEntity = m_scene->createEntity("Sun");
+
+	sunEntity.addComponent<DirectionalLightComponent>(
+		glm::vec3(-0.4f, -1.0f, -0.3f), // Sun shining from camera towards model
+		glm::vec3(1.0f, 1.0f, 1.0f),  // Bright white
+		0.01f                          // ambient light
 	);
 
 	auto planeMesh = FloraMesh::createPlane(m_renderer.get(), 20.0f, 20.0f, 10.0f);
 	auto planeMaterial = std::make_shared<FloraMaterial>(m_texture.get(), m_sampler.get());
 
-	FloraEntity floorEntity = m_scene.get()->createEntity("Floor");
+	FloraEntity floorEntity = m_scene->createEntity("Floor");
 	floorEntity.getTransform().position = glm::vec3(0.0f, -3.5f, 0.0f);
 	floorEntity.addComponent<MeshRendererComponent>(planeMesh, planeMaterial);
 
-	// 1. Red Point Light placed on the right:
 	FloraEntity redLamp = m_scene->createEntity("Red Lamp");
 	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);
 	redLamp.addComponent<PointLightComponent>(
@@ -83,16 +83,15 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		8.0f                          // Range
 	);
 
-	// 2. Cyan / Blue Spot Light shining from above:
 	FloraEntity spotLight = m_scene->createEntity("Flashlight");
 	spotLight.getTransform().position = glm::vec3(0.0f, 2.5f, 0.0f);
 	spotLight.addComponent<SpotLightComponent>(
-		glm::vec3(0.0f, -1.0f, 0.0f), // Direction: Downward
+		glm::vec3(0.0f, -1.0f, 0.0f), // Direction: Pointing down
 		glm::vec3(0.2f, 0.6f, 1.0f),  // Color: Cyan/Blue
 		4.0f,                          // Intensity
 		10.0f,                         // Range
-		15.0f,                         // Inner angle (deg)
-		25.0f                          // Outer angle (deg)
+		15.0f,                         // Inner angle
+		25.0f                          // Outer angle 
 	);
 }
 
