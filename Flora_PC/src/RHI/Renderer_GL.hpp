@@ -6,12 +6,13 @@
 #include "GLMemory.hpp"
 #include "Sampler_GL.hpp"
 #include "Texture_GL.hpp"
+#include "Framebuffer_GL.hpp"
 
 
 class Renderer_GL : public FloraRenderer {
 
 public:
-	Renderer_GL() {
+	Renderer_GL(FloraWindow* window) : m_window(window) {
 		glGenVertexArrays(1, &m_defaultVAO);
 		glBindVertexArray(m_defaultVAO);
 
@@ -34,6 +35,7 @@ public:
 	}
 
 	void setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height) override {
+
 		glViewport(static_cast<GLint>(x),
 			static_cast<GLint>(y),
 			static_cast<GLsizei>(width),
@@ -144,6 +146,23 @@ public:
 		}
 	}
 
+	std::unique_ptr<FloraFramebuffer> createFramebuffer(const FloraFramebufferDesc& desc) override {
+		return std::make_unique<Framebuffer_GL>(desc);
+	}
+
+	void bindFramebuffer(FloraFramebuffer* framebuffer) override {
+		if (framebuffer) {
+			framebuffer->bind();
+		}
+		else {
+			glBindFramebuffer(GL_FRAMEBUFFER, 0);
+			if (m_window) {
+				glViewport(0, 0, m_window->getWidth(), m_window->getHeight());
+			}
+			
+		}
+	}
+
 	std::unique_ptr<FloraTexture2D> createTexture2D(const FloraTextureDesc& desc, const void* data = nullptr) override {
 		return std::make_unique<Texture_GL>(desc, data);
 	}
@@ -190,6 +209,8 @@ public:
 private:
 	GLuint m_defaultVAO = 0;
 	GLenum glTopology = GL_TRIANGLES;
+	FloraWindow* m_window = nullptr;
+	FloraFramebuffer* m_currentFramebuffer = nullptr;
 };
 
 #endif // !RENDERER_GL_HPP

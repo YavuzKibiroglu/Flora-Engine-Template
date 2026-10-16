@@ -12,6 +12,7 @@ enum class FloraSamplerFilter : uint8_t {
 enum class FloraSamplerAddressMode : uint8_t {
 	REPEAT,
 	CLAMP_TO_EDGE,
+	CLAMP_TO_BORDER,
 	MIRROR
 };
 
@@ -20,6 +21,8 @@ struct FloraSamplerDesc {
 	FloraSamplerAddressMode addressU = FloraSamplerAddressMode::REPEAT;
 	FloraSamplerAddressMode addressV = FloraSamplerAddressMode::REPEAT;
 	FloraSamplerAddressMode addressW = FloraSamplerAddressMode::REPEAT;
+	bool useMipmaps = true;
+	float borderColor[4] = { 1.0f,1.0f,1.0f,1.0f };
 };
 
 class FloraSampler {

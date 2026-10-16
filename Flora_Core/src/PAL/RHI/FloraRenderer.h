@@ -8,6 +8,7 @@
 #include "FloraVertexLayout.h"
 #include "FloraTexture2D.h"
 #include "FloraSampler.h"
+#include "FloraFramebuffer.h"
 
 enum class FloraPrimitiveTopology : uint8_t {
 	TRIANGLE_LIST,
@@ -37,6 +38,9 @@ public:
 	virtual void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) = 0;
 	virtual void bindVertexBuffer(FloraBuffer* buffer, const FloraVertexLayout& layout,uint32_t slot = 0) = 0;
 	virtual void bindIndexBuffer(FloraBuffer* buffer, uint32_t offset = 0) = 0;
+
+	virtual std::unique_ptr<FloraFramebuffer> createFramebuffer(const FloraFramebufferDesc& desc) = 0;
+	virtual void bindFramebuffer(FloraFramebuffer* framebuffer) = 0;
 
 	virtual std::unique_ptr<FloraTexture2D> createTexture2D(const FloraTextureDesc& desc, const void* data = nullptr) = 0;
 	virtual std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) = 0;

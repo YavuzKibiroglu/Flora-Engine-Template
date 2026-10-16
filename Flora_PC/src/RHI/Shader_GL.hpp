@@ -50,6 +50,8 @@ public:
 		if (locTex != -1) glUniform1i(locTex, 0);
 		GLint locNorm = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_NormalTextureg_Sampler");
 		if (locNorm != -1) glUniform1i(locNorm, 1);
+		GLint locShadow = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_ShadowMapg_ShadowSampler");
+		if (locShadow != -1) glUniform1i(locShadow, 2);
 		glUseProgram(0);
 
 

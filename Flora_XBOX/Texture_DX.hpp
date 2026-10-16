@@ -64,6 +64,10 @@ public:
 
 	}
 
+	Texture_DX(Microsoft::WRL::ComPtr<ID3D11Texture2D> texture,
+		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv,
+		const FloraTextureDesc& desc) : FloraTexture2D(desc),m_texture(texture),m_srv(srv) { }
+
 	~Texture_DX() override = default;
 
 	ID3D11ShaderResourceView* getSRV() const { return m_srv.Get(); }

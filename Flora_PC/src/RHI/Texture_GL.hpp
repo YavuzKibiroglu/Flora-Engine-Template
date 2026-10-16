@@ -50,6 +50,8 @@ public:
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
+	Texture_GL(GLuint id, const FloraTextureDesc& desc) : FloraTexture2D(desc), m_id(id) {}
+
 	~Texture_GL() override {
 		if (m_id != 0) {
 			glDeleteTextures(1, &m_id);

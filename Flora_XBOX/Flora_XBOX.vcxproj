@@ -224,6 +224,7 @@
     <ClInclude Include="DirectMemory.hpp" />
     <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="FileSystem_Xbox.hpp" />
+    <ClInclude Include="Framebuffer_DX.hpp" />
     <ClInclude Include="Gamepad_Xbox.hpp" />
     <ClInclude Include="Input_XBOX.hpp" />
     <ClInclude Include="Keyboard_XBOX.hpp" />
