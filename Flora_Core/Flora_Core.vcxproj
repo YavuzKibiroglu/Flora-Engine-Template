@@ -84,6 +84,8 @@
     <ClInclude Include="src\physics\CollisionMesh.h" />
     <ClInclude Include="src\physics\CollisionModel.h" />
     <ClInclude Include="src\physics\environment.h" />
+    <ClInclude Include="src\physics\FloraGeometry.h" />
+    <ClInclude Include="src\physics\PhysicsComponents.hpp" />
     <ClInclude Include="src\physics\rigidbody.h" />
     <ClInclude Include="src\Scene.h" />
     <ClInclude Include="src\scene\Components.h" />

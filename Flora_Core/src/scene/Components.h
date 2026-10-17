@@ -7,6 +7,7 @@
 #include "FloraMesh.h"
 #include "FloraMaterial.h"
 #include "FloraModel.h"
+#include "../physics/PhysicsComponents.hpp"
 
 struct TransformComponent {
 	glm::vec3 position = glm::vec3(0.0f);
