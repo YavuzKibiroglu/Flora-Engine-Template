@@ -45,7 +45,7 @@ struct SphereColliderComponent {
 
 	SphereColliderComponent() = default;
 	explicit SphereColliderComponent(float r, const glm::vec3& offset = glm::vec3(0.0f))
-		: radius(r), centerOffset(offset){}
+		: radius(r), centerOffset(offset) {}
 
 	BoundingSphere getWorldSphere(const glm::vec3& entityPos, const glm::vec3& entityScale) const {
 		return BoundingSphere(entityPos + centerOffset, radius * glm::max(entityScale.x, glm::max(entityScale.y, entityScale.z)));
@@ -67,7 +67,6 @@ struct BoxColliderComponent {
 	}
 };
 
-
 struct PlaneColliderComponent {
 	glm::vec3 normal = glm::vec3(0.0f, 1.0f, 0.0f);
 	float distance = 0.0f;
@@ -77,6 +76,4 @@ struct PlaneColliderComponent {
 		: normal(glm::normalize(n)), distance(d) {}
 };
 
-
 #endif // !FLORA_PHYSICS_COMPONENTS_HPP
-

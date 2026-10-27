@@ -15,6 +15,9 @@
 #include "../PAL/RHI/FloraFramebuffer.h"
 
 class FloraScene {
+
+	friend class FloraPhysicsSystem;
+
 public:
 	FloraScene(FloraRenderer* renderer);
 	~FloraScene() = default;

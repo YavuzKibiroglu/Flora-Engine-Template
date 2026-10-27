@@ -2,6 +2,9 @@
 #define FLORA_GEOMETRY_H
 
 #include <glm/glm.hpp>
+#ifndef GLM_ENABLE_EXPERIMENTAL
+#define GLM_ENABLE_EXPERIMENTAL
+#endif
 #include <glm/gtx/norm.hpp>
 
 struct AABB {

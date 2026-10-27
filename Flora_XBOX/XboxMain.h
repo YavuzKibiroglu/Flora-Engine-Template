@@ -22,6 +22,8 @@
 #include "scene/FloraMesh.h"
 #include "scene/FloraMaterial.h"
 #include "scene/FloraModel.h"
+#include "physics/FloraPhysicsSystem.h"
+#include "memory/LinearArena.h"
 
 class Input_Xbox;
 class Window_Xbox;
@@ -54,7 +56,11 @@ private:
 	std::unique_ptr<FloraScene> m_scene;
 	FloraEntity m_cubeEntity;
 	std::shared_ptr<FloraModel> m_trollModel;
+	std::shared_ptr<FloraModel> m_sphereModel;
 	FloraEntity m_trollEntity;
+
+	FloraPhysicsSystem m_physicsSystem;
+	std::unique_ptr<FloraLinearArena> m_frameArena;
 
 	float m_totalTime = 0.0f;
 	std::chrono::steady_clock::time_point m_lastTime;

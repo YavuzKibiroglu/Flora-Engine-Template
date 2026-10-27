@@ -18,6 +18,8 @@
 #include "scene/FloraScene.h"
 #include "scene/FloraMesh.h"
 #include "scene/FloraMaterial.h"
+#include "physics/FloraPhysicsSystem.h"
+#include "memory/LinearArena.h"
 
 Window_PC* window = nullptr;
 Input_PC* input = nullptr;
@@ -68,9 +70,12 @@ int main() {
 	FloraEntity cubeEntity = floraScene.createEntity("Crate");
 	cubeEntity.addComponent<MeshRendererComponent>(cubeMesh, cubeMaterial);
 
-	cubeEntity.getTransform().position = glm::vec3(-2.5f, 0.0f, 0.0f);
+	cubeEntity.getTransform().position = glm::vec3(-2.5f, 5.0f, 0.0f);
+	cubeEntity.addComponent<RigidBodyComponent>(2.0f, 0.1f, true);
+	cubeEntity.addComponent<BoxColliderComponent>(glm::vec3(0.5f));
 
 	auto trollModel = FloraModel::loadFromFile(renderer, "assets/models/lotr_troll/scene.gltf");
+	auto sphereModel = FloraModel::loadFromFile(renderer, "assets/models/sphere/scene.gltf");
 
 	FloraEntity trollEntity = floraScene.createEntity("Troll");
 	trollEntity.getTransform().position = glm::vec3(0.0f, -1.5f, 0.0f);
@@ -91,6 +96,7 @@ int main() {
 	FloraEntity floorEntity = floraScene.createEntity("Floor");
 	floorEntity.getTransform().position = glm::vec3(0.0f, -3.5f, 0.0f);
 	floorEntity.addComponent<MeshRendererComponent>(planeMesh, planeMaterial);
+	floorEntity.addComponent<PlaneColliderComponent>(glm::vec3(0.0f, 1.0f, 0.0f), 0.0f);
 
 	FloraEntity redLamp = floraScene.createEntity("Red Lamp");
 	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);
@@ -112,6 +118,9 @@ int main() {
 	);
 
 
+
+	FloraLinearArena frameArena(FLORA_MB(4));
+	FloraPhysicsSystem physicsSystem;
 
 	float lastFrame = 0.0f;
 
@@ -142,8 +151,23 @@ int main() {
 			if (input->getKeyboard()->keyWentDown(FloraKey::Escape)) {
 				window->setShouldCloseWindow(true);
 			}
+
+			if (input->getKeyboard()->keyWentDown(FloraKey::F)) {
+				static int ballCount = 0;
+				FloraEntity ball = floraScene.createEntity("Ball_" + std::to_string(++ballCount));
+				const float ballRadius = 0.35f;
+				ball.getTransform().position = camera->getPosition() + camera->getForward() * 0.8f;
+				ball.getTransform().scale = glm::vec3(ballRadius);
+				ball.addComponent<MeshRendererComponent>(sphereModel);
+
+				auto& rb = ball.addComponent<RigidBodyComponent>(1.5f, 0.75f, true);
+				rb.velocity = camera->getForward() * 20.0f;
+				ball.addComponent<SphereColliderComponent>(1.0f);
+			}
 		}
 		camera->move(forward, strafe, up, dt);
+
+		physicsSystem.update(&floraScene, dt, frameArena);
 
 		if (input->getMouse() != nullptr) {
 			float dx = (float)input->getMouse()->getDX();
@@ -163,9 +187,9 @@ int main() {
 		if (height == 0) height = 1;
 		float aspect = (float)width / (float)height;
 
-		cubeEntity.getTransform().rotation.x += 30.0f * dt;
-		cubeEntity.getTransform().rotation.y += 30.0f * dt;
-		cubeEntity.getTransform().rotation.z += 30.0f * dt;
+		// cubeEntity.getTransform().rotation.x += 30.0f * dt;
+		// cubeEntity.getTransform().rotation.y += 30.0f * dt;
+		// cubeEntity.getTransform().rotation.z += 30.0f * dt;
 
 		// Frame rendering:
 		renderer->beginFrame();
@@ -179,6 +203,8 @@ int main() {
 
 		// Swap front and back buffers:
 		window->update();
+
+		frameArena.reset();
 	}
 
 	delete renderer;

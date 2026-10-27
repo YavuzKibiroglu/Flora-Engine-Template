@@ -9,6 +9,7 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	Window_Xbox* window) : m_deviceResources(deviceResources), m_input(input), m_window(window)
 {
 	m_renderer = std::make_unique<Renderer_DX>(m_deviceResources);
+	m_frameArena = std::make_unique<FloraLinearArena>(FLORA_MB(4));
 	m_camera = std::make_shared<FloraCamera>(glm::vec3(0.0f, 0.0f, 3.0f));
 
 	m_scene = std::make_unique<FloraScene>(m_renderer.get());
@@ -51,9 +52,12 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 
 	m_cubeEntity = m_scene->createEntity("Crate");
 	m_cubeEntity.addComponent<MeshRendererComponent>(cubeMesh, cubeMaterial);
-	m_cubeEntity.getTransform().position = glm::vec3(-2.5f, 0.0f, 0.0f);
+	m_cubeEntity.getTransform().position = glm::vec3(-2.5f, 5.0f, 0.0f);
+	m_cubeEntity.addComponent<RigidBodyComponent>(2.0f, 0.6f, true);
+	m_cubeEntity.addComponent<BoxColliderComponent>(glm::vec3(0.5f));
 
 	m_trollModel = FloraModel::loadFromFile(m_renderer.get(), "Assets/models/lotr_troll/scene.gltf");
+	m_sphereModel = FloraModel::loadFromFile(m_renderer.get(), "Assets/models/sphere/scene.gltf");
 
 	m_trollEntity = m_scene->createEntity("Troll");
 	m_trollEntity.getTransform().position = glm::vec3(0.0f, -1.5f, 0.0f);
@@ -74,6 +78,7 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	FloraEntity floorEntity = m_scene->createEntity("Floor");
 	floorEntity.getTransform().position = glm::vec3(0.0f, -3.5f, 0.0f);
 	floorEntity.addComponent<MeshRendererComponent>(planeMesh, planeMaterial);
+	floorEntity.addComponent<PlaneColliderComponent>(glm::vec3(0.0f, 1.0f, 0.0f), 0.0f);
 
 	FloraEntity redLamp = m_scene->createEntity("Red Lamp");
 	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);
@@ -185,6 +190,19 @@ void XboxMain::update()
 			if (m_input->getKeyboard()->key(FloraKey::Space)) up += 1.0f;
 			if (m_input->getKeyboard()->key(FloraKey::Shift)) up -= 1.0f;
 			if (m_input->getKeyboard()->key(FloraKey::Escape)) m_window->setWindowClosed(true);
+
+			if (m_input->getKeyboard()->keyWentDown(FloraKey::F)) {
+				static int ballCount = 0;
+				FloraEntity ball = m_scene->createEntity("Ball_" + std::to_string(++ballCount));
+				const float ballRadius = 0.35f;
+				ball.getTransform().position = m_camera->getPosition() + m_camera->getForward() * 0.8f;
+				ball.getTransform().scale = glm::vec3(ballRadius);
+				ball.addComponent<MeshRendererComponent>(m_sphereModel);
+
+				auto& rb = ball.addComponent<RigidBodyComponent>(1.5f, 0.75f, true);
+				rb.velocity = m_camera->getForward() * 20.0f;
+				ball.addComponent<SphereColliderComponent>(1.0f);
+			}
 		}
 
 		if (m_input->getGamepad() != nullptr) {
@@ -220,9 +238,12 @@ void XboxMain::update()
 		}
 	}
 
-	m_cubeEntity.getTransform().rotation.x += 30.0f * dt;
-	m_cubeEntity.getTransform().rotation.y += 30.0f * dt;
-	m_cubeEntity.getTransform().rotation.z += 30.0f * dt;
+	m_physicsSystem.update(m_scene.get(), dt, *m_frameArena);
+	m_frameArena->reset();
+
+	// m_cubeEntity.getTransform().rotation.x += 30.0f * dt;
+	// m_cubeEntity.getTransform().rotation.y += 30.0f * dt;
+	// m_cubeEntity.getTransform().rotation.z += 30.0f * dt;
 
 }
 
