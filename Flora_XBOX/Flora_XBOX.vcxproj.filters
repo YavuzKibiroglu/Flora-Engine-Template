@@ -1,0 +1,172 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tga;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{caa5f476-89f6-416e-a0f7-a521e529633e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Launch Module">
+      <UniqueIdentifier>{b1281278-16ae-41da-b2f7-6c73e3b8b053}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Helpers">
+      <UniqueIdentifier>{84fa47e1-55a1-4513-baca-cbf2f7d3a67d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\PAL">
+      <UniqueIdentifier>{6d905d18-2523-43d9-9ae2-e50121c39319}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\PAL\Window">
+      <UniqueIdentifier>{731de5a3-cb5e-432c-af64-5b0bffbf310f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\PAL\IO">
+      <UniqueIdentifier>{5771c62f-0499-4824-8721-abdbdc2fcf32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\PAL\RHI">
+      <UniqueIdentifier>{16949241-4c19-47f9-bc82-7dc79763322f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{098b9c88-89dd-4239-a1e8-a89a012a6920}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Shaders">
+      <UniqueIdentifier>{84b28332-a2d4-41a5-ba6c-f81105917abd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Textures">
+      <UniqueIdentifier>{72559c80-f88e-40db-86b6-d8f60dca0458}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="XboxMain.cpp">
+      <Filter>src\Launch Module</Filter>
+    </ClCompile>
+    <ClCompile Include="App.cpp">
+      <Filter>src\Launch Module</Filter>
+    </ClCompile>
+    <ClCompile Include="DeviceResources.cpp">
+      <Filter>src\Helpers</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="targetver.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="XboxMain.h">
+      <Filter>src\Launch Module</Filter>
+    </ClInclude>
+    <ClInclude Include="App.h">
+      <Filter>src\Launch Module</Filter>
+    </ClInclude>
+    <ClInclude Include="DeviceResources.h">
+      <Filter>src\Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="Window_Xbox.hpp">
+      <Filter>src\PAL\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectXHelper.h">
+      <Filter>src\Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="Keyboard_XBOX.hpp">
+      <Filter>src\PAL\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Input_XBOX.hpp">
+      <Filter>src\PAL\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Gamepad_Xbox.hpp">
+      <Filter>src\PAL\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="DirectMemory.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+    <ClInclude Include="FileSystem_Xbox.hpp">
+      <Filter>src\PAL\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Shader_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sampler_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+    <ClInclude Include="Texture_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+    <ClInclude Include="Mouse_Xbox.hpp">
+      <Filter>src\PAL\IO</Filter>
+    </ClInclude>
+    <ClInclude Include="Framebuffer_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\LockScreenLogo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\SplashScreen.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Square44x44Logo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Square150x150Logo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\StoreLogo.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\Wide310x150Logo.scale-200.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\textures\container.jpg">
+      <Filter>Assets\Textures</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_baseColor.jpeg">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_baseColor.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_normal.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_metallicRoughness.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_emissive.jpeg">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_normal.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\models\lotr_troll\textures\TEX_pants_metallicRoughness.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\shaders\triangle_vs.cso">
+      <Filter>Assets\Shaders</Filter>
+    </None>
+    <None Include="Assets\shaders\triangle_ps.cso">
+      <Filter>Assets\Shaders</Filter>
+    </None>
+    <None Include="assimp-vc143-mtd.dll" />
+    <None Include="Assets\models\lotr_troll\scene.gltf" />
+    <None Include="Assets\models\lotr_troll\scene.bin">
+      <Filter>Resource Files</Filter>
+    </None>
+  </ItemGroup>
+</Project>

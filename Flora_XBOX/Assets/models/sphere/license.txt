@@ -1,0 +1,11 @@
+Model Information:
+* title:	Sphere
+* source:	https://sketchfab.com/3d-models/sphere-cb3372617eed4014b4b1dc68e35b23bf
+* author:	matejv (https://sketchfab.com/matejv)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Sphere" (https://sketchfab.com/3d-models/sphere-cb3372617eed4014b4b1dc68e35b23bf) by matejv (https://sketchfab.com/matejv) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

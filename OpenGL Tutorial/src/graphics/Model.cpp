@@ -1,5 +1,5 @@
 #include "Model.h"
-#include "../physics/environment.h"
+#include "physics/environment.h"
 #include "../Scene.h"
 
 
@@ -109,7 +109,7 @@ void Model::render(Shader shader,float dt,Scene* scene) {
 		std::vector<glm::mat4> models(currentNoInstances);
 		std::vector<glm::mat3> normalModels(currentNoInstances);
 
-		bool doUpdate = State::isActive(&switches, DYNAMIC);
+		bool doUpdate = State::isActive(&switches, DYNAMIC_REDACTED);
 
 		for (int i = 0; i < currentNoInstances; i++) {
 			if (doUpdate)

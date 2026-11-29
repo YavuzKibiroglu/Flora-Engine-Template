@@ -7,7 +7,6 @@
 
 #include "io/Joystick.h"
 
-
 #include "graphics/Texture.h"
 #include "graphics/Model.h"
 #include "graphics/Cubemap.h"
@@ -26,6 +25,7 @@
 #include "physics/CollisionMesh.h"
 
 #include "algorithms/States.hpp"
+
 
 #include <ft2build.h>
 
@@ -66,13 +66,14 @@ int main()
 {
 	std::cout <<"Hello World" << std::endl;
 
-
-	scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
+	//scene = Scene(3, 3, "Yavuz Selim Kibiroğlu", 1200, 720);
 	if (!scene.init()) {
 		std::cout << "Could not open window" << std::endl;
-		glfwTerminate();
+		scene.getWindow()->cleanup();
 		return -1;
 	}
+
+	/*
 
 	scene.cameras.push_back(&cam);
 	scene.activeCamera = 0;
@@ -197,36 +198,35 @@ int main()
 	scene.prepare(box,{shader});
 
 	scene.variableLog["time"] = (double)0.0f;
+	*/
 
 	while (!scene.shouldClose())
 	{
 
-		double currentTime = glfwGetTime();
+		/*double currentTime = glfwGetTime();
 		deltaTime = currentTime - lastFrame;
 		lastFrame = currentTime;
 
 		scene.variableLog["time"] += deltaTime;
-		scene.variableLog["fps"] = 1 / deltaTime;
+		scene.variableLog["fps"] = 1 / deltaTime;*/
 
 
 
 		//Process Input
-		processInput(deltaTime);
-
-		//launchItem();	
-
+		//processInput(deltaTime);
 
 		// Render New Color
 		scene.update();
 
 
-
+		/*
 		std::stack<unsigned int> removeObjects;
 		for (int i = 0; i < sphere.currentNoInstances;i++) {
 			if (glm::length(cam.cameraPos - sphere.instances[i]->pos) > 250.0f) {
 				scene.markForDeletion(sphere.instances[i]->instanceId);
 			}
 		}
+
 
 		scene.defaultFBO.activate();
 		scene.renderShader(shader);
@@ -235,23 +235,12 @@ int main()
 
 		scene.renderShader(boxShader,false);
 		box.render(boxShader);
+		*/
 
-
-
-
-		//scene.renderText("comic", textShader, "Hello World!", 50.0f, 50.0f, glm::vec2(1.0f), glm::vec3(0.5f,0.6f,1.0f));
-
-		//scene.renderText("comic", textShader, "Time: " + scene.variableLog["time"].dump(), 50.0f, 550.0f, glm::vec2(1.0f), glm::vec3(0.0f));
-		//scene.renderText("comic", textShader, "Fps: " + scene.variableLog["fps"].dump(), 50.0f, 550.0f - 40.0f , glm::vec2(1.0f), glm::vec3(0.0f));
-
-
-		//scene.defaultFBO.activate();
-
-		scene.newFrame(box);
+		scene.newFrame();
 		scene.clearDeadInstances();
 	}
 	
-	//skybox.cleanup();
 	scene.cleanup();
 	return 0;
 }
@@ -279,42 +268,42 @@ void launchItem() {
 }
 
 
-void processInput(double dt)
-{
-	scene.processInput(dt);
-
-	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
-		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
-		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
-		scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
-		scene.spotLights[0]->updateMatrices();
-	}
-
-	if (Keyboard::key(GLFW_KEY_ESCAPE))
-	{
-		scene.setShouldClose(true);
-	}
-
-	if (Keyboard::keyWentDown(GLFW_KEY_L)) {
-		State::toggleIndex(&scene.activeSpotLights, 0);
-	}
-
-	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
-		launchItem();
-	}
-
-	if (Keyboard::keyWentDown(GLFW_KEY_P))
-	{
-		std::cout << scene.variableLog["time"].val<double>() << std::endl;
-	}
-
-	for (int i = 0; i < 4;i++) {
-		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
-			//State::toggleIndex(&scene.activePointLights, i);
-		}
-	}
+//void processInput(double dt)
+//{
+//	scene.processInput(dt);
+//
+//	if (State::isIndexActive(&scene.activeSpotLights, 0)) {
+//		scene.spotLights[0]->position = scene.getActiveCamera()->cameraPos;
+//		scene.spotLights[0]->direction = scene.getActiveCamera()->cameraFront;
+//		scene.spotLights[0]->up = scene.getActiveCamera()->cameraUp;
+//		scene.spotLights[0]->updateMatrices();
+//	}
+//
+//	if (Keyboard::key(GLFW_KEY_ESCAPE))
+//	{
+//		scene.setShouldClose(true);
+//	}
+//
+//	if (Keyboard::keyWentDown(GLFW_KEY_L)) {
+//		State::toggleIndex(&scene.activeSpotLights, 0);
+//	}
+//
+//	if (Keyboard::keyWentDown(GLFW_KEY_F)) {
+//		launchItem();
+//	}
+//
+//	if (Keyboard::keyWentDown(GLFW_KEY_P))
+//	{
+//		std::cout << scene.variableLog["time"].val<double>() << std::endl;
+//	}
+//
+//	for (int i = 0; i < 4;i++) {
+//		if (Keyboard::keyWentDown(GLFW_KEY_1 + i)) {
+//			//State::toggleIndex(&scene.activePointLights, i);
+//		}
+//	}
 
 	
 
-}
+
 

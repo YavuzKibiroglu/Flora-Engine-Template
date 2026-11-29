@@ -7,7 +7,7 @@
 #include <vector>
 #include <string>
 
-#define N 4
+#define Num 4
 
 namespace UBO {
 	enum class Type : unsigned char {
@@ -53,10 +53,10 @@ namespace UBO {
 
 		unsigned int calcSize() {
 			switch (type) {
-			case Type::SCALAR: return N;
-			case Type::VEC2: return 2 * N;
-			case Type::VEC3: return 3 * N;
-			case Type::VEC4: return 4 * N;
+			case Type::SCALAR: return Num;
+			case Type::VEC2: return 2 * Num;
+			case Type::VEC3: return 3 * Num;
+			case Type::VEC4: return 4 * Num;
 			case Type::ARRAY:
 			case Type::STRUCT:
 				return calcPaddedSize();
@@ -89,14 +89,14 @@ namespace UBO {
 			switch(type)
 			{
 			case Type::SCALAR:
-				baseAlign = N;
+				baseAlign = Num;
 				break;
 			case Type::VEC2:
-				baseAlign = 2 * N;
+				baseAlign = 2 * Num;
 				break;
 			case Type::VEC3:
 			case Type::VEC4:
-				baseAlign = 4 * N;
+				baseAlign = 4 * Num;
 				break;
 			default:
 				baseAlign = 0;

@@ -16,7 +16,10 @@
 
 #include "algorithms/States.hpp"
 #include "algorithms/trie.hpp"
-#include "algorithms/Octree.h"
+//#include "algorithms/Octree.h"
+
+#include "PAL/Window/FloraWindow.h"
+#include "PAL/IO/FloraInput.h"	
 
 #include <jsoncpp/json.hpp>
 
@@ -35,7 +38,7 @@ public:
 
 	std::vector<RigidBody*> instancesToDelete;
 
-	Octree::node* octree;
+	//Octree::node* octree;
 
 	jsoncpp::json variableLog;
 
@@ -52,8 +55,7 @@ public:
 
 	//constructer
 	Scene();
-	Scene(int glfwVersionMajor, int glfwVertsionMinor, const char* title, unsigned int scrWidth, unsigned int scrHeight);
-
+	Scene(FloraWindow* window, FloraInput* input, const char* title);
 
 	bool init();
 
@@ -68,7 +70,7 @@ public:
 	void update();
 
 	//update screen after frame
-	void newFrame(Box &box);
+	void newFrame();
 
 	// set uniform shader variables
 	void renderShader(Shader shader, bool applyLighting = true);
@@ -91,6 +93,9 @@ public:
 
 	Camera* getActiveCamera();
 
+	FloraWindow* getWindow();
+
+	FloraInput* getInput();
 
 	void setShouldClose(bool shouldClose);
 
@@ -148,7 +153,8 @@ public:
 	glm::vec3 cameraPos;
 
 protected:
-	GLFWwindow* window;
+	FloraWindow* FWindow;
+	FloraInput* FInput;
 
 	//window vals
 	const char* title;

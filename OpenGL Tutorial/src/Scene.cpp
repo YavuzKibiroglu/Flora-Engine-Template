@@ -19,112 +19,65 @@ std::string Scene::generateId() {
 	return currentId;
 }
 
-void Scene::frameBufferSizeCallBack(GLFWwindow* window, int width, int height)
-{
-	glViewport(0, 0, width, height);
-	Scene::scrWidth = width;
-	Scene::scrHeight = height;
-}
 
-Scene::Scene() : currentId("aaaaaaaa"),lightUBO(0) {}
+Scene::Scene() : currentId("aaaaaaaa"),lightUBO(0), dirLight(nullptr) {}
 
-Scene::Scene(int glfwVersionMajor, int glfwVersionMinor, const char* title, unsigned int scrWidth, unsigned int scrHeight)
-	:glfwVersionMajor(glfwVersionMajor), glfwVersionMinor(glfwVersionMinor), title(title), activeCamera(-1), activePointLights(0), activeSpotLights(0), currentId("aaaaaaaa"), lightUBO(0)
+Scene::Scene(FloraWindow* window, FloraInput* input, const char* title) 
+	: FWindow(window),
+	FInput(input),
+	title(title),
+	activeCamera(-1),
+	activePointLights(0),
+	activeSpotLights(0),
+	currentId("aaaaaaaa"),
+	lightUBO(0),
+	dirLight(nullptr)
 {
-	Scene::scrWidth = scrWidth;
-	Scene::scrHeight = scrHeight;
+	if (FWindow == nullptr) {
+		std::cerr << "Error: Window pointer is null in Scene constructor" << std::endl;
+		return;
+	}
+
+	Scene::scrWidth = FWindow->getWidth();
+	Scene::scrHeight = FWindow->getHeight();
+
+	FWindow->setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
 
 	defaultFBO = FramebufferObject(scrWidth, scrHeight, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-
-	setWindowColor(0.1f, 0.15f, 0.15f, 1.0f);
 }
 
 
 bool Scene::init()
 {
-	glfwInit();
-
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, glfwVersionMajor);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, glfwVersionMinor);
-	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-#ifdef __APPLE__
-	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
-
-	window = glfwCreateWindow(scrWidth, scrHeight, title, NULL, NULL);
-	if (window == NULL) {
-		return false;
-	}
-	glfwMakeContextCurrent(window);
-
-	//set glad
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-		std::cout << "Failed to initialize GLAD" << std::endl;
+	if (!FWindow->Initialize()) {
 		return false;
 	}
 
-	//setup screen
-	glViewport(0, 0, scrWidth, scrHeight);
-
-	/*
-	callbacks
-	*/
-
-	// frame size
-	glfwSetFramebufferSizeCallback(window,frameBufferSizeCallBack);
-
-	//key pressed
-	glfwSetKeyCallback(window, Keyboard::keyCallBack);
-	// cursor moved
-	glfwSetCursorPosCallback(window, Mouse::cursorPosCallback);
-	//mouse btn pressed
-	glfwSetMouseButtonCallback(window, Mouse::mouseButtonCallback);
-	//mouse scroll
-	glfwSetScrollCallback(window, Mouse::mouseWheelCallback);
-
-	/*
-	rendering params
-	*/
-
-	//depth testing
-	glEnable(GL_DEPTH_TEST);
-
-	//Text Rendering
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	// stencil testing
-	glEnable(GL_STENCIL_TEST);
-	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
-
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
+	// Initialize FBO here, after GLAD/OpenGL has been loaded
 
 	//init octree
-	octree = new Octree::node(BoundingRegion(glm::vec3(-16.0f), glm::vec3(16.0f)));
-
+	//octree = new Octree::node(BoundingRegion(glm::vec3(-16.0f), glm::vec3(16.0f)));
 
 	/* 
 	
 	free tpye library
 
 	*/
-	if (FT_Init_FreeType(&ft))
+	/*if (FT_Init_FreeType(&ft))
 	{
 		std::cout << "Could not init FreeType Library" << std::endl;
 		return false;
-	}
+	}*/
 
 	//insert font
-	fonts.insert("comic", TextRenderer(32));
+	/*fonts.insert("comic", TextRenderer(32));
 	if (!fonts["comic"].loadFont(ft, "resources/fonts/comic.ttf"))
 	{
 		std::cout << "Could not load font" << std::endl;
 		return false;
 	}
 
-	FT_Done_FreeType(ft);
+	FT_Done_FreeType(ft);*/
 
 	return true;
 
@@ -132,7 +85,7 @@ bool Scene::init()
 
 void Scene::prepare(Box &box,std::vector<Shader> shaders)
 {
-	octree->update(box);
+	//octree->update(box);
 
 	lightUBO = UBO::UBO(0, {
 		UBO::newStruct({ // dir light
@@ -263,30 +216,30 @@ void Scene::processInput(float dt)
 		}
 		
 
-		//camera pos
-		if (Keyboard::key(GLFW_KEY_W)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::FORWARD, dt);
-		}
+		////camera pos
+		//if (Keyboard::key(GLFW_KEY_W)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::FORWARD, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_S)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::BACKWARD, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_S)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::BACKWARD, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_A)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::LEFT, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_A)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::LEFT, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_D)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::RIGHT, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_D)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::RIGHT, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_SPACE)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::UP, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_SPACE)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::UP, dt);
+		//}
 
-		if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
-			cameras[activeCamera]->updateCameraPos(CameraDirection::DOWN, dt);
-		}
+		//if (Keyboard::key(GLFW_KEY_LEFT_SHIFT)) {
+		//	cameras[activeCamera]->updateCameraPos(CameraDirection::DOWN, dt);
+		//}
 
 		//matrice set
 		view = cameras[activeCamera]->getViewMatrix();
@@ -299,19 +252,18 @@ void Scene::processInput(float dt)
 
 void Scene::update()
 {
-	glClearColor(bg[0], bg[1], bg[2], bg[3]);
 	defaultFBO.clear();
 }
 
-void Scene::newFrame(Box &box)
+void Scene::newFrame()
 {
-	box.positions.clear();
-	box.sizes.clear();
+	//box.positions.clear();
+	//box.sizes.clear();
 
-	octree->processPending();
-	octree->update(box);
+	//octree->processPending();
+	//octree->update(box);
 
-	glfwSwapBuffers(window);
+	FWindow->update();
 	glfwPollEvents();
 }
 
@@ -421,14 +373,14 @@ void Scene::cleanup()
 
 	fonts.cleanup();
 
-	octree->destroy();
+	//octree->destroy();
 
-	glfwTerminate();
+	FWindow->cleanup();
 }
 
 bool Scene::shouldClose()
 {
-	return glfwWindowShouldClose(window);
+	return FWindow->isWindowClosed();
 }
 
 Camera* Scene::getActiveCamera()
@@ -436,17 +388,20 @@ Camera* Scene::getActiveCamera()
 	return (activeCamera < cameras.size() && activeCamera >= 0) ? cameras[activeCamera] : nullptr;
 }
 
-void Scene::setShouldClose(bool shouldClose)
+FloraWindow* Scene::getWindow()
 {
-	glfwSetWindowShouldClose(window, shouldClose);
+	return FWindow;
 }
+
+FloraInput* Scene::getInput()
+{
+	return FInput;
+}
+
 
 void Scene::setWindowColor(float r, float g, float b, float a)
 {
-	bg[0] = r;
-	bg[1] = g;
-	bg[2] = b;
-	bg[3] = a;
+	FWindow->setWindowColor(r, g, b, a);
 }
 
 void Scene::registerModel(Model* model)
@@ -461,7 +416,7 @@ RigidBody* Scene::generateInstance(std::string modelId,float mass, glm::vec3 pos
 		std::string id = generateId();
 		rb->instanceId = id;
 		instances.insert(id, rb);
-		octree->addToPending(rb, models);
+		//octree->addToPending(rb, models);
 		return rb;
 	}
 
