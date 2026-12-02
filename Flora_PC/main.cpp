@@ -20,10 +20,12 @@
 #include "scene/FloraMaterial.h"
 #include "physics/FloraPhysicsSystem.h"
 #include "memory/LinearArena.h"
+#include "scene/FloraDebugManager.h"
 
 Window_PC* window = nullptr;
 Input_PC* input = nullptr;
 Renderer_GL* renderer = nullptr;
+FloraDebugManager* debugManager = nullptr;
 
 int main() {
 	window = new Window_PC(1200, 720);
@@ -48,6 +50,8 @@ int main() {
 	Shader_GL triangleShader("Triangle", "assets/shaders/triangle.vert", "assets/shaders/triangle.frag");
 	triangleShader.bindUniformBlock("type_TransformBuffer", 0);
 	triangleShader.bindUniformBlock("type_LightBuffer", 1);
+
+	Shader_GL debugShader("Debug", "assets/shaders/DebugShader.vert", "assets/shaders/DebugShader.frag");
 
 #pragma region Texture
 	FloraImage image("assets/textures/container.jpg");
@@ -121,6 +125,9 @@ int main() {
 
 	FloraLinearArena frameArena(FLORA_MB(4));
 	FloraPhysicsSystem physicsSystem;
+	FloraEntity* lastBall = nullptr;
+
+	debugManager = new FloraDebugManager(frameArena, renderer, &debugShader);
 
 	float lastFrame = 0.0f;
 
@@ -155,6 +162,7 @@ int main() {
 			if (input->getKeyboard()->keyWentDown(FloraKey::F)) {
 				static int ballCount = 0;
 				FloraEntity ball = floraScene.createEntity("Ball_" + std::to_string(++ballCount));
+				lastBall = &ball;
 				const float ballRadius = 0.35f;
 				ball.getTransform().position = camera->getPosition() + camera->getForward() * 0.8f;
 				ball.getTransform().scale = glm::vec3(ballRadius);
@@ -163,6 +171,7 @@ int main() {
 				auto& rb = ball.addComponent<RigidBodyComponent>(1.5f, 0.75f, true);
 				rb.velocity = camera->getForward() * 20.0f;
 				ball.addComponent<SphereColliderComponent>(1.0f);
+
 			}
 		}
 		camera->move(forward, strafe, up, dt);
@@ -191,6 +200,13 @@ int main() {
 		// cubeEntity.getTransform().rotation.y += 30.0f * dt;
 		// cubeEntity.getTransform().rotation.z += 30.0f * dt;
 
+		/*AABB worldBox = cubeEntity.getComponent<BoxColliderComponent>().getWorldAABB(cubeEntity.getTransform().position,cubeEntity.getTransform().scale);
+		debugManager->addAABB(worldBox.min - glm::vec3(0.01f), worldBox.max + glm::vec3(0.01f),glm::vec3(0.0f,1.0f,0.0f));*/
+
+		if (lastBall) {
+			debugManager->addSphere(lastBall->getTransform().position, 0.40f, glm::vec3(1.0f, 0.0f, 0.0f));
+		}
+
 		// Frame rendering:
 		renderer->beginFrame();
 
@@ -198,6 +214,9 @@ int main() {
 		renderer->clear(bg[0], bg[1], bg[2], bg[3]);
 
 		floraScene.render(renderer, &triangleShader, aspect);
+
+		glm::mat4 viewProj = camera->getProjectionMatrix(aspect) * camera->getViewMatrix();
+		debugManager->Flush(viewProj);
 
 		renderer->endFrame();
 
@@ -207,6 +226,7 @@ int main() {
 		frameArena.reset();
 	}
 
+	delete debugManager;
 	delete renderer;
 	delete input;
 	window->cleanup();

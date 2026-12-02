@@ -9,6 +9,7 @@
 class DirectMemory : public FloraBuffer {
 public:
 	Microsoft::WRL::ComPtr<ID3D11Buffer> buffer;
+	FloraBufferUsage usage = FloraBufferUsage::STATIC;
 
 	DirectMemory(ID3D11Device* device, ID3D11DeviceContext* context,
 		FloraBufferType type, size_t size,const void* initialData = nullptr,
@@ -22,6 +23,8 @@ public:
 	~DirectMemory() override = default;
 
 	void setDataRaw(const void* data, size_t dataSize, FloraBufferUsage usage) override {
+		this->usage = usage;
+
 		if (buffer && dataSize == this->size && usage == FloraBufferUsage::STATIC && data != nullptr) {
 			m_context->UpdateSubresource(buffer.Get(), 0, nullptr, data, 0, 0);
 			return;
@@ -56,6 +59,17 @@ public:
 
 	void updateSubDataRaw(const void* data, size_t updateSize, size_t offset) override {
 		if (!buffer || !data || updateSize == 0) return;
+
+		if (usage == FloraBufferUsage::DYNAMIC) {
+			D3D11_MAPPED_SUBRESOURCE mappedResource{};
+			HRESULT hr = m_context->Map(buffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+			if (FAILED(hr)) {
+				return;
+			}
+			memcpy(static_cast<uint8_t*>(mappedResource.pData) + offset, data, updateSize);
+			m_context->Unmap(buffer.Get(), 0);
+			return;
+		}
 
 		if (type == FloraBufferType::CONSTANT) {
 			m_context->UpdateSubresource(buffer.Get(), 0, nullptr, data, 0, 0);
