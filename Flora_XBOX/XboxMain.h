@@ -22,6 +22,7 @@
 #include "scene/FloraMesh.h"
 #include "scene/FloraMaterial.h"
 #include "scene/FloraModel.h"
+#include "scene/FloraDebugManager.h"
 #include "physics/FloraPhysicsSystem.h"
 #include "memory/LinearArena.h"
 
@@ -48,7 +49,9 @@ private:
 	Window_Xbox* m_window;
 
 	std::unique_ptr<Renderer_DX> m_renderer;
+	std::unique_ptr<FloraDebugManager> m_debugManager;
 	std::unique_ptr<Shader_DX> m_triangleShader;
+	std::unique_ptr<Shader_DX> m_debugShader;
 	std::unique_ptr<Texture_DX> m_texture;
 	std::unique_ptr<Sampler_DX> m_sampler;
 
@@ -58,6 +61,7 @@ private:
 	std::shared_ptr<FloraModel> m_trollModel;
 	std::shared_ptr<FloraModel> m_sphereModel;
 	FloraEntity m_trollEntity;
+	FloraEntity m_ball;
 
 	FloraPhysicsSystem m_physicsSystem;
 	std::unique_ptr<FloraLinearArena> m_frameArena;

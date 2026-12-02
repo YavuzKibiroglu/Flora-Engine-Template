@@ -12,6 +12,7 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 	m_frameArena = std::make_unique<FloraLinearArena>(FLORA_MB(4));
 	m_camera = std::make_shared<FloraCamera>(glm::vec3(0.0f, 0.0f, 3.0f));
 
+
 	m_scene = std::make_unique<FloraScene>(m_renderer.get());
 	m_scene->setCamera(m_camera);
 
@@ -33,6 +34,20 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		device,
 		context
 	);
+
+	m_debugShader = std::make_unique<Shader_DX>(
+		"Debug",
+		"Assets/shaders/DebugShader_vs.cso",
+		"Assets/shaders/DebugShader_ps.cso",
+		FloraVertexLayout{
+			{ "POSITION", FloraVertexAttributeType::FLOAT3 },
+			{ "COLOR",   FloraVertexAttributeType::FLOAT3 }
+		},
+		device,
+		context
+	);
+
+	m_debugManager = std::make_unique<FloraDebugManager>(*m_frameArena, m_renderer.get(), m_debugShader.get());
 
 	FloraImage image("Assets/textures/container.jpg");
 	FloraTextureDesc texDesc;
@@ -176,6 +191,7 @@ void XboxMain::update()
 		return value;
 		};
 
+
 	if (m_input != nullptr) {
 
 		float forward = 0.0f;
@@ -193,15 +209,15 @@ void XboxMain::update()
 
 			if (m_input->getKeyboard()->keyWentDown(FloraKey::F)) {
 				static int ballCount = 0;
-				FloraEntity ball = m_scene->createEntity("Ball_" + std::to_string(++ballCount));
+				m_ball = m_scene->createEntity("Ball_" + std::to_string(++ballCount));
 				const float ballRadius = 0.35f;
-				ball.getTransform().position = m_camera->getPosition() + m_camera->getForward() * 0.8f;
-				ball.getTransform().scale = glm::vec3(ballRadius);
-				ball.addComponent<MeshRendererComponent>(m_sphereModel);
+				m_ball.getTransform().position = m_camera->getPosition() + m_camera->getForward() * 0.8f;
+				m_ball.getTransform().scale = glm::vec3(ballRadius);
+				m_ball.addComponent<MeshRendererComponent>(m_sphereModel);
 
-				auto& rb = ball.addComponent<RigidBodyComponent>(1.5f, 0.75f, true);
+				auto& rb = m_ball.addComponent<RigidBodyComponent>(1.5f, 0.75f, true);
 				rb.velocity = m_camera->getForward() * 20.0f;
-				ball.addComponent<SphereColliderComponent>(1.0f);
+				m_ball.addComponent<SphereColliderComponent>(1.0f);
 			}
 		}
 
@@ -239,11 +255,15 @@ void XboxMain::update()
 	}
 
 	m_physicsSystem.update(m_scene.get(), dt, *m_frameArena);
-	m_frameArena->reset();
 
 	// m_cubeEntity.getTransform().rotation.x += 30.0f * dt;
 	// m_cubeEntity.getTransform().rotation.y += 30.0f * dt;
 	// m_cubeEntity.getTransform().rotation.z += 30.0f * dt;
+
+	if (m_ball.isValid()) {
+		m_debugManager->addSphere(m_ball.getTransform().position, 0.40, glm::vec3(1.0f, 0.0f, 0.0f));
+	}
+
 
 }
 
@@ -255,6 +275,12 @@ bool XboxMain::Render()
 	float aspect = vp.Width / vp.Height;
 
 	m_scene->render(m_renderer.get(), m_triangleShader.get(), aspect);
+
+	glm::mat4 viewProj = m_camera->getProjectionMatrix(aspect) * m_camera->getViewMatrix();
+	m_debugManager->Flush(viewProj);
+
 	m_renderer->endFrame();
+
+	m_frameArena->reset();
 	return true;
 }

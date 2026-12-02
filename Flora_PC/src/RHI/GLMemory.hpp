@@ -18,7 +18,7 @@ public:
 		glType = glTypeFromFloraBuffer(type);
 		glGenBuffers(1, &val);
 		glBindBuffer(glType, val);
-		if (initialData != nullptr && size > 0) {
+		if (size > 0) {
 			glBufferData(glType, size, initialData, glUsageFromFloraBuffer(usage));
 		}
 	}

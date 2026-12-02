@@ -164,9 +164,17 @@
       <Filter>Assets\Shaders</Filter>
     </None>
     <None Include="assimp-vc143-mtd.dll" />
-    <None Include="Assets\models\lotr_troll\scene.gltf" />
     <None Include="Assets\models\lotr_troll\scene.bin">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="Assets\models\sphere\scene.bin">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Assets\models\sphere\scene.gltf" />
+    <None Include="Assets\models\lotr_troll\scene.gltf" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Assets\models\sphere\license.txt" />
+    <Text Include="Assets\models\lotr_troll\license.txt" />
   </ItemGroup>
 </Project>
