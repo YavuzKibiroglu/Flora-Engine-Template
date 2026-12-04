@@ -3,6 +3,7 @@
 
 #include "../PAL/RHI/FloraRenderer.h"
 #include "FloraMaterial.h"
+#include "../physics/FloraGeometry.h"
 
 struct FloraVertex {
     glm::vec3 position = glm::vec3(0.0f);
@@ -34,6 +35,7 @@ public:
 
     const std::vector<FloraSubMesh>& getSubMeshes() const { return m_subMeshes; }
     const std::vector<FloraMaterial>& getMaterials() const { return m_materials; }
+	const AABB& getLocalAABB() const { return m_localAABB; }
 
     static std::shared_ptr<FloraModel> loadFromFile(FloraRenderer* renderer, const std::string& filepath);
 private:
@@ -44,6 +46,7 @@ private:
     std::vector<FloraMaterial> m_materials;
     std::vector<std::unique_ptr<FloraTexture2D>> m_textures;
     std::unique_ptr<FloraSampler> m_sampler;
+    AABB m_localAABB;
 };
 
 #endif // !FLORAMODEL_H

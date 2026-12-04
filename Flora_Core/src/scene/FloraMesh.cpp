@@ -3,6 +3,34 @@
 FloraMesh::FloraMesh(FloraRenderer* renderer, const void* vertexData, size_t vertexDataSize, const uint32_t* indexData, uint32_t indexCount, const FloraVertexLayout& layout)
 	: m_layout(layout), m_indexCount(indexCount)
 {
+#pragma region Finding Max And Min For Local AABB
+    m_localAABB.min = glm::vec3(std::numeric_limits<float>::max());
+    m_localAABB.max = glm::vec3(std::numeric_limits<float>::lowest());
+
+    uint32_t stride = m_layout.getStride();
+	uint32_t positionOffset = 0;
+
+    for (const auto& attribute : m_layout.getElements()) {
+        if (attribute.name == "POSITION" && attribute.type == FloraVertexAttributeType::FLOAT3) {
+			positionOffset = attribute.offset;
+            break;
+        }
+    }
+
+    if (vertexData && stride > 0 && vertexDataSize >= stride)
+    {
+        size_t vertexCount = vertexDataSize / stride;
+
+        const uint8_t* bytes = static_cast<const uint8_t*>(vertexData);
+        for (size_t i = 0; i < vertexCount;i++) {
+            glm::vec3 pos;
+            std::memcpy(&pos,bytes + i * stride + positionOffset,sizeof(glm::vec3));
+			m_localAABB.expand(pos);
+        }
+    }
+#pragma endregion
+
+
 	m_vertexBuffer = renderer->createBuffer(FloraBufferType::VERTEX, vertexDataSize, vertexData,
 		FloraBufferUsage::STATIC);
 
