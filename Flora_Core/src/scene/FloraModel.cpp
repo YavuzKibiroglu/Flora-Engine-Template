@@ -41,6 +41,18 @@ FloraModel::FloraModel(FloraRenderer* renderer,
 		);
 
 	}
+
+#pragma region Calculate Local AABB
+	if (!vertices.empty()) {
+		m_localAABB.min = glm::vec3(std::numeric_limits<float>::max());
+		m_localAABB.max = glm::vec3(std::numeric_limits<float>::lowest());
+	}
+
+	for (const auto& v : vertices) {
+		m_localAABB.expand(v.position);
+	}
+#pragma endregion
+
 }
 
 void FloraModel::draw(FloraRenderer* renderer) const

@@ -6,6 +6,7 @@
 #include "../PAL/RHI/FloraRenderer.h"
 #include "../PAL/RHI/FloraBuffer.h"
 #include "../PAL/RHI/FloraVertexLayout.h"
+#include "../physics/FloraGeometry.h"
 
 class FloraMesh {
 public:
@@ -20,6 +21,8 @@ public:
 
 	uint32_t getIndexCount() const { return m_indexCount; }
 
+	const AABB& getLocalAABB() const { return m_localAABB; }
+
 	const FloraVertexLayout& getLayout() const { return m_layout;}
 
 	static std::shared_ptr<FloraMesh> createCube(FloraRenderer* renderer);
@@ -31,6 +34,7 @@ private:
 	std::unique_ptr<FloraBuffer> m_indexBuffer;
 	FloraVertexLayout m_layout;
 	uint32_t m_indexCount = 0;
+	AABB m_localAABB;
 };
 
 #endif // !FLORAMESH_H

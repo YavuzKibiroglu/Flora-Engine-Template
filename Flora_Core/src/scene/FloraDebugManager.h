@@ -118,6 +118,42 @@ public:
 		addCircle(position, glm::vec3(0.0f, 0.0f, 1.0f), radius, color, 16, depthEnabled);
 	}
 
+	void addFrustum(const glm::mat4& viewProj, const glm::vec3& color, bool depthEnabled = true) {
+		glm::mat4 invViewProj = glm::inverse(viewProj);
+
+		// NDC corners for perspectiveRH_ZO (near z = 0, far z = 1)
+		static constexpr glm::vec3 ndcCorners[8] = {
+			{ -1.0f, -1.0f, 0.0f }, {  1.0f, -1.0f, 0.0f },
+			{  1.0f,  1.0f, 0.0f }, { -1.0f,  1.0f, 0.0f },
+			{ -1.0f, -1.0f, 1.0f }, {  1.0f, -1.0f, 1.0f },
+			{  1.0f,  1.0f, 1.0f }, { -1.0f,  1.0f, 1.0f }
+		};
+
+		glm::vec3 worldCorners[8];
+		for (int i = 0; i < 8; ++i) {
+			glm::vec4 worldPos = invViewProj * glm::vec4(ndcCorners[i], 1.0f);
+			worldCorners[i] = glm::vec3(worldPos) / worldPos.w;
+		}
+
+		// Near plane edges
+		addLine(worldCorners[0], worldCorners[1], color, 1.0f, depthEnabled);
+		addLine(worldCorners[1], worldCorners[2], color, 1.0f, depthEnabled);
+		addLine(worldCorners[2], worldCorners[3], color, 1.0f, depthEnabled);
+		addLine(worldCorners[3], worldCorners[0], color, 1.0f, depthEnabled);
+
+		// Far plane edges
+		addLine(worldCorners[4], worldCorners[5], color, 1.0f, depthEnabled);
+		addLine(worldCorners[5], worldCorners[6], color, 1.0f, depthEnabled);
+		addLine(worldCorners[6], worldCorners[7], color, 1.0f, depthEnabled);
+		addLine(worldCorners[7], worldCorners[4], color, 1.0f, depthEnabled);
+
+		// Connecting side edges (near -> far)
+		addLine(worldCorners[0], worldCorners[4], color, 1.0f, depthEnabled);
+		addLine(worldCorners[1], worldCorners[5], color, 1.0f, depthEnabled);
+		addLine(worldCorners[2], worldCorners[6], color, 1.0f, depthEnabled);
+		addLine(worldCorners[3], worldCorners[7], color, 1.0f, depthEnabled);
+	}
+
 
 
 
