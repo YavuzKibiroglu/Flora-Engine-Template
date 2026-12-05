@@ -93,6 +93,7 @@
     <ClInclude Include="src\scene\Components.h" />
     <ClInclude Include="src\scene\FloraDebugManager.h" />
     <ClInclude Include="src\scene\FloraEntity.h" />
+    <ClInclude Include="src\scene\FloraFrustum.hpp" />
     <ClInclude Include="src\scene\FloraMaterial.h" />
     <ClInclude Include="src\scene\FloraMesh.h" />
     <ClInclude Include="src\scene\FloraModel.h" />
