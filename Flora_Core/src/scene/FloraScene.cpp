@@ -82,6 +82,8 @@ FloraScene::FloraScene(FloraRenderer* renderer)
 
 
     m_shadowTexelSize = glm::vec2(1.0f / shadowDesc.width, 1.0f / shadowDesc.height);
+
+	m_frustum = FloraFrustum();
 }
 
 FloraEntity FloraScene::createEntity(const std::string& name)
@@ -199,6 +201,8 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     for (const auto& [entityId, meshRenderer] : meshPool->data) {
         if (!meshRenderer.isVisible || (!meshRenderer.mesh && !meshRenderer.model)) continue;
 
+
+
         auto& transform = getComponent<TransformComponent>(entityId);
         glm::mat4 model = transform.getModelMatrix();
 
@@ -211,6 +215,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
 
         if (meshRenderer.model) meshRenderer.model->draw(renderer);
         else if (meshRenderer.mesh) meshRenderer.mesh->draw(renderer);
+
     }
 
     //Main camera pass
@@ -226,6 +231,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     glm::mat4 view = m_camera->getViewMatrix();
     glm::mat4 proj = m_camera->getProjectionMatrix(aspectRatio);
     glm::mat4 viewProj = proj * view;
+    m_frustum.calculateFrustum(viewProj);
 
     for (const auto& [entityId, meshRenderer] : meshPool->data) {
         if (!meshRenderer.isVisible || (!meshRenderer.mesh && !meshRenderer.model)) continue;
@@ -233,6 +239,19 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
         auto& transform = getComponent<TransformComponent>(entityId);
         glm::mat4 model = transform.getModelMatrix();
 
+        // Frustum culling (Arvo's transform -> direct center/extents test)
+        const AABB& localAABB = meshRenderer.model ? meshRenderer.model->getLocalAABB() : meshRenderer.mesh->getLocalAABB();
+        glm::vec3 localExtents = localAABB.getHalfExtents();
+        glm::vec3 worldCenter = glm::vec3(model * glm::vec4(localAABB.getCenter(), 1.0f));
+        glm::vec3 worldExtents =
+            glm::abs(glm::vec3(model[0])) * localExtents.x +
+            glm::abs(glm::vec3(model[1])) * localExtents.y +
+            glm::abs(glm::vec3(model[2])) * localExtents.z;
+
+        if (!m_frustum.isVisibleInFrustum(worldCenter, worldExtents)) continue;
+
+
+        //draw
         SceneTransformData transformData;
         transformData.mvp = viewProj * model;
         transformData.model = model;

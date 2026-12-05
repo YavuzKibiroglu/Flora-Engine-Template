@@ -13,6 +13,7 @@
 #include "../PAL/RHI/FloraRenderer.h"
 #include "../PAL/RHI/FloraShader.h"
 #include "../PAL/RHI/FloraFramebuffer.h"
+#include "FloraFrustum.hpp"
 
 class FloraScene {
 
@@ -112,6 +113,8 @@ private:
 	std::unique_ptr<FloraSampler> m_shadowSampler;
 
 	glm::vec2 m_shadowTexelSize = glm::vec2(0.0f);
+
+	FloraFrustum m_frustum;
 
 };
 

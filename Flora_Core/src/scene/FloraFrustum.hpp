@@ -41,17 +41,17 @@ struct FloraFrustum {
 		}
 	}
 
-	bool isVisibleInFrustum(const AABB& worldAABB) const {
-
-		glm::vec3 extents = worldAABB.getHalfExtents();
-		glm::vec3 center = worldAABB.getCenter();
-
-		for (auto& p : planes) {
+	bool isVisibleInFrustum(const glm::vec3& center, const glm::vec3& extents) const {
+		for (const auto& p : planes) {
 			float r = extents.x * glm::abs(p.x) + extents.y * glm::abs(p.y) + extents.z * glm::abs(p.z);
 			float dist = glm::dot(glm::vec3(p), center) + p.w;
 			if (dist < -r) return false;
 		}
 		return true;
+	}
+
+	bool isVisibleInFrustum(const AABB& worldAABB) const {
+		return isVisibleInFrustum(worldAABB.getCenter(), worldAABB.getHalfExtents());
 	}
 };
 
