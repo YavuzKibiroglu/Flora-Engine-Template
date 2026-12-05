@@ -115,7 +115,7 @@ private:
 	glm::vec2 m_shadowTexelSize = glm::vec2(0.0f);
 
 	FloraFrustum m_frustum;
-
+	FloraFrustum m_lightFrustum;
 };
 
 template <typename T, typename... Args>

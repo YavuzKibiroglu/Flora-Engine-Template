@@ -84,6 +84,7 @@ FloraScene::FloraScene(FloraRenderer* renderer)
     m_shadowTexelSize = glm::vec2(1.0f / shadowDesc.width, 1.0f / shadowDesc.height);
 
 	m_frustum = FloraFrustum();
+	m_lightFrustum = FloraFrustum();
 }
 
 FloraEntity FloraScene::createEntity(const std::string& name)
@@ -196,11 +197,12 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     renderer->bindFramebuffer(m_shadowFramebuffer.get());
     m_shadowFramebuffer->clear(0.0f, 0.0f, 0.0f, 1.0f, 1.0f);
 
+	m_lightFrustum.calculateFrustum(lightSpaceMatrix);
+
     lightData.shadowTexelSize = m_shadowTexelSize;
 
     for (const auto& [entityId, meshRenderer] : meshPool->data) {
         if (!meshRenderer.isVisible || (!meshRenderer.mesh && !meshRenderer.model)) continue;
-
 
 
         auto& transform = getComponent<TransformComponent>(entityId);
@@ -209,6 +211,17 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
         SceneTransformData shadowTransform;
         shadowTransform.mvp = lightSpaceMatrix * model;
         shadowTransform.model = model;
+
+        // Shadow pass frustum culling
+        const AABB& localAABB = meshRenderer.model ? meshRenderer.model->getLocalAABB() : meshRenderer.mesh->getLocalAABB();
+        glm::vec3 localExtents = localAABB.getHalfExtents();
+        glm::vec3 worldCenter = glm::vec3(model * glm::vec4(localAABB.getCenter(), 1.0f));
+        glm::vec3 worldExtents =
+            glm::abs(glm::vec3(model[0])) * localExtents.x +
+            glm::abs(glm::vec3(model[1])) * localExtents.y +
+            glm::abs(glm::vec3(model[2])) * localExtents.z;
+
+        if (!m_lightFrustum.isVisibleInFrustum(worldCenter, worldExtents)) continue;
 
         m_transformBuffer->updateStruct(shadowTransform);
         renderer->bindConstantBuffer(m_transformBuffer.get(), 0);
