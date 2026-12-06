@@ -80,6 +80,13 @@ int main() {
 
 	auto trollModel = FloraModel::loadFromFile(renderer, "assets/models/lotr_troll/scene.gltf");
 	auto sphereModel = FloraModel::loadFromFile(renderer, "assets/models/sphere/scene.gltf");
+	auto helmetModel = FloraModel::loadFromFile(renderer, "assets/models/damaged_helmet/DamagedHelmet.gltf");
+
+	FloraEntity helmetEntity = floraScene.createEntity("Damaged Helmet");
+	helmetEntity.getTransform().position = glm::vec3(1.8f, 0.0f, 0.0f);
+	helmetEntity.getTransform().rotation = glm::vec3(90.0f, 0.0f, 0.0f);
+	helmetEntity.getTransform().scale = glm::vec3(0.8f);
+	helmetEntity.addComponent<MeshRendererComponent>(helmetModel);
 
 	FloraEntity trollEntity = floraScene.createEntity("Troll");
 	trollEntity.getTransform().position = glm::vec3(0.0f, -1.5f, 0.0f);
@@ -158,6 +165,7 @@ int main() {
 			if (input->getKeyboard()->keyWentDown(FloraKey::Escape)) {
 				window->setShouldCloseWindow(true);
 			}
+
 
 			if (input->getKeyboard()->keyWentDown(FloraKey::F)) {
 				static int ballCount = 0;
