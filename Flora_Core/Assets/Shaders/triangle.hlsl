@@ -54,12 +54,12 @@ cbuffer LightBuffer : register(b1)
 Texture2D g_Albedo : register(t0);
 Texture2D g_NormalTexture : register(t1);
 Texture2D g_MetallicMap : register(t2);
-Texture2D g_RoughnessMap : register(t3);
+//Texture2D g_RoughnessMap : register(t3);
 Texture2D g_AOMap : register(t4);
 Texture2D g_ShadowMap : register(t5);
 
 SamplerState g_Sampler : register(s0);
-SamplerState g_ShadowSampler : register(s2);
+SamplerState g_ShadowSampler : register(s5);
 
 struct VS_INPUT
 {
@@ -334,8 +334,8 @@ float4 PSMain(PS_INPUT input) : SV_TARGET
     float3 tangentNormal = normalize(normalMap * 2.0f - 1.0f);
     float3 norm = normalize(tangentNormal.x * T + tangentNormal.y * B + tangentNormal.z * N);
     
-    float metallic = g_MetallicMap.Sample(g_Sampler, input.uv).r;
-    float roughness = g_RoughnessMap.Sample(g_Sampler, input.uv).r;
+    float metallic = g_MetallicMap.Sample(g_Sampler, input.uv).b;
+    float roughness = g_MetallicMap.Sample(g_Sampler, input.uv).g;
     float ao = g_AOMap.Sample(g_Sampler, input.uv).r;
     
     roughness = max(roughness, 0.04f);

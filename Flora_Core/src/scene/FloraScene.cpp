@@ -64,6 +64,13 @@ FloraScene::FloraScene(FloraRenderer* renderer)
     normDesc.generateMipmaps = false;
     m_defaultNormalTexture = renderer->createTexture2D(normDesc, flatNormalPixel);
 
+    // Default PBR fallbacks: G = roughness (~0.55), B = metallic (0.0); AO = white (1.0)
+    uint8_t defaultMetallicPixel[4] = { 0, 140, 0, 255 };
+    m_defaultMetallicTexture = renderer->createTexture2D(normDesc, defaultMetallicPixel);
+
+    uint8_t defaultAOPixel[4] = { 255, 255, 255, 255 };
+    m_defaultAOTexture = renderer->createTexture2D(normDesc, defaultAOPixel);
+
 
     FloraFramebufferDesc shadowDesc;
     shadowDesc.width = 2048;
@@ -191,7 +198,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     auto meshPool = getPool<MeshRendererComponent>();
     if (!meshPool) return;
 
-    renderer->bindTexture(2, nullptr);
+    renderer->bindTexture(5, nullptr);
 
     //Shadow pass
     renderer->bindFramebuffer(m_shadowFramebuffer.get());
@@ -239,7 +246,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     renderer->bindConstantBuffer(m_lightBuffer.get(), 1);
 
     renderer->bindTexture(5, m_shadowFramebuffer->getDepthTexture());
-    renderer->bindSampler(2, m_shadowSampler.get());
+    renderer->bindSampler(5, m_shadowSampler.get());
 
     glm::mat4 view = m_camera->getViewMatrix();
     glm::mat4 proj = m_camera->getProjectionMatrix(aspectRatio);
@@ -277,8 +284,8 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
         }
         else if (meshRenderer.mesh) {
             if (meshRenderer.material) {
-                if (meshRenderer.material->texture) {
-                    renderer->bindTexture(0, meshRenderer.material->texture);
+                if (meshRenderer.material->albedoMap) {
+                    renderer->bindTexture(0, meshRenderer.material->albedoMap);
                 }
                 if (meshRenderer.material->normalMap) {
                     renderer->bindTexture(1, meshRenderer.material->normalMap);
@@ -286,10 +293,24 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
                 else {
                     renderer->bindTexture(1, m_defaultNormalTexture.get());
                 }
+                if (meshRenderer.material->metallicMap) {
+                    renderer->bindTexture(2, meshRenderer.material->metallicMap);
+                }
+                else {
+                    renderer->bindTexture(2, m_defaultMetallicTexture.get());
+                }
+                if (meshRenderer.material->ambientOcclusionMap) {
+                    renderer->bindTexture(4, meshRenderer.material->ambientOcclusionMap);
+                }
+                else {
+                    renderer->bindTexture(4, m_defaultAOTexture.get());
+                }
 
                 if (meshRenderer.material->sampler) {
                     renderer->bindSampler(0, meshRenderer.material->sampler);
                     renderer->bindSampler(1, meshRenderer.material->sampler);
+                    renderer->bindSampler(2, meshRenderer.material->sampler);
+                    renderer->bindSampler(4, meshRenderer.material->sampler);
                 }
             }
             meshRenderer.mesh->draw(renderer);

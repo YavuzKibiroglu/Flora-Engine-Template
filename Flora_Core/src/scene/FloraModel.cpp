@@ -65,17 +65,27 @@ void FloraModel::draw(FloraRenderer* renderer) const
 	for (const FloraSubMesh& subMesh : m_subMeshes) {
 		if (subMesh.materialIndex < m_materials.size()) {
 			const auto& mat = m_materials[subMesh.materialIndex];
-			if (mat.texture) {
-				renderer->bindTexture(0, mat.texture);
+			if (mat.albedoMap) {
+				renderer->bindTexture(0, mat.albedoMap);
 			}
 
 			if (mat.normalMap) {
 				renderer->bindTexture(1, mat.normalMap);
 			}
 
+			if (mat.metallicMap) {
+				renderer->bindTexture(2, mat.metallicMap);
+			}
+
+			if (mat.ambientOcclusionMap) {
+				renderer->bindTexture(4, mat.ambientOcclusionMap);	
+			}
+
 			if (mat.sampler) {
 				renderer->bindSampler(0, mat.sampler);
 				renderer->bindSampler(1, mat.sampler);
+				renderer->bindSampler(2, mat.sampler);
+				renderer->bindSampler(4, mat.sampler);
 			}
 			
 			renderer->drawIndexed(subMesh.indexCount, subMesh.startIndexLocation, subMesh.baseVertexLocation);
@@ -133,11 +143,17 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 	auto fallbackNormalTex = renderer->createTexture2D(fallbackNormalDesc, flatNormalPixel);
 	FloraTexture2D* fallbackNormalTexPtr = fallbackNormalTex.get();
 
+	// glTF 2.0 packing: G = roughness (~0.55), B = metallic (0.0)
+	uint8_t defaultMetallicPixel[4] = { 0, 140, 0, 255 };
+	auto fallbackMetallicTex = renderer->createTexture2D(fallbackDesc, defaultMetallicPixel);
+	FloraTexture2D* fallbackMetallicTexPtr = fallbackMetallicTex.get();
+
 	std::vector<std::unique_ptr<FloraTexture2D>> textures;
 	std::unordered_map<std::string, FloraTexture2D*> textureCache;
 
 	textures.push_back(std::move(fallbackTex));
 	textures.push_back(std::move(fallbackNormalTex));
+	textures.push_back(std::move(fallbackMetallicTex));
 
 	std::vector<FloraMaterial> materials;
 	materials.reserve(scene->mNumMaterials);
@@ -146,8 +162,10 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 		aiMaterial* aiMat = scene->mMaterials[i];
 		FloraMaterial mat;
 		mat.sampler = sampler.get();
-		mat.texture = fallbackTexPtr;
+		mat.albedoMap = fallbackTexPtr;
 		mat.normalMap = fallbackNormalTexPtr;
+		mat.metallicMap = fallbackMetallicTexPtr;
+		mat.ambientOcclusionMap = fallbackTexPtr; // white (1.0) = full ambient
 
 		aiString texPath;
 		if (aiMat->GetTexture(aiTextureType_BASE_COLOR, 0, &texPath) == AI_SUCCESS
@@ -155,7 +173,7 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 			aiMat->GetTexture(aiTextureType_DIFFUSE,0,&texPath) == AI_SUCCESS) {
 			std::string fullPath = directory + texPath.C_Str();
 			if (textureCache.find(fullPath) != textureCache.end()) {
-				mat.texture = textureCache[fullPath];
+				mat.albedoMap = textureCache[fullPath];
 			}
 			else {
 				FloraImage image(fullPath);
@@ -167,7 +185,7 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 					texDesc.generateMipmaps = true;
 
 					auto newTex = renderer->createTexture2D(texDesc, image.getData());
-					mat.texture = newTex.get();
+					mat.albedoMap = newTex.get();
 					textureCache[fullPath] = newTex.get();
 					textures.push_back(std::move(newTex));
 				}
@@ -199,14 +217,58 @@ std::shared_ptr<FloraModel> FloraModel::loadFromFile(FloraRenderer* renderer, co
 			}
 		}
 
+		aiString metallicPath;
+		if(aiMat->GetTexture(aiTextureType_METALNESS, 0, &metallicPath) == AI_SUCCESS) {
+			std::string fullPath = directory + metallicPath.C_Str();
+			if (textureCache.find(fullPath) != textureCache.end()) {
+				mat.metallicMap = textureCache[fullPath];
+			}
+			else {
+				FloraImage image(fullPath);
+				if (image.getData()) {
+					FloraTextureDesc texDesc;
+					texDesc.width = image.getWidth();
+					texDesc.height = image.getHeight();
+					texDesc.format = FloraTextureFormat::RGBA8_UNORM;
+					texDesc.generateMipmaps = true;
 
+					auto newTex = renderer->createTexture2D(texDesc, image.getData());
+					mat.metallicMap = newTex.get();
+					textureCache[fullPath] = newTex.get();
+					textures.push_back(std::move(newTex));
+				}
+			}
+		}
+
+		aiString aoPath;
+		if(aiMat->GetTexture(aiTextureType_AMBIENT_OCCLUSION, 0, &aoPath) == AI_SUCCESS) {
+			std::string fullPath = directory + aoPath.C_Str();
+			if (textureCache.find(fullPath) != textureCache.end()) {
+				mat.ambientOcclusionMap = textureCache[fullPath];
+			}
+			else {
+				FloraImage image(fullPath);
+				if (image.getData()) {
+					FloraTextureDesc texDesc;
+					texDesc.width = image.getWidth();
+					texDesc.height = image.getHeight();
+					texDesc.format = FloraTextureFormat::RGBA8_UNORM;
+					texDesc.generateMipmaps = true;
+
+					auto newTex = renderer->createTexture2D(texDesc, image.getData());
+					mat.ambientOcclusionMap = newTex.get();
+					textureCache[fullPath] = newTex.get();
+					textures.push_back(std::move(newTex));
+				}
+			}
+		}
 
 		materials.push_back(mat);
 	}
 
 	if (materials.empty()) {
 		FloraMaterial defaultMat;
-		defaultMat.texture = fallbackTexPtr;
+		defaultMat.albedoMap = fallbackTexPtr;
 		defaultMat.sampler = sampler.get();
 		materials.push_back(defaultMat);
 	}

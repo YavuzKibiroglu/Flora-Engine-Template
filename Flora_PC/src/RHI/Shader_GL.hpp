@@ -46,12 +46,16 @@ public:
 		glDeleteShader(fragment);
 
 		glUseProgram(ID);
-		GLint locTex = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_Textureg_Sampler");
+		GLint locTex = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_Albedog_Sampler");
 		if (locTex != -1) glUniform1i(locTex, 0);
 		GLint locNorm = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_NormalTextureg_Sampler");
 		if (locNorm != -1) glUniform1i(locNorm, 1);
+		GLint locMetallic = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_MetallicMapg_Sampler");
+		if (locMetallic != -1) glUniform1i(locMetallic, 2);
+		GLint locAO = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_AOMapg_Sampler");
+		if (locAO != -1) glUniform1i(locAO, 4);
 		GLint locShadow = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_ShadowMapg_ShadowSampler");
-		if (locShadow != -1) glUniform1i(locShadow, 2);
+		if (locShadow != -1) glUniform1i(locShadow, 5);
 		glUseProgram(0);
 
 

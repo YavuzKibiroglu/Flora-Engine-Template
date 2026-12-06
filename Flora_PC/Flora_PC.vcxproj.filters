@@ -22,6 +22,14 @@
     <None Include="assets\shaders\triangle.vert" />
     <None Include="assets\shaders\DebugShader.frag" />
     <None Include="assets\shaders\DebugShader.vert" />
+    <None Include="assets\models\lotr_troll\scene.bin">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="assets\models\lotr_troll\scene.gltf" />
+    <None Include="assets\models\sphere\scene.bin">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="assets\models\sphere\scene.gltf" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\IO\Window_PC.hpp">
@@ -73,5 +81,9 @@
     <Image Include="assets\textures\container.jpg">
       <Filter>Resource Files</Filter>
     </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="assets\models\lotr_troll\license.txt" />
+    <Text Include="assets\models\sphere\license.txt" />
   </ItemGroup>
 </Project>

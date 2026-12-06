@@ -90,8 +90,8 @@ int main() {
 
 	sunEntity.addComponent<DirectionalLightComponent>(
 		glm::vec3(-0.4f, -1.0f, -0.3f), // Sun shining from camera towards model
-		glm::vec3(1.0f, 1.0f, 1.0f),  // Bright white
-		0.01f                          // ambient light
+		glm::vec3(4.0f, 3.8f, 3.5f),  // Warm HDR sunlight for PBR
+		0.03f                          // ambient light
 	);
 
 	auto planeMesh = FloraMesh::createPlane(renderer, 20.0f, 20.0f, 10.0f);
@@ -106,8 +106,8 @@ int main() {
 	redLamp.getTransform().position = glm::vec3(2.0f, 0.5f, 0.5f);
 	redLamp.addComponent<PointLightComponent>(
 		glm::vec3(1.0f, 0.1f, 0.1f), // Color: Red
-		3.0f,                         // Intensity
-		8.0f                          // Range
+		25.0f,                        // PBR HDR Intensity
+		10.0f                         // Range
 	);
 
 	FloraEntity spotLight = floraScene.createEntity("Flashlight");
@@ -115,8 +115,8 @@ int main() {
 	spotLight.addComponent<SpotLightComponent>(
 		glm::vec3(0.0f, -1.0f, 0.0f), // Direction: Pointing down
 		glm::vec3(0.2f, 0.6f, 1.0f),  // Color: Cyan/Blue
-		4.0f,                          // Intensity
-		10.0f,                         // Range
+		12.0f,                         // PBR HDR Intensity
+		12.0f,                         // Range
 		15.0f,                         // Inner angle
 		25.0f                          // Outer angle 
 	);

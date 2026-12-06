@@ -108,6 +108,8 @@ private:
 	std::unique_ptr<FloraBuffer> m_lightBuffer;
 
 	std::unique_ptr<FloraTexture2D> m_defaultNormalTexture;
+	std::unique_ptr<FloraTexture2D> m_defaultMetallicTexture;
+	std::unique_ptr<FloraTexture2D> m_defaultAOTexture;
 	std::unique_ptr<FloraFramebuffer> m_shadowFramebuffer;
 
 	std::unique_ptr<FloraSampler> m_shadowSampler;
