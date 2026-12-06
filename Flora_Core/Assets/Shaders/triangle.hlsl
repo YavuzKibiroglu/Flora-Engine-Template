@@ -1,4 +1,7 @@
 
+static const float PI = 3.14159265359f;
+
+
 cbuffer TransformBuffer : register(b0)
 {
     float4x4 u_MVP;
@@ -47,9 +50,13 @@ cbuffer LightBuffer : register(b1)
     float2 u_Pad2; 
 };
 
-Texture2D g_Texture : register(t0);
+//Texture2D g_Texture : register(t0);
+Texture2D g_Albedo : register(t0);
 Texture2D g_NormalTexture : register(t1);
-Texture2D g_ShadowMap : register(t2);
+Texture2D g_MetallicMap : register(t2);
+Texture2D g_RoughnessMap : register(t3);
+Texture2D g_AOMap : register(t4);
+Texture2D g_ShadowMap : register(t5);
 
 SamplerState g_Sampler : register(s0);
 SamplerState g_ShadowSampler : register(s2);
@@ -96,6 +103,45 @@ PS_INPUT VSMain(VS_INPUT input)
 
 }
 
+
+float3 fresnelSchlick(float cosTheta, float3 F0)
+{
+    return F0 + (1.0f - F0) * pow(clamp(1.0f - cosTheta,0.0f,1.0f),5.0f);
+}
+
+float DistributionGGX(float3 N, float3 H, float roughness)
+{
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float NdotH = max(dot(N, H), 0.0f);
+    float NdotH2 = NdotH * NdotH;
+    
+    float denom = (NdotH2 * (a2 - 1.0f) + 1.0f);
+    denom = PI * denom * denom;
+    
+    return a2 / denom;
+}
+
+float GeometrySchlickGGX(float NdotV, float roughness)
+{
+    float r = (roughness + 1.0f);
+    float k = (r * r) / 8.0f;
+    
+    float denom = NdotV * (1.0f - k) + k;
+    return NdotV / denom;
+}
+
+float GeometrySmith(float3 N, float3 V, float3 L, float roughness)
+{
+    float NdotV = max(dot(N, V), 0.0f);
+    float NdotL = max(dot(N, L), 0.0f);
+    float ggx2 = GeometrySchlickGGX(NdotV, roughness);
+    float ggx1 = GeometrySchlickGGX(NdotL, roughness);
+    
+    return ggx1 * ggx2;
+}
+
+
 float CalcShadow(float4 fragPosLightSpace, float3 normal, float3 lightDir)
 {
     float3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
@@ -139,26 +185,57 @@ float CalcShadow(float4 fragPosLightSpace, float3 normal, float3 lightDir)
     return shadow;
 }
 
+float3 EvaluatePBR(float3 N, float3 V, float3 L, float3 radiance,
+                   float3 albedo, float metallic, float roughness, float3 F0)
+{
+    float NdotL = max(dot(N, L), 0.0f);
+    if (NdotL <= 0.0f)
+        return float3(0.0f, 0.0f, 0.0f);
+
+    float3 H = normalize(V + L);
+
+    float NDF = DistributionGGX(N, H, roughness);
+    float G   = GeometrySmith(N, V, L, roughness);
+    float3 F  = fresnelSchlick(max(dot(H, V), 0.0f), F0);
+
+    float3 kS = F;
+    float3 kD = (float3(1.0f, 1.0f, 1.0f) - kS) * (1.0f - metallic);
+
+    float3 numerator  = NDF * G * F;
+    float denominator = 4.0f * max(dot(N, V), 0.0f) * NdotL + 0.001f;
+    float3 specular   = numerator / denominator;
+
+    return (kD * albedo / PI + specular) * radiance * NdotL;
+}
 
 float3 CalcDirectionalLight(DirectionalLightData light, float3 normal, float3 viewDir,
-float4 fragPosLightSpace)
+float4 fragPosLightSpace, float3 albedo, float metallic, float roughness, float ao)
 {
     float3 lightDir = normalize(-light.direction);
-    float3 ambient = light.ambientStrength * light.color;
+    
+    float3 N = normal;
+    float3 V = viewDir;
+    
+    float3 F0 = float3(0.04f, 0.04f, 0.04f);
+    F0 = lerp(F0, albedo, metallic);
 
-    float diff = max(dot(normal, lightDir), 0.0f);
-    float3 diffuse = diff * light.color;
+    //float diff = max(dot(normal, lightDir), 0.0f);
+    //float3 diffuse = diff * light.color;
 
-    float3 halfwayDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfwayDir), 0.0f), u_Shininess);
-    float3 specular = u_SpecularStrength * spec * light.color;
+    //float3 halfwayDir = normalize(lightDir + viewDir);
+    //float spec = pow(max(dot(normal, halfwayDir), 0.0f), u_Shininess);
+    //float3 specular = u_SpecularStrength * spec * light.color;
+    
+    float3 Lo = float3(0.0f, 0.0f, 0.0f);
+    
+    Lo +=EvaluatePBR(N, V, lightDir, light.color, albedo, metallic, roughness, F0);
     
     float shadow = CalcShadow(fragPosLightSpace, normal, lightDir);
 
-    return ambient + (1.0f - shadow) * (diffuse + specular);
+    return  (1.0f - shadow) * Lo;
 }
 
-float3 CalcPointLight(PointLightData light, float3 normal, float3 worldPos, float3 viewDir)
+float3 CalcPointLight(PointLightData light, float3 normal, float3 worldPos, float3 viewDir,float3 albedo, float metallic,float roughness,float ao)
 {
     float3 lightVec = light.position - worldPos;
     float dist = length(lightVec);
@@ -166,23 +243,46 @@ float3 CalcPointLight(PointLightData light, float3 normal, float3 worldPos, floa
     if (dist >= light.range)
         return float3(0.0f, 0.0f, 0.0f);
 
-    float3 lightDir = normalize(lightVec);
+    //float3 lightDir = normalize(lightVec);
 
-    float atten = saturate(1.0f - (dist / light.range));
-    atten = atten * atten * light.intensity;
+    //float atten = saturate(1.0f - (dist / light.range));
+    //atten = atten * atten * light.intensity;
 
-    float diff = max(dot(normal, lightDir), 0.0f);
-    float3 diffuse = diff * light.color;
+    //float diff = max(dot(normal, lightDir), 0.0f);
+    //float3 diffuse = diff * light.color;
 
-    float3 halfwayDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfwayDir), 0.0f), u_Shininess);
-    float3 specular = u_SpecularStrength * spec * light.color;
-
-    return (diffuse + specular) * atten;
+    //float3 halfwayDir = normalize(lightDir + viewDir);
+    //float spec = pow(max(dot(normal, halfwayDir), 0.0f), u_Shininess);
+    //float3 specular = u_SpecularStrength * spec * light.color;
+    
+    float3 N = normal;
+    float3 V = viewDir;
+    
+    float3 F0 = float3(0.04f,0.04f,0.04f);
+    F0 = lerp(F0, albedo, metallic);
+    
+    float3 Lo = float3(0.0f, 0.0f, 0.0f);
+    
+    float3 L = normalize(lightVec);
+    
+    float attenuation = 1.0f / max(dist * dist, 0.01f);
+    float smoothWin = saturate(1.0f - pow(dist / light.range, 4.0f));
+    attenuation *= smoothWin * smoothWin;
+    
+    //float3 ambient = float3(0.03f) * albedo * ao;
+    
+    Lo += EvaluatePBR(N, V, L, light.color * light.intensity * attenuation, albedo, metallic, roughness, F0);
+    
+    float3 color = Lo;
+    
+    return color;
 }
 
-float3 CalcSpotLight(SpotLightData light, float3 normal, float3 worldPos, float3 viewDir)
+float3 CalcSpotLight(SpotLightData light, float3 normal, float3 worldPos, float3 viewDir, float3 albedo, float metallic,float roughness,float ao)
 {
+    float3 N = normal;
+    float3 V = viewDir;
+    
     float3 lightVec = light.position - worldPos;
     float dist = length(lightVec);
 
@@ -201,14 +301,21 @@ float3 CalcSpotLight(SpotLightData light, float3 normal, float3 worldPos, float3
     float atten = saturate(1.0f - (dist / light.range));
     atten = atten * atten * spotFactor;
 
-    float diff = max(dot(normal, lightDir), 0.0f);
-    float3 diffuse = diff * light.color;
+    //float diff = max(dot(normal, lightDir), 0.0f);
+    //float3 diffuse = diff * light.color;
 
-    float3 halfwayDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfwayDir), 0.0f), u_Shininess);
-    float3 specular = u_SpecularStrength * spec * light.color;
+    //float3 halfwayDir = normalize(lightDir + viewDir);
+    //float spec = pow(max(dot(normal, halfwayDir), 0.0f), u_Shininess);
+    //float3 specular = u_SpecularStrength * spec * light.color;
+    
+    float3 F0 = float3(0.04f,0.04f,0.04f);
+    F0 = lerp(F0, albedo, metallic);
+    
+    float3 Lo = float3(0.0f,0.0f,0.0f);
+    
+    Lo += EvaluatePBR(N, V, lightDir, light.color * atten, albedo, metallic, roughness, F0);
 
-    return (diffuse + specular) * atten;
+    return Lo;
 }
 
 
@@ -216,7 +323,7 @@ float3 CalcSpotLight(SpotLightData light, float3 normal, float3 worldPos, float3
 
 float4 PSMain(PS_INPUT input) : SV_TARGET
 {
-    float4 texColor = g_Texture.Sample(g_Sampler, input.uv);
+    float4 texColor = g_Albedo.Sample(g_Sampler, input.uv);
     texColor.rgb = pow(texColor.rgb, 2.2f);
     
     float3 N = normalize(input.normal);
@@ -226,23 +333,32 @@ float4 PSMain(PS_INPUT input) : SV_TARGET
     float3 normalMap = g_NormalTexture.Sample(g_Sampler, input.uv).rgb;
     float3 tangentNormal = normalize(normalMap * 2.0f - 1.0f);
     float3 norm = normalize(tangentNormal.x * T + tangentNormal.y * B + tangentNormal.z * N);
+    
+    float metallic = g_MetallicMap.Sample(g_Sampler, input.uv).r;
+    float roughness = g_RoughnessMap.Sample(g_Sampler, input.uv).r;
+    float ao = g_AOMap.Sample(g_Sampler, input.uv).r;
+    
+    roughness = max(roughness, 0.04f);
 
     float3 viewDir = normalize(u_CameraPos - input.worldPos);
 
-    float3 totalLight = CalcDirectionalLight(u_DirLight, norm, viewDir,input.fragPosLightSpace);
+    float3 totalLight = CalcDirectionalLight(u_DirLight, norm, viewDir,input.fragPosLightSpace, texColor.rgb, metallic, roughness, ao);
 
     for (int i = 0; i < u_NumPointLights; ++i)
     {
-        totalLight += CalcPointLight(u_PointLights[i], norm, input.worldPos, viewDir);
+        totalLight += CalcPointLight(u_PointLights[i], norm, input.worldPos, viewDir, texColor.rgb, metallic, roughness, ao);
     }
 
     for (int j = 0; j < u_NumSpotLights; ++j)
     {
-        totalLight += CalcSpotLight(u_SpotLights[j], norm, input.worldPos, viewDir);
+        totalLight += CalcSpotLight(u_SpotLights[j], norm, input.worldPos, viewDir, texColor.rgb, metallic, roughness, ao);
     }
     
+    float3 ambient = float3(0.03f,0.03f,0.03f) * texColor.rgb * ao;
+    totalLight += ambient;
     
-    float3 finalColor = totalLight * texColor.rgb;
+    float3 finalColor = totalLight;
+    finalColor = finalColor / (finalColor + float3(1.0f, 1.0f, 1.0f));
     finalColor = pow(finalColor, 1 / 2.2f);
     return float4(finalColor, texColor.a);
 }

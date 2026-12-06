@@ -238,7 +238,7 @@ void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspe
     m_lightBuffer->updateStruct(lightData);
     renderer->bindConstantBuffer(m_lightBuffer.get(), 1);
 
-    renderer->bindTexture(2, m_shadowFramebuffer->getDepthTexture());
+    renderer->bindTexture(5, m_shadowFramebuffer->getDepthTexture());
     renderer->bindSampler(2, m_shadowSampler.get());
 
     glm::mat4 view = m_camera->getViewMatrix();
