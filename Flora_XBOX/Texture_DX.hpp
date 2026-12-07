@@ -9,6 +9,8 @@ inline DXGI_FORMAT floraTextureFormatToDXGI(FloraTextureFormat format) {
 	switch (format) {
 	case FloraTextureFormat::R8_UNORM:
 		return DXGI_FORMAT_R8_UNORM;
+	case FloraTextureFormat::RGBA16_FLOAT:
+		return DXGI_FORMAT_R16G16B16A16_FLOAT;
 	case FloraTextureFormat::RGB8_UNORM:
 	case FloraTextureFormat::RGBA8_UNORM:
 	default:

@@ -220,6 +220,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="App.h" />
+    <ClInclude Include="Cubemap_DX.hpp" />
     <ClInclude Include="DeviceResources.h" />
     <ClInclude Include="DirectMemory.hpp" />
     <ClInclude Include="DirectXHelper.h" />

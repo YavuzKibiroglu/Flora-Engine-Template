@@ -50,8 +50,10 @@
     <ClInclude Include="src\IO\Keyboard_PC.hpp" />
     <ClInclude Include="src\IO\Mouse_PC.hpp" />
     <ClInclude Include="src\IO\Window_PC.hpp" />
+    <ClInclude Include="src\RHI\Cubemap_GL.hpp" />
     <ClInclude Include="src\RHI\Framebuffer_GL.hpp" />
     <ClInclude Include="src\RHI\GLMemory.hpp" />
+    <ClInclude Include="src\RHI\GLTextureFormatInfo.hpp" />
     <ClInclude Include="src\RHI\Renderer_GL.hpp" />
     <ClInclude Include="src\RHI\Sampler_GL.hpp" />
     <ClInclude Include="src\RHI\Shader_GL.hpp" />

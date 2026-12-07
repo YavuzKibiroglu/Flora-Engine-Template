@@ -105,6 +105,9 @@
     <ClInclude Include="Framebuffer_DX.hpp">
       <Filter>src\PAL\RHI</Filter>
     </ClInclude>
+    <ClInclude Include="Cubemap_DX.hpp">
+      <Filter>src\PAL\RHI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest" />
@@ -172,6 +175,8 @@
     </None>
     <None Include="Assets\models\sphere\scene.gltf" />
     <None Include="Assets\models\lotr_troll\scene.gltf" />
+    <None Include="Assets\shaders\DebugShader_ps.cso" />
+    <None Include="Assets\shaders\DebugShader_vs.cso" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Assets\models\sphere\license.txt" />

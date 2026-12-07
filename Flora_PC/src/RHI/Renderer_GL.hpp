@@ -7,6 +7,7 @@
 #include "Sampler_GL.hpp"
 #include "Texture_GL.hpp"
 #include "Framebuffer_GL.hpp"
+#include "Cubemap_GL.hpp"
 
 
 class Renderer_GL : public FloraRenderer {
@@ -18,6 +19,8 @@ public:
 
 		glEnable(GL_DEPTH_TEST);
 		glDepthFunc(GL_LESS);
+
+		glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
 	}
 
 	~Renderer_GL() override {
@@ -169,6 +172,17 @@ public:
 
 	std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) override {
 		return std::make_unique<Sampler_GL>(desc);
+	}
+
+	void bindCubemap(uint32_t slot, FloraCubemap* cubemap) override {
+		glActiveTexture(GL_TEXTURE0 + slot);
+		if (cubemap) {
+			Cubemap_GL* glCube = static_cast<Cubemap_GL*>(cubemap);
+			glBindTexture(GL_TEXTURE_CUBE_MAP, glCube->getID());
+		}
+		else {
+			glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+		}
 	}
 
 	void bindTexture(uint32_t slot, FloraTexture2D* texture) override {

@@ -9,6 +9,7 @@
 #include "FloraTexture2D.h"
 #include "FloraSampler.h"
 #include "FloraFramebuffer.h"
+#include "FloraCubemap.h"
 
 enum class FloraPrimitiveTopology : uint8_t {
 	TRIANGLE_LIST,
@@ -45,6 +46,7 @@ public:
 	virtual std::unique_ptr<FloraTexture2D> createTexture2D(const FloraTextureDesc& desc, const void* data = nullptr) = 0;
 	virtual std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) = 0;
 
+	virtual void bindCubemap(uint32_t slot, FloraCubemap* cubemap) = 0;
 	virtual void bindTexture(uint32_t slot, FloraTexture2D* texture) = 0;
 	virtual void bindSampler(uint32_t slot, FloraSampler* sampler) = 0;
 

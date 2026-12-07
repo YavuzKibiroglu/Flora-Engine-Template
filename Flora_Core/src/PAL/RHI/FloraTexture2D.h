@@ -6,7 +6,8 @@
 enum class FloraTextureFormat : uint8_t {
 	RGBA8_UNORM,
 	RGB8_UNORM,
-	R8_UNORM
+	R8_UNORM,
+	RGBA16_FLOAT
 };
 
 struct FloraTextureDesc {
@@ -15,6 +16,7 @@ struct FloraTextureDesc {
 	FloraTextureFormat format = FloraTextureFormat::RGBA8_UNORM;
 	bool generateMipmaps = true;
 };
+
 
 class FloraTexture2D {
 public:
