@@ -9,6 +9,7 @@
 #include "Sampler_DX.hpp"
 #include "Texture_DX.hpp"
 #include "Framebuffer_DX.hpp"
+#include "Cubemap_DX.hpp"
 
 class Renderer_DX : public FloraRenderer {
 public:
@@ -91,6 +92,7 @@ public:
 		m_deviceResources->GetD3DDeviceContext()->IASetPrimitiveTopology(m_dxTopology);
 	}
 
+
 	void bindShader(FloraShader* shader) override {
 		if (shader) {
 			shader->bind();
@@ -164,6 +166,19 @@ public:
 			context->OMSetRenderTargets(1, targets, m_deviceResources->GetDepthStencilView());
 			D3D11_VIEWPORT viewport = m_deviceResources->GetScreenViewport();
 			context->RSSetViewports(1, &viewport);
+		}
+	}
+
+	void bindCubemap(uint32_t slot, FloraCubemap* cubemap) override {
+		ID3D11DeviceContext3* context = m_deviceResources->GetD3DDeviceContext();
+		if (cubemap) {
+			Cubemap_DX* dxCubemap = static_cast<Cubemap_DX*>(cubemap);
+			ID3D11ShaderResourceView* srv = dxCubemap->getSRV();
+			context->PSSetShaderResources(slot, 1, &srv);
+		}
+		else {
+			ID3D11ShaderResourceView* nullSRV = nullptr;
+			context->PSSetShaderResources(slot, 1, &nullSRV);
 		}
 	}
 

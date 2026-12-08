@@ -4,19 +4,9 @@
 #include "pch.h"
 #include "PAL/RHI/FloraTexture2D.h"
 #include "DirectXHelper.h"
+#include "DXTextureFormatInfo.hpp"
 
-inline DXGI_FORMAT floraTextureFormatToDXGI(FloraTextureFormat format) {
-	switch (format) {
-	case FloraTextureFormat::R8_UNORM:
-		return DXGI_FORMAT_R8_UNORM;
-	case FloraTextureFormat::RGBA16_FLOAT:
-		return DXGI_FORMAT_R16G16B16A16_FLOAT;
-	case FloraTextureFormat::RGB8_UNORM:
-	case FloraTextureFormat::RGBA8_UNORM:
-	default:
-		return DXGI_FORMAT_R8G8B8A8_UNORM;
-	}
-}
+
 
 class Texture_DX : public FloraTexture2D {
 public:
@@ -49,7 +39,7 @@ public:
 		else {
 			DX::ThrowIfFailed(device->CreateTexture2D(&texDesc, nullptr, &m_texture));
 			if (initialData) {
-				context->UpdateSubresource(m_texture.Get(), 0, nullptr, initialData, desc.width * 4, 0);
+				context->UpdateSubresource(m_texture.Get(), 0, nullptr, initialData, desc.width * getBytesPerPixel(desc.format), 0);
 			}
 		}
 
