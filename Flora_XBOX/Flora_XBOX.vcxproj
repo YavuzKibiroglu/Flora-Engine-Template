@@ -266,6 +266,12 @@
     <Image Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
     <Image Include="Assets\StoreLogo.png" />
     <Image Include="Assets\textures\container.jpg" />
+    <Image Include="Assets\textures\skybox\right.jpg" />
+    <Image Include="Assets\textures\skybox\left.jpg" />
+    <Image Include="Assets\textures\skybox\top.jpg" />
+    <Image Include="Assets\textures\skybox\bottom.jpg" />
+    <Image Include="Assets\textures\skybox\front.jpg" />
+    <Image Include="Assets\textures\skybox\back.jpg" />
     <Image Include="Assets\Wide310x150Logo.scale-200.png" />
     <Image Include="Assets\models\lotr_troll\textures\TEX_Troll_baseColor.jpeg" />
     <Image Include="Assets\models\lotr_troll\textures\TEX_pants_baseColor.png" />
@@ -293,6 +299,14 @@
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
     </None>
     <None Include="Assets\shaders\DebugShader_vs.cso">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
+    </None>
+    <None Include="Assets\shaders\SkyboxShader_ps.cso">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
+    </None>
+    <None Include="Assets\shaders\SkyboxShader_vs.cso">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</DeploymentContent>
     </None>

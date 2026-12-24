@@ -52,6 +52,8 @@ private:
 	std::unique_ptr<FloraDebugManager> m_debugManager;
 	std::unique_ptr<Shader_DX> m_triangleShader;
 	std::unique_ptr<Shader_DX> m_debugShader;
+	std::unique_ptr<Shader_DX> m_skyboxShader;
+	std::unique_ptr<FloraCubemap> m_skyboxCubemap;
 	std::unique_ptr<Texture_DX> m_texture;
 	std::unique_ptr<Sampler_DX> m_sampler;
 

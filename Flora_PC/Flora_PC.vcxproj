@@ -37,6 +37,8 @@
     </None>
     <None Include="assets\shaders\DebugShader.frag" />
     <None Include="assets\shaders\DebugShader.vert" />
+    <None Include="assets\shaders\SkyboxShader.frag" />
+    <None Include="assets\shaders\SkyboxShader.vert" />
     <None Include="assets\shaders\triangle.frag" />
     <None Include="assets\shaders\triangle.vert" />
     <None Include="assimp-vc143-mtd.dll" />

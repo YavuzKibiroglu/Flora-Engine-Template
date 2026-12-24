@@ -18,9 +18,14 @@ public:
 		glBindVertexArray(m_defaultVAO);
 
 		glEnable(GL_DEPTH_TEST);
+		glDepthMask(GL_TRUE);
 		glDepthFunc(GL_LESS);
 
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_BACK);
+
 		glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+
 	}
 
 	~Renderer_GL() override {
@@ -46,10 +51,66 @@ public:
 	}
 
 	void clear(float r, float g, float b, float a = 1.0f, float depth = 1.0f, uint8_t stencil = 0) override {
+		if (m_currentDepthState != FloraDepthState::DEFAULT_OPAQUE) {
+			glDepthMask(GL_TRUE);
+		}
 		glClearColor(r, g, b, a);
 		glClearDepth(depth);
 		glClearStencil(static_cast<GLint>(stencil));
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+		if (m_currentDepthState != FloraDepthState::DEFAULT_OPAQUE) {
+			glDepthMask(GL_FALSE);
+		}
+	}
+
+	void changeDepthState(FloraDepthState state) override {
+		if (state >= FloraDepthState::COUNT || state == m_currentDepthState) return;
+		m_currentDepthState = state;
+
+		switch (state) {
+		case FloraDepthState::DEFAULT_OPAQUE:
+			glEnable(GL_DEPTH_TEST);
+			glDepthMask(GL_TRUE);
+			glDepthFunc(GL_LESS);
+			break;
+		case FloraDepthState::SKYBOX:
+			glEnable(GL_DEPTH_TEST);
+			glDepthMask(GL_FALSE);
+			glDepthFunc(GL_LEQUAL);
+			break;
+		case FloraDepthState::TRANSPARENT_READ_ONLY:
+			glEnable(GL_DEPTH_TEST);
+			glDepthMask(GL_FALSE);
+			glDepthFunc(GL_LESS);
+			break;
+		case FloraDepthState::NO_DEPTH_UI:
+			glDisable(GL_DEPTH_TEST);
+			glDepthMask(GL_FALSE);
+			break;
+		default:
+			break;
+		}
+	}
+
+	void changeCullMode(FloraCullMode mode) override {
+		if (mode >= FloraCullMode::COUNT || mode == m_currentCullMode) return;
+		m_currentCullMode = mode;
+
+		switch (mode) {
+		case FloraCullMode::NONE: 
+			glDisable(GL_CULL_FACE); 
+			break;
+		case FloraCullMode::FRONT:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_FRONT);
+			break;
+		case FloraCullMode::BACK:
+			glEnable(GL_CULL_FACE);
+			glCullFace(GL_BACK);
+			break;
+		default:
+			break;
+		}
 	}
 
 	void setPrimitiveTopology(FloraPrimitiveTopology topology) override {
@@ -174,6 +235,10 @@ public:
 		return std::make_unique<Sampler_GL>(desc);
 	}
 
+	std::unique_ptr<FloraCubemap> createCubemap(const FloraTextureDesc& desc, const std::array<const void*, 6>& data) override {
+		return std::make_unique<Cubemap_GL>(desc, data);
+	}
+
 	void bindCubemap(uint32_t slot, FloraCubemap* cubemap) override {
 		glActiveTexture(GL_TEXTURE0 + slot);
 		if (cubemap) {
@@ -220,9 +285,12 @@ public:
 			static_cast<GLint>(baseVertexLocation));
 	}
 
+
 private:
 	GLuint m_defaultVAO = 0;
 	GLenum glTopology = GL_TRIANGLES;
+	FloraDepthState m_currentDepthState = FloraDepthState::DEFAULT_OPAQUE;
+	FloraCullMode m_currentCullMode = FloraCullMode::BACK;
 	FloraWindow* m_window = nullptr;
 	FloraFramebuffer* m_currentFramebuffer = nullptr;
 };

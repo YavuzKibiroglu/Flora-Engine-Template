@@ -14,14 +14,44 @@
 class Renderer_DX : public FloraRenderer {
 public:
 	Renderer_DX(const std::shared_ptr<DX::DeviceResources>& deviceResources) : m_deviceResources(deviceResources) {
-		D3D11_RASTERIZER_DESC rasterDesc = {};
-		rasterDesc.FillMode = D3D11_FILL_SOLID;
-		rasterDesc.CullMode = D3D11_CULL_BACK;
+		ID3D11Device* device = m_deviceResources->GetD3DDevice();
 
-		rasterDesc.FrontCounterClockwise = TRUE;
-		rasterDesc.DepthClipEnable = TRUE;
+		const D3D11_CULL_MODE cullModes[static_cast<size_t>(FloraCullMode::COUNT)] = {
+			D3D11_CULL_NONE,
+			D3D11_CULL_FRONT,
+			D3D11_CULL_BACK
+		};
 
-		m_deviceResources->GetD3DDevice()->CreateRasterizerState(&rasterDesc, &m_rasterState);
+		for (size_t i = 0; i < static_cast<size_t>(FloraCullMode::COUNT); ++i) {
+			D3D11_RASTERIZER_DESC rasterDesc = {};
+			rasterDesc.FillMode = D3D11_FILL_SOLID;
+			rasterDesc.CullMode = cullModes[i];
+			rasterDesc.FrontCounterClockwise = TRUE;
+			rasterDesc.DepthClipEnable = TRUE;
+			device->CreateRasterizerState(&rasterDesc, &m_rasterStates[i]);
+		}
+
+		struct DepthPresetConfig {
+			BOOL depthEnable;
+			D3D11_DEPTH_WRITE_MASK writeMask;
+			D3D11_COMPARISON_FUNC func;
+		};
+
+		const DepthPresetConfig depthConfigs[static_cast<size_t>(FloraDepthState::COUNT)] = {
+			{ TRUE,  D3D11_DEPTH_WRITE_MASK_ALL,  D3D11_COMPARISON_LESS },       // DEFAULT_OPAQUE
+			{ TRUE,  D3D11_DEPTH_WRITE_MASK_ZERO, D3D11_COMPARISON_LESS_EQUAL }, // SKYBOX
+			{ TRUE,  D3D11_DEPTH_WRITE_MASK_ZERO, D3D11_COMPARISON_LESS },       // TRANSPARENT_READ_ONLY
+			{ FALSE, D3D11_DEPTH_WRITE_MASK_ZERO, D3D11_COMPARISON_ALWAYS }      // NO_DEPTH_UI
+		};
+
+		for (size_t i = 0; i < static_cast<size_t>(FloraDepthState::COUNT); ++i) {
+			D3D11_DEPTH_STENCIL_DESC dsDesc = {};
+			dsDesc.DepthEnable = depthConfigs[i].depthEnable;
+			dsDesc.DepthWriteMask = depthConfigs[i].writeMask;
+			dsDesc.DepthFunc = depthConfigs[i].func;
+			dsDesc.StencilEnable = FALSE;
+			device->CreateDepthStencilState(&dsDesc, &m_depthStates[i]);
+		}
 	}
 
 	~Renderer_DX() override = default;
@@ -31,7 +61,8 @@ public:
 		D3D11_VIEWPORT viewport = m_deviceResources->GetScreenViewport();
 		context->RSSetViewports(1, &viewport);
 		
-		context->RSSetState(m_rasterState.Get());
+		context->RSSetState(m_rasterStates[static_cast<size_t>(m_currentCullMode)].Get());
+		context->OMSetDepthStencilState(m_depthStates[static_cast<size_t>(m_currentDepthState)].Get(), 0);
 
 		ID3D11RenderTargetView* const targets[1] = {
 			m_deviceResources->GetBackBufferRenderTargetView()
@@ -69,6 +100,22 @@ public:
 		if (dsv) {
 			context->ClearDepthStencilView(dsv, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, depth, stencil);
 		}
+	}
+
+	void changeDepthState(FloraDepthState state) override {
+		size_t idx = static_cast<size_t>(state);
+		if (idx >= static_cast<size_t>(FloraDepthState::COUNT) || state == m_currentDepthState) return;
+
+		m_currentDepthState = state;
+		m_deviceResources->GetD3DDeviceContext()->OMSetDepthStencilState(m_depthStates[idx].Get(), 0);
+	}
+
+	void changeCullMode(FloraCullMode mode) override {
+		size_t idx = static_cast<size_t>(mode);
+		if (idx >= static_cast<size_t>(FloraCullMode::COUNT) || mode == m_currentCullMode) return;
+
+		m_currentCullMode = mode;
+		m_deviceResources->GetD3DDeviceContext()->RSSetState(m_rasterStates[idx].Get());
 	}
 
 	void setPrimitiveTopology(FloraPrimitiveTopology topology) override {
@@ -120,6 +167,10 @@ public:
 
 	std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) override {
 		return std::make_unique<Sampler_DX>(m_deviceResources->GetD3DDevice(), desc);
+	}
+
+	std::unique_ptr<FloraCubemap> createCubemap(const FloraTextureDesc& desc, const std::array<const void*, 6>& data) override {
+		return std::make_unique<Cubemap_DX>(m_deviceResources->GetD3DDevice(), m_deviceResources->GetD3DDeviceContext(), desc, data);
 	}
 
 	void bindConstantBuffer(FloraBuffer* buffer, uint32_t slot = 0) override {
@@ -219,7 +270,12 @@ public:
 private:
 	std::shared_ptr<DX::DeviceResources> m_deviceResources;
 	D3D11_PRIMITIVE_TOPOLOGY m_dxTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-	Microsoft::WRL::ComPtr<ID3D11RasterizerState> m_rasterState;
+
+	Microsoft::WRL::ComPtr<ID3D11RasterizerState> m_rasterStates[static_cast<size_t>(FloraCullMode::COUNT)];
+	FloraCullMode m_currentCullMode = FloraCullMode::BACK;
+
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depthStates[static_cast<size_t>(FloraDepthState::COUNT)];
+	FloraDepthState m_currentDepthState = FloraDepthState::DEFAULT_OPAQUE;
 
 	void bindVertexBuffer(FloraBuffer* buffer, uint32_t stride, uint32_t offset = 0, uint32_t slot = 0) {
 		if (!buffer) return;

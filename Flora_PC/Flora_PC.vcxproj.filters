@@ -30,6 +30,8 @@
       <Filter>Resource Files</Filter>
     </None>
     <None Include="assets\models\sphere\scene.gltf" />
+    <None Include="assets\shaders\SkyboxShader.frag" />
+    <None Include="assets\shaders\SkyboxShader.vert" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\IO\Window_PC.hpp">

@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <array>
 #include "FloraShader.h"
 #include "FloraBuffer.h"
 #include "FloraVertexLayout.h"
@@ -18,6 +19,21 @@ enum class FloraPrimitiveTopology : uint8_t {
 	POINT_LIST
 };
 
+enum class FloraDepthState : uint8_t {
+	DEFAULT_OPAQUE,
+	SKYBOX,
+	TRANSPARENT_READ_ONLY,
+	NO_DEPTH_UI,
+	COUNT
+};
+
+enum class FloraCullMode : uint8_t {
+	NONE,
+	FRONT,
+	BACK,
+	COUNT
+};
+
 class FloraRenderer {
 
 public:
@@ -28,6 +44,10 @@ public:
 
 	virtual void setViewport(uint32_t x, uint32_t y, uint32_t width, uint32_t height) = 0;
 	virtual void clear(float r, float g, float b, float a = 1.0f, float depth = 1.0f, uint8_t stencil = 0) = 0;
+
+	virtual void changeDepthState(FloraDepthState state) = 0;
+	virtual void changeCullMode(FloraCullMode mode) = 0;
+
 
 	virtual void setPrimitiveTopology(FloraPrimitiveTopology topology) = 0;
 	virtual void bindShader(FloraShader* shader) = 0;
@@ -45,6 +65,7 @@ public:
 
 	virtual std::unique_ptr<FloraTexture2D> createTexture2D(const FloraTextureDesc& desc, const void* data = nullptr) = 0;
 	virtual std::unique_ptr<FloraSampler> createSampler(const FloraSamplerDesc& desc) = 0;
+	virtual std::unique_ptr<FloraCubemap> createCubemap(const FloraTextureDesc& desc, const std::array<const void*, 6>& data) = 0;
 
 	virtual void bindCubemap(uint32_t slot, FloraCubemap* cubemap) = 0;
 	virtual void bindTexture(uint32_t slot, FloraTexture2D* texture) = 0;

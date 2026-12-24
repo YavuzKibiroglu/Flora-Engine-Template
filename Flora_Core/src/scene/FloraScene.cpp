@@ -87,11 +87,20 @@ FloraScene::FloraScene(FloraRenderer* renderer)
     shadowSampDesc.useMipmaps = false;
     m_shadowSampler = renderer->createSampler(shadowSampDesc);
 
+    FloraSamplerDesc skyboxSampDesc;
+	skyboxSampDesc.filter = FloraSamplerFilter::LINEAR;
+	skyboxSampDesc.addressU = FloraSamplerAddressMode::CLAMP_TO_EDGE;
+	skyboxSampDesc.addressV = FloraSamplerAddressMode::CLAMP_TO_EDGE;
+	skyboxSampDesc.addressW = FloraSamplerAddressMode::CLAMP_TO_EDGE;
+	m_skyboxSampler = renderer->createSampler(skyboxSampDesc);
+
 
     m_shadowTexelSize = glm::vec2(1.0f / shadowDesc.width, 1.0f / shadowDesc.height);
 
 	m_frustum = FloraFrustum();
 	m_lightFrustum = FloraFrustum();
+    
+	m_skyboxCube = FloraMesh::createCube(renderer);
 }
 
 FloraEntity FloraScene::createEntity(const std::string& name)
@@ -122,6 +131,31 @@ const std::string& FloraScene::getEntityName(uint32_t id) const
 void FloraScene::setEntityName(uint32_t id, const std::string& name)
 {
     m_entityNames[id] = name;
+}
+
+void FloraScene::renderSkybox(FloraRenderer* renderer, FloraShader* shader, FloraCubemap* cubemap,float aspectRatio)
+{
+    if (!renderer || !shader || !cubemap || !m_camera) return;
+
+    renderer->changeDepthState(FloraDepthState::SKYBOX);
+    renderer->changeCullMode(FloraCullMode::FRONT);
+
+    renderer->bindShader(shader);
+
+    renderer->bindCubemap(0, cubemap);
+    renderer->bindSampler(0, m_skyboxSampler.get());
+
+    glm::mat4 skyView = glm::mat4(glm::mat3(m_camera->getViewMatrix()));
+    glm::mat4 skyViewProj = m_camera->getProjectionMatrix(aspectRatio) * skyView;
+    SceneTransformData skyboxTransform;
+	skyboxTransform.mvp = skyViewProj;
+
+	m_transformBuffer->updateStruct(skyboxTransform);
+	renderer->bindConstantBuffer(m_transformBuffer.get(), 0);
+	m_skyboxCube->draw(renderer);
+
+	renderer->changeDepthState(FloraDepthState::DEFAULT_OPAQUE);
+	renderer->changeCullMode(FloraCullMode::BACK);
 }
 
 void FloraScene::render(FloraRenderer* renderer, FloraShader* shader, float aspectRatio)

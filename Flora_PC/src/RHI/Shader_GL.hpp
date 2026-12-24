@@ -56,6 +56,8 @@ public:
 		if (locAO != -1) glUniform1i(locAO, 4);
 		GLint locShadow = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_ShadowMapg_ShadowSampler");
 		if (locShadow != -1) glUniform1i(locShadow, 5);
+		GLint locSkybox = glGetUniformLocation(ID, "SPIRV_Cross_Combinedg_Skyboxg_Sampler");
+		if (locSkybox != -1) glUniform1i(locSkybox, 0);
 		glUseProgram(0);
 
 

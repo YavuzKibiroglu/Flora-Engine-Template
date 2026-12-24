@@ -53,6 +53,37 @@ int main() {
 
 	Shader_GL debugShader("Debug", "assets/shaders/DebugShader.vert", "assets/shaders/DebugShader.frag");
 
+	Shader_GL skyboxShader("Skybox", "assets/shaders/SkyboxShader.vert", "assets/shaders/SkyboxShader.frag");
+	skyboxShader.bindUniformBlock("type_TransformBuffer", 0);
+
+	std::unique_ptr<FloraCubemap> skyboxCubemap;
+	{
+		const std::array<std::string, 6> skyboxPaths = {
+			"assets/textures/skybox/right.jpg",
+			"assets/textures/skybox/left.jpg",
+			"assets/textures/skybox/top.jpg",
+			"assets/textures/skybox/bottom.jpg",
+			"assets/textures/skybox/front.jpg",
+			"assets/textures/skybox/back.jpg"
+		};
+
+		std::array<FloraImage, 6> skyboxImages;
+		std::array<const void*, 6> skyboxData = {};
+		for (size_t i = 0; i < 6; ++i) {
+			skyboxImages[i] = FloraImage(skyboxPaths[i]);
+			skyboxData[i] = skyboxImages[i].getData();
+		}
+
+		if (skyboxImages[0].isValid()) {
+			FloraTextureDesc skyboxDesc;
+			skyboxDesc.width = skyboxImages[0].getWidth();
+			skyboxDesc.height = skyboxImages[0].getHeight();
+			skyboxDesc.format = FloraTextureFormat::RGBA8_UNORM;
+			skyboxDesc.generateMipmaps = true;
+			skyboxCubemap = renderer->createCubemap(skyboxDesc, skyboxData);
+		}
+	}
+
 #pragma region Texture
 	FloraImage image("assets/textures/container.jpg");
 
@@ -215,25 +246,25 @@ int main() {
 			debugManager->addSphere(lastBall->getTransform().position, 0.40f, glm::vec3(1.0f, 0.0f, 0.0f));
 		}
 
-		// Frame rendering:
+		//Frame rendering
 		renderer->beginFrame();
 
 		float* bg = window->getWindowColor();
 		renderer->clear(bg[0], bg[1], bg[2], bg[3]);
 
 		floraScene.render(renderer, &triangleShader, aspect);
+		floraScene.renderSkybox(renderer, &skyboxShader, skyboxCubemap.get(), aspect);
 
 		glm::mat4 viewProj = camera->getProjectionMatrix(aspect) * camera->getViewMatrix();
 		debugManager->Flush(viewProj);
 
 		renderer->endFrame();
-
-		// Swap front and back buffers:
 		window->update();
 
 		frameArena.reset();
 	}
 
+	skyboxCubemap.reset();
 	delete debugManager;
 	delete renderer;
 	delete input;

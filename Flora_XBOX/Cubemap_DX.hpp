@@ -37,7 +37,7 @@ public:
 			for(int i = 0; i < 6;i++)
 			{
 				subData[i].pSysMem = data[i];
-				subData[i].SysMemPitch = desc.width * 4;
+				subData[i].SysMemPitch = desc.width * getBytesPerPixel(desc.format);
 				subData[i].SysMemSlicePitch = 0;
 			}
 			DX::ThrowIfFailed(device->CreateTexture2D(&texDesc, subData, &m_texture));

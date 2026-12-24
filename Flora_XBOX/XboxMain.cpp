@@ -47,6 +47,44 @@ XboxMain::XboxMain(const std::shared_ptr<DX::DeviceResources>& deviceResources,
 		context
 	);
 
+	m_skyboxShader = std::make_unique<Shader_DX>(
+		"Skybox",
+		"Assets/shaders/SkyboxShader_vs.cso",
+		"Assets/shaders/SkyboxShader_ps.cso",
+		FloraVertexLayout{
+			{ "POSITION", FloraVertexAttributeType::FLOAT3 }
+		},
+		device,
+		context
+	);
+
+	{
+		const std::array<std::string, 6> skyboxPaths = {
+			"Assets/textures/skybox/right.jpg",
+			"Assets/textures/skybox/left.jpg",
+			"Assets/textures/skybox/top.jpg",
+			"Assets/textures/skybox/bottom.jpg",
+			"Assets/textures/skybox/front.jpg",
+			"Assets/textures/skybox/back.jpg"
+		};
+
+		std::array<FloraImage, 6> skyboxImages;
+		std::array<const void*, 6> skyboxData = {};
+		for (size_t i = 0; i < 6; ++i) {
+			skyboxImages[i] = FloraImage(skyboxPaths[i]);
+			skyboxData[i] = skyboxImages[i].getData();
+		}
+
+		if (skyboxImages[0].isValid()) {
+			FloraTextureDesc skyboxDesc;
+			skyboxDesc.width = skyboxImages[0].getWidth();
+			skyboxDesc.height = skyboxImages[0].getHeight();
+			skyboxDesc.format = FloraTextureFormat::RGBA8_UNORM;
+			skyboxDesc.generateMipmaps = true;
+			m_skyboxCubemap = m_renderer->createCubemap(skyboxDesc, skyboxData);
+		}
+	}
+
 	m_debugManager = std::make_unique<FloraDebugManager>(*m_frameArena, m_renderer.get(), m_debugShader.get());
 
 	FloraImage image("Assets/textures/container.jpg");
@@ -275,6 +313,7 @@ bool XboxMain::Render()
 	float aspect = vp.Width / vp.Height;
 
 	m_scene->render(m_renderer.get(), m_triangleShader.get(), aspect);
+	m_scene->renderSkybox(m_renderer.get(), m_skyboxShader.get(), m_skyboxCubemap.get(), aspect);
 
 	glm::mat4 viewProj = m_camera->getProjectionMatrix(aspect) * m_camera->getViewMatrix();
 	m_debugManager->Flush(viewProj);

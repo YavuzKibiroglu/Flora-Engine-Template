@@ -29,6 +29,7 @@ public:
 	void setCamera(std::shared_ptr<FloraCamera> camera) { m_camera = camera; }
 	std::shared_ptr<FloraCamera> getCamera() const { return m_camera; }
 
+	void renderSkybox(FloraRenderer* renderer, FloraShader* shader, FloraCubemap* cubemap, float aspectRatio);
 	void render(FloraRenderer* renderer, FloraShader* shader, float aspectRatio);
 
 	const std::string& getEntityName(uint32_t id) const;
@@ -118,6 +119,9 @@ private:
 
 	FloraFrustum m_frustum;
 	FloraFrustum m_lightFrustum;
+
+	std::shared_ptr<FloraMesh> m_skyboxCube;
+	std::unique_ptr<FloraSampler> m_skyboxSampler;
 };
 
 template <typename T, typename... Args>
